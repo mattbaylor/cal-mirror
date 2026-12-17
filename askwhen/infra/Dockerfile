@@ -18,7 +18,7 @@
 # request.
 
 # --------------------------------------------------------------- the Lit app
-FROM node:24-alpine AS web
+FROM node:26-alpine AS web
 
 # WORKDIR is /src/web, not /src, so that `schema/` can sit beside it exactly as
 # it does in the repository. The bundle imports the example dump as
