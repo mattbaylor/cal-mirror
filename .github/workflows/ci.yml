@@ -129,7 +129,7 @@ jobs:
         with:
           # 24: the tests are TypeScript and run under Node's own type
           # stripping, which is unflagged from 22.18 and settled by 24.
-          node-version: '24'
+          node-version: '26'
           cache: npm
           cache-dependency-path: askwhen/web/package-lock.json
       - name: Install
