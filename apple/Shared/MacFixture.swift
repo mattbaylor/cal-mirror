@@ -54,6 +54,11 @@ enum MacFixture {
         isRequested && ProcessInfo.processInfo.arguments.contains("-CalMirrorFixtureSheet")
     }
 
+    /// `-CalMirrorFixtureDark` — the dark look, whatever the Mac is set to.
+    static var wantsDark: Bool {
+        isRequested && ProcessInfo.processInfo.arguments.contains("-CalMirrorFixtureDark")
+    }
+
     /// `-CalMirrorFixtureRule` — open the window on the first rule.
     static var wantsRule: Bool {
         isRequested && ProcessInfo.processInfo.arguments.contains("-CalMirrorFixtureRule")

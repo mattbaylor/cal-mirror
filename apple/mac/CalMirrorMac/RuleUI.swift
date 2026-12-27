@@ -76,7 +76,7 @@ struct RuleDetail: View {
                 }
             }
 
-            if rule.problem == nil {
+            if rule.problem == nil, !hidesWeeks {
                 Section(weeksTitle) { weeks }
             }
 
@@ -116,6 +116,16 @@ struct RuleDetail: View {
             get: { model.ruleProblem != nil }, set: { if !$0 { model.ruleProblem = nil } })) {
             Button("OK") {}
         } message: { Text(model.ruleProblem ?? "") }
+    }
+
+    /// A capture of an opened group leaves the weeks out, or the group would be
+    /// below the edge of the window.
+    private var hidesWeeks: Bool {
+        #if DEBUG
+        MacFixture.expand != nil
+        #else
+        false
+        #endif
     }
 
     private var conditionCount: String? {

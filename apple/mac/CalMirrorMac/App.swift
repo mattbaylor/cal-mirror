@@ -33,6 +33,7 @@ struct CalMirrorMacApp: App {
                 // photographing, as the key window.
                 .task {
                     guard model.fixture else { return }
+                    NSApp.appearance = NSAppearance(named: MacFixture.wantsDark ? .darkAqua : .aqua)
                     // After launch has finished: a window opened during it
                     // is laid out before its toolbar exists, and comes up
                     // with both panes scrolled under the title bar.

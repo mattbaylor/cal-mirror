@@ -23,11 +23,11 @@ echo "==> Building"
   -configuration Debug -derivedDataPath "$DD" CODE_SIGN_IDENTITY=- -quiet build)
 
 # The look is an argument to the app, so the Mac this runs on keeps its own.
-LOOK=Light
+LOOK=()
 
 shot() {                    # shot <name> <args...>
   local name="$1"; shift
-  "$BIN" -CalMirrorFixture -AppleInterfaceStyle "$LOOK" "$@" >/dev/null 2>&1 &
+  "$BIN" -CalMirrorFixture ${LOOK[@]+"${LOOK[@]}"} "$@" >/dev/null 2>&1 &
   local pid=$!
   local id=""
   for _ in $(seq 1 40); do
@@ -50,14 +50,16 @@ PY
 }
 
 for m in light dark; do
-  [ "$m" = dark ] && LOOK=Dark || LOOK=Light
+  [ "$m" = dark ] && LOOK=(-CalMirrorFixtureDark) || LOOK=()
   # Sizes are the ones appstore/tools/genstore.py crops against.
   shot "mac-manage-$m"     -CalMirrorFixtureSize 940x620
   shot "mac-projection-$m" -CalMirrorFixtureSize 940x800 -CalMirrorFixtureExpand projection
   shot "mac-selection-$m"  -CalMirrorFixtureSize 940x880 -CalMirrorFixtureExpand selection
   shot "mac-advanced-$m"   -CalMirrorFixtureSize 940x700 -CalMirrorFixtureExpand advanced
   shot "mac-rule-$m"       -CalMirrorFixtureSize 940x920 -CalMirrorFixtureRule
-  shot "mac-rule-edit-$m"  -CalMirrorFixtureSize 940x1000 -CalMirrorFixtureRule -CalMirrorFixtureExpand when,unless
+  for g in when unless visibility advanced; do
+    shot "mac-rule-$g-$m"  -CalMirrorFixtureSize 940x920 -CalMirrorFixtureRule -CalMirrorFixtureExpand $g
+  done
   shot "mac-warning-$m"    -CalMirrorFixtureSize 940x620 -CalMirrorFixtureWarning
 done
 echo "wrote to $OUT"
