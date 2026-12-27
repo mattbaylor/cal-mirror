@@ -10,6 +10,12 @@ from cryptography.hazmat.primitives.asymmetric import ec, utils as asym_utils
 
 APP = "6787358036"
 PAGE = "site/changelog.html"
+# The German page carries the same entries in German words. Nothing stamped it
+# until 27 Dec 2026, which is how it went on calling 2.0 "In Prüfung" for three
+# months after it shipped.
+DE_PAGE = "site/de/changelog.html"
+DE_MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli",
+             "August", "September", "Oktober", "November", "Dezember"]
 HOME = "site/index.html"
 LIVE = {"READY_FOR_DISTRIBUTION", "READY_FOR_SALE"}
 
@@ -130,12 +136,45 @@ def main():
         open(PAGE, "w").write(page)
         print(f"moved the App Store tag from {holder.group(1)} to {version}")
 
+    stamp_german(version, not still_pending)
+
     print(f"stamped {version} as released on {today}")
     with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
         fh.write("released=true\n")
         fh.write(f"date={today}\n")
         fh.write(f"version={version}\n")
     return 0
+
+def stamp_german(version, nothing_pending):
+    """The same three edits on the German page: pill to date, UNRELEASED copy
+    out, "Im App Store" onto the new version. A German page that does not match
+    is a warning, not a failure: the English page is the one the release is
+    judged by, and it has already been written."""
+    try:
+        page = open(DE_PAGE).read()
+    except FileNotFoundError:
+        return
+    t = time.localtime()
+    today = f"{t.tm_mday}. {DE_MONTHS[t.tm_mon - 1]} {t.tm_year}"
+    pill = re.compile(r'(<h2>' + re.escape(version) + r'</h2>)\s*'
+                      r'<span class="tag">In Prüfung</span><span class="date">eingereicht am [^<]*</span>')
+    page, n = pill.subn(r'\1<span class="date">' + today + '</span>', page, count=1)
+    if n != 1:
+        print(f"::warning::{DE_PAGE} has no 'In Prüfung' pill for {version}; left as it is")
+        return
+    page = strip_unreleased(page, version, nothing_pending)
+    TAG = '<span class="tag">Im App Store</span>'
+    holder = re.search(r'<h2>([0-9][0-9.]*)</h2>(?:(?!</div>).)*?'
+                       + re.escape(TAG), page, re.S)
+    if holder and holder.group(1) != version:
+        page = page.replace("\n      " + TAG, "", 1)
+        anchor = re.compile(r'(<h2>' + re.escape(version) + r'</h2>'
+                            r'<span class="date">[^<]*</span>)')
+        page, moved = anchor.subn(r'\1\n      ' + TAG, page, count=1)
+        if moved != 1:
+            print(f"::warning::could not move the Im App Store tag onto {version} in {DE_PAGE}")
+    open(DE_PAGE, "w").write(page)
+    print(f"stamped {version} in {DE_PAGE}")
 
 if __name__ == "__main__":
     sys.exit(main())
