@@ -356,6 +356,9 @@ public struct Config: Codable, Equatable, Sendable {
     /// The owner's request page, if they have one. Absent on every config that
     /// predates it, and absent in the file until one is set up.
     public var requestPage: RequestPageConfig?
+    /// Events the app places by itself. Only the Mac app runs them (2.1); the
+    /// iPhone app carries them through untouched. Absent in the file when empty.
+    public var rules: [Rule]
 
     /// The floor realtime pins the schedule to. Once changes drive the cycles,
     /// the interval is only a backstop for missed notifications, and it stops
@@ -368,10 +371,31 @@ public struct Config: Codable, Equatable, Sendable {
     /// never silently changes how an existing setup syncs.
     public init(paused: Bool = false, intervalSeconds: Int = 900,
                 realtime: Bool = true, dedupeDestinations: Bool = false,
-                mirrors: [Mirror] = [], requestPage: RequestPageConfig? = nil) {
+                mirrors: [Mirror] = [], requestPage: RequestPageConfig? = nil, rules: [Rule] = []) {
         self.paused = paused; self.intervalSeconds = intervalSeconds
         self.realtime = realtime; self.dedupeDestinations = dedupeDestinations
-        self.mirrors = mirrors; self.requestPage = requestPage
+        self.mirrors = mirrors; self.requestPage = requestPage; self.rules = rules
+    }
+
+    /// Decodes to nil where `T` would throw, so one bad element costs only itself.
+    private struct Lossy<T: Decodable>: Decodable {
+        let value: T?
+        init(from decoder: Decoder) throws { value = try? T(from: decoder) }
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case paused, intervalSeconds, realtime, dedupeDestinations, mirrors, requestPage, rules
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(paused, forKey: .paused)
+        try c.encode(intervalSeconds, forKey: .intervalSeconds)
+        try c.encode(realtime, forKey: .realtime)
+        try c.encode(dedupeDestinations, forKey: .dedupeDestinations)
+        try c.encode(mirrors, forKey: .mirrors)
+        try c.encodeIfPresent(requestPage, forKey: .requestPage)
+        if !rules.isEmpty { try c.encode(rules, forKey: .rules) }
     }
 
     public init(from decoder: Decoder) throws {
@@ -386,6 +410,9 @@ public struct Config: Codable, Equatable, Sendable {
         // Malformed is treated as absent rather than failing the whole config:
         // the mirrors must keep syncing whatever state the page block is in.
         requestPage = try? c.decodeIfPresent(RequestPageConfig.self, forKey: .requestPage)
+        // Likewise for each rule. A dropped rule places nothing and removes
+        // nothing; what it already placed stays where it is.
+        rules = ((try? c.decodeIfPresent([Lossy<Rule>].self, forKey: .rules)) ?? []).compactMap(\.value)
     }
 
     /// What the scheduler should use as its floor, given the mode.

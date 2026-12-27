@@ -257,6 +257,8 @@ private final class Runner {
             say("  - skipped: a free event does not block (a local calendar cannot mark one free)")
         }
 
+        rules(engine)
+
         // Purge
         say("Purge:")
         event("Hand made", in: dest, days: 4)
@@ -269,6 +271,96 @@ private final class Runner {
 
         say(failures == 0 ? "\nALL ENGINE CHECKS PASSED" : "\n\(failures) ENGINE CHECK(S) FAILED")
         return failures
+    }
+
+    /// Rules run only in the Mac app, and the iPhone app honors the flags on
+    /// what they place. The engine is one implementation, so both are checked
+    /// here, against calendars of their own.
+    func rules(_ engine: MirrorEngine) {
+        say("Rules:")
+        guard let target = calendar("Rule target"), let why = calendar("Rule holidays"),
+              let copy = calendar("Rule copy"), let moved = calendar("Rule moved") else { return }
+        let zone = TimeZone.current
+        let today = CalendarDay(now, in: zone)
+        // Days 3, 5 and 7 from now, all due; and 40, which is not.
+        let days = [3, 5, 7, 40].map { today + $0 }
+        var rule = Rule(id: "ecr", name: "Rule check", schedule: RuleSchedule(kind: .dates, dates: days),
+                        leadDays: 21, timeZone: zone.identifier, target: CalRef(info(target)), title: "Out",
+                        startMinute: 9 * 60, endMinute: 17 * 60, hideFromMirrors: true, hideFromAskWhen: true,
+                        unless: [SkipCondition(calendars: [CalRef(info(why))], match: .allDay)])
+        var states: [String: RuleState] = [:]
+        func pass() -> RuleResult {
+            let out = engine.syncRules(Config(rules: [rule]), states: states, log: { self.say("      engine: \($0)") })
+            states = out.states
+            return out.results[0]
+        }
+        func placed(_ cal: EKCalendar) -> [EKEvent] {
+            events(in: cal).filter { Markers.rule(of: $0.url) != nil }.sorted { $0.startDate < $1.startDate }
+        }
+        func status(_ r: RuleResult, _ i: Int) -> RuleOccurrence.Status? { r.occurrences.first { $0.day == days[i] }?.status }
+        func busy(_ cal: EKCalendar) -> Int {
+            engine.busyIntervals(in: [CalRef(info(cal))], from: now, to: now.addingTimeInterval(30 * 86400)).count
+        }
+
+        // `event(days:)` counts from tomorrow.
+        let holiday = event("Holiday", in: why, days: 4, allDay: true)
+        var r = pass()
+        check(r.ok && r.created == 2 && placed(target).count == 2, "two dates placed (+\(r.created), \(r.error ?? "ok"))")
+        check(placed(target).first?.startDate == days[0].at(minute: 540, in: zone) && placed(target).first?.title == "Out",
+              "at the rule's time, with its title")
+        check(status(r, 1) == .skipped(title: "Holiday", calendar: why.title), "one skipped for the holiday")
+        check(status(r, 3) == .pending(on: days[3] - 21), "one waiting for its day")
+        r = pass()
+        check(r.created == 0 && r.removed == 0 && placed(target).count == 2, "a second pass changes nothing")
+
+        let mirror = Mirror(id: "ecrm", name: "Rule mirror", source: CalRef(info(target)), dest: CalRef(info(copy)))
+        var m = sync(engine, mirror)
+        check(m.ok && copies(in: copy).isEmpty, "a mirror leaves out events marked to hide from mirrors")
+        check(busy(target) == 0, "and the Request Page looks past them")
+        rule.hideFromMirrors = false
+        r = pass()
+        m = sync(engine, mirror)
+        check(r.created == 0 && copies(in: copy).count == 2, "turned off on the rule, the placed events are mirrored")
+        check(busy(copy) == 0, "and the copies are still not busy on the Request Page")
+        rule.conflict = ConflictRule(policy: .skip, calendars: [CalRef(info(copy))]); rule.placement = .live
+        r = pass()
+        check(r.removed == 0, "a live rule does not trip over a copy of its own event")
+        rule.hideFromAskWhen = false
+        _ = pass()
+        m = sync(engine, mirror)
+        check(busy(target) == 2 && busy(copy) == 2, "shown again, the events and their copies count (\(busy(target)), \(busy(copy)))")
+        rule.conflict = ConflictRule(); rule.placement = .fixed
+
+        if let mine = placed(target).first { try? store.remove(mine, span: .thisEvent, commit: true) }
+        r = pass()
+        check(status(r, 0) == .removedByYou && placed(target).count == 1, "an event deleted by hand is noticed")
+        r = pass()
+        check(r.created == 0 && placed(target).count == 1, "and not put back")
+        try? store.remove(holiday, span: .thisEvent, commit: true)
+        r = pass()
+        check(r.created == 1 && status(r, 1) == .placed, "the holiday gone, its date is placed")
+        states = [:]
+        r = pass()
+        check(placed(target).count == 3 && r.created == 1, "a lost state adopts what is there and doubles nothing (+\(r.created))")
+
+        event("Storm", in: why, days: 6, allDay: true)
+        r = pass()
+        check(r.removed == 0 && placed(target).count == 3, "a fixed rule leaves a placed event")
+        rule.placement = .live
+        r = pass()
+        check(r.removed == 1 && placed(target).count == 2, "a live one takes it back")
+
+        rule.target = CalRef(info(moved))
+        r = pass()
+        check(r.created == 0 && placed(target).count == 2 && placed(moved).isEmpty,
+              "pointed at another calendar, what is placed stays where it is")
+        rule.unless[0].calendars = [CalRef(title: EngineCheck.prefix + "Gone")]
+        r = pass()
+        check(!r.ok, "a missing “unless” calendar stops the rule (\(r.error ?? "no error"))")
+
+        let state = states[rule.id] ?? RuleState()
+        check(engine.upcomingRuleEvents(rule, state: state) == 2, "deleting the rule can say how many go")
+        check((try? engine.removeRuleEvents(rule, state: state)) == 2 && placed(target).isEmpty, "and takes them out")
     }
 }
 #endif

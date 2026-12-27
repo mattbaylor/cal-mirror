@@ -99,6 +99,27 @@ treats the block as an ordinary busy event, which is safe.
 - The engine stays one implementation. The rule pass lives in `MirrorEngine`
   beside `syncMirror` and reuses its write, commit and guard paths.
 
+### Settled while building the engine
+
+- **Copies carry the `a` flag too.** A rule event can be hidden from
+  AskWhen.me and still be mirrored. Its copy would then block the time on a
+  watched calendar, so the copy's key ends in `~a` and `busyIntervals` skips it.
+- **A device on 2.0.x** never mirrors a rule event, flagged or not, because it
+  skips everything whose marker starts with `x-calmirror`. The Request Page on
+  such a device counts the event as busy, as planned.
+- **"The same week"** is Monday to Sunday on every device, whatever its region.
+- **A missing "unless" or conflict calendar stops the rule** with an error. It
+  doesn't read as "no holidays".
+- **What is on the calendar beats the record.** Losing the record re-adopts the
+  events found by marker, and an event wrongly taken for deleted counts as
+  placed again when it shows up. A record that is damaged stops the rules,
+  since reading it as empty would put back everything deleted by hand.
+- **After placing**, only the two visibility flags follow the rule. Title and
+  times stay as placed, or as edited by hand.
+- **A skipped date is checked again** until it passes, also on a fixed rule. If
+  the holiday goes away, the event is placed. "Fixed" is about what happens
+  once an event is there.
+
 ### Making it easy to use
 
 - **Presets** fill in every part: compressed work week (4×10, 9/80), focus
