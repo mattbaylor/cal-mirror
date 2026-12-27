@@ -112,13 +112,24 @@ jobs:
           BUNDLE=io.github.mattbaylor.cal-mirror
           OUT="$RUNNER_TEMP/shots"; mkdir -p "$OUT"
 
+          # A simctl call on a hosted runner sometimes never returns, and one
+          # of those used to eat the whole job. Each gets a minute (macOS has
+          # no `timeout`; the alarm survives the exec) and three tries.
+          sim () {
+            local try
+            for try in 1 2 3; do
+              perl -e 'alarm 60; exec @ARGV' xcrun simctl "$@" && return 0
+              echo "  simctl $1: try $try failed or stalled" >&2
+            done
+            return 1
+          }
+
           shot () {                       # shot <name> <launch args...>
             local name="$1"; shift
-            xcrun simctl terminate "$UDID" "$BUNDLE" >/dev/null 2>&1 || true
-            xcrun simctl launch "$UDID" "$BUNDLE" "$@" >/dev/null
+            sim launch --terminate-running-process "$UDID" "$BUNDLE" "$@" >/dev/null
             sleep 4                       # let the seed write and the view settle
-            xcrun simctl io "$UDID" screenshot "$OUT/$name.png" >/dev/null
-            echo "  $name"
+            sim io "$UDID" screenshot "$OUT/$name.png" >/dev/null
+            echo "  $(date +%T) $name"
           }
 
           # 1 is the dormant row, which is the app's own root — no screen
@@ -132,7 +143,7 @@ jobs:
 
           # Dark mode for the two that carry the most copy, since that is where
           # a contrast mistake would actually cost something.
-          xcrun simctl ui "$UDID" appearance dark
+          sim ui "$UDID" appearance dark
           shot explainer-dark -AskWhenSeed -AskWhenScreen explainer
           shot live-dark -AskWhenSeed -AskWhenScreen live
 
