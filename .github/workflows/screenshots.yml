@@ -28,7 +28,7 @@ jobs:
   shots:
     name: request-page screenshots
     runs-on: xcode-27
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -119,16 +119,19 @@ jobs:
             local try
             for try in 1 2 3; do
               perl -e 'alarm 60; exec @ARGV' xcrun simctl "$@" && return 0
-              echo "  simctl $1: try $try failed or stalled" >&2
+              # An annotation, because a job that is cut off keeps no log.
+              echo "::warning::$(date +%T) ${name:-}: simctl $1, try $try failed or stalled" >&2
             done
             return 1
           }
 
           shot () {                       # shot <name> <launch args...>
             local name="$1"; shift
-            sim launch --terminate-running-process "$UDID" "$BUNDLE" "$@" >/dev/null
+            sim launch --terminate-running-process "$UDID" "$BUNDLE" "$@" >/dev/null \
+              || { echo "::error::$name never launched"; exit 1; }
             sleep 4                       # let the seed write and the view settle
-            sim io "$UDID" screenshot "$OUT/$name.png" >/dev/null
+            sim io "$UDID" screenshot "$OUT/$name.png" >/dev/null \
+              || { echo "::error::$name could not be photographed"; exit 1; }
             echo "  $(date +%T) $name"
           }
 
@@ -157,8 +160,16 @@ jobs:
           plutil -extract lastRun raw "$PLIST" >/dev/null \
             || { echo "no sync ever ran — calendar access was not granted, so every frame is the OS alert"; exit 1; }
 
+      - name: Shut the simulator down
+        # The upload has crawled for as long as a wedged simulator was running.
+        if: always()
+        timeout-minutes: 2
+        continue-on-error: true
+        run: xcrun simctl shutdown all
+
       - name: Upload
         if: always()
+        timeout-minutes: 5
         uses: actions/upload-artifact@v4
         with:
           name: request-page-screenshots
