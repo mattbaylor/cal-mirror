@@ -154,7 +154,7 @@ struct RuleDetail: View {
                         putBack: { Task { await model.putBack(rule.id, o.day) } })
         }
         if !showAll, all.count > 12 {
-            Button("Show All \(all.count)") { showAll = true }.buttonStyle(.borderless)
+            Button("Show All \(all.count)") { showAll = true }.buttonStyle(.link)
         }
     }
 

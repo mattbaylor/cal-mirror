@@ -71,7 +71,7 @@ struct RuleWhenFields: View {
         case .dates:
             ForEach(rule.schedule.dates, id: \.self) { day in
                 LabeledContent(Self.date(day).formatted(date: .complete, time: .omitted)) {
-                    Button("Remove") { rule.schedule.dates.removeAll { $0 == day } }.buttonStyle(.borderless)
+                    Button("Remove") { rule.schedule.dates.removeAll { $0 == day } }.buttonStyle(.borderless).foregroundStyle(Color.accentColor)
                 }
             }
             LabeledContent("Add a date") {
@@ -176,12 +176,12 @@ struct RuleUnlessFields: View {
                 Stepper("Within \(c.wrappedValue.days) day\(c.wrappedValue.days == 1 ? "" : "s")", value: c.days, in: 1...60)
             }
             Button("Remove Condition") { if rule.unless.indices.contains(i) { rule.unless.remove(at: i) } }
-                .buttonStyle(.borderless)
+                .buttonStyle(.borderless).foregroundStyle(Color.accentColor)
         }
         Button("Add Condition") {
             rule.unless.append(SkipCondition(calendars: [], match: .allDay))
         }
-        .buttonStyle(.borderless)
+        .buttonStyle(.borderless).foregroundStyle(Color.accentColor)
         if !rule.unless.isEmpty {
             Text("If one of these calendars goes missing, nothing new is placed until it is back.")
                 .font(.caption).foregroundStyle(.secondary)
@@ -216,7 +216,7 @@ struct CalendarsMenu: View {
                 Button("Remove “\(gone.title)” (missing)") { refs.removeAll { $0 == gone } }
             }
         } label: {
-            Text(refs.isEmpty ? "— choose —" : refs.count == 1 ? refs[0].title : "\(refs.count) calendars")
+            Text(refs.isEmpty ? "— choose —" : refs.count == 1 ? (refs[0].resolve(in: calendars)?.label ?? refs[0].title) : "\(refs.count) calendars")
         }
         .fixedSize()
     }
@@ -247,7 +247,7 @@ struct RuleAdvancedFields: View {
                 }
             }
         }
-        TextField("Notes", text: $rule.notes, axis: .vertical).lineLimit(1...4)
+        TextField("Notes", text: $rule.notes, prompt: Text("Optional"), axis: .vertical).lineLimit(1...4)
         Picker("Alert", selection: Binding(
             get: { rule.alarms.first ?? -1 }, set: { rule.alarms = $0 < 0 ? [] : [$0] })) {
             Text("None").tag(-1)
