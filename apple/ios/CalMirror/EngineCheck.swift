@@ -350,6 +350,14 @@ private final class Runner {
         r = pass()
         check(r.removed == 1 && placed(target).count == 2, "a live one takes it back")
 
+        rule.title = "Away"; rule.startMinute = 10 * 60
+        r = pass()
+        check(placed(target).allSatisfy { $0.title == "Out" }, "editing the rule leaves placed events alone")
+        do { states[rule.id] = try engine.reapplyRule(rule, state: states[rule.id] ?? RuleState()) }
+        catch { check(false, "reapplying threw \(error.localizedDescription)") }
+        check(placed(target).count == 2 && placed(target).allSatisfy { $0.title == "Away" }
+              && placed(target).first?.startDate == days[0].at(minute: 600, in: zone), "until told to change them too")
+
         rule.target = CalRef(info(moved))
         r = pass()
         check(r.created == 0 && placed(target).count == 2 && placed(moved).isEmpty,

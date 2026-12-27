@@ -37,6 +37,14 @@ final class Store: ObservableObject {
     @Published var launchAtLogin = false
     /// The last pass of each rule. Rules run on the Mac only (2.1).
     @Published var ruleResults: [String: RuleResult] = [:]
+    /// The dates ahead of each rule opened in the window. `Store+Rules`.
+    @Published var rulePreviews: [String: RuleResult] = [:]
+    /// Rules edited since the owner last said what to do with placed events,
+    /// as they were before.
+    @Published var ruleBaselines: [String: Rule] = [:]
+    /// Something the owner asked of a rule that the calendar refused.
+    @Published var ruleProblem: String?
+    private(set) lazy var ruleDesk = RuleDesk(engine: engine, url: Store.ruleStateURL)
     /// Whether the change observer is actually up, so the UI can tell a working
     /// realtime setup from one that merely has the switch on.
     @Published var observing = false
@@ -80,6 +88,9 @@ final class Store: ObservableObject {
             config = MacFixture.config
             calendars = MacFixture.calendars
             statuses = MacFixture.statuses
+            #if os(macOS)
+            for rule in config.rules { ruleResults[rule.id] = MacFixture.preview(rule) }
+            #endif
             access = true
             lastRun = Date().addingTimeInterval(-140)
             return
@@ -202,8 +213,9 @@ final class Store: ObservableObject {
     var menuBarState: MenuBarState {
         if config.paused { return .paused }
         let enabled = config.mirrors.filter { $0.enabled }
-        if enabled.isEmpty { return .unconfigured }
-        let icons = enabled.map { iconFor($0.id) }
+        let rules = config.rules.filter { $0.enabled }
+        if enabled.isEmpty && rules.isEmpty { return .unconfigured }
+        let icons = enabled.map { iconFor($0.id) } + rules.map(ruleIcon)
         if icons.contains("xmark.octagon.fill") { return .failing }
         // Stale and never-run both fold into degraded: either way the mirror is
         // not known to be current.
@@ -224,33 +236,9 @@ final class Store: ObservableObject {
         return "checkmark.circle.fill"
     }
 
-    // MARK: macOS-only (rules, sync loop + login item)
+    // MARK: macOS-only (sync loop + login item)
 
     #if os(macOS)
-    private func runRules(_ cfg: Config) async {
-        guard !cfg.rules.isEmpty else { ruleResults = [:]; return }
-        let eng = engine
-        let outcome = await Task.detached { () -> Result<[RuleResult], Error> in
-            Result {
-                // Unreadable is not empty: without the record, every event the
-                // owner has deleted would be put back. So nothing runs.
-                let before = try RuleStateStore.load(from: Store.ruleStateURL)
-                let pass = eng.syncRules(cfg, states: before)
-                if pass.states != before { try RuleStateStore.save(pass.states, to: Store.ruleStateURL) }
-                return pass.results
-            }
-        }.value
-        switch outcome {
-        case .success(let results):
-            ruleResults = Dictionary(results.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
-        case .failure(let error):
-            ruleResults = Dictionary(cfg.rules.map {
-                ($0.id, RuleResult(id: $0.id, name: $0.name,
-                                   error: "The record of placed events could not be used: \(error.localizedDescription)"))
-            }, uniquingKeysWith: { a, _ in a })
-        }
-    }
-
     /// The same three-way decision the standalone daemon makes — debounced
     /// calendar changes, a minimum gap between change-driven runs, and the
     /// scheduled floor — rather than a fixed repeating Timer.

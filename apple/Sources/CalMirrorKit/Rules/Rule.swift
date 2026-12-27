@@ -291,14 +291,17 @@ public struct RuleState: Codable, Equatable, Sendable {
     public var placed: [CalendarDay: CalRef]
     /// The dates placed and then deleted by the owner. Never placed again.
     public var removed: Set<CalendarDay>
+    /// The dates the owner has been told are coming.
+    public var noticed: Set<CalendarDay>
 
-    public init(placed: [CalendarDay: CalRef] = [:], removed: Set<CalendarDay> = []) {
-        self.placed = placed; self.removed = removed
+    public init(placed: [CalendarDay: CalRef] = [:], removed: Set<CalendarDay> = [], noticed: Set<CalendarDay> = []) {
+        self.placed = placed; self.removed = removed; self.noticed = noticed
     }
 
     /// Without the dates that are over, which no pass looks at again.
     func pruned(before day: CalendarDay) -> RuleState {
-        RuleState(placed: placed.filter { $0.key >= day }, removed: removed.filter { $0 >= day })
+        RuleState(placed: placed.filter { $0.key >= day }, removed: removed.filter { $0 >= day },
+                  noticed: noticed.filter { $0 >= day })
     }
 }
 

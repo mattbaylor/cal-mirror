@@ -882,6 +882,52 @@ public final class MirrorEngine: CalendarAccess, @unchecked Sendable {
         return upcoming.count
     }
 
+    /// Bring the events that are placed and have not begun in line with the rule
+    /// as it reads now, for when the owner has edited it and says to. An event
+    /// in the rule's calendar on one of its dates is rewritten where it is; any
+    /// other is taken out, and the next pass places what is due.
+    public func reapplyRule(_ rule: Rule, state: RuleState, now: Date = Date()) throws -> RuleState {
+        if let problem = rule.problem { throw RuleFailure(problem) }
+        guard let target = findCalendar(rule.target), target.allowsContentModifications else {
+            throw RuleFailure("Calendar “\(rule.target.title)” not found, or read-only")
+        }
+        var next = state
+        do {
+            for (marker, ev) in ruleEvents(of: rule, state: state, now: now) where ev.startDate > now {
+                let day = marker.day
+                let span = rule.span(on: day, deviceZone: .current)
+                // A new start that is already past would drop out of the plan.
+                if ev.calendar.calendarIdentifier == target.calendarIdentifier,
+                   rule.schedule.contains(day), span.start > now {
+                    fill(ev, from: rule, day: day, span: span, in: target)
+                    try store.save(ev, span: .thisEvent, commit: false)
+                } else {
+                    try store.remove(ev, span: .thisEvent, commit: false)
+                    next.placed[day] = nil
+                }
+            }
+            try store.commit()
+        } catch {
+            store.reset()
+            throw error
+        }
+        return next
+    }
+
+    /// Which of a rule's availabilities a calendar can hold. Empty for one that
+    /// holds none, such as a calendar kept only on this Mac.
+    public func availabilities(in ref: CalRef) -> [Rule.Availability] {
+        guard let holds = findCalendar(ref)?.supportedEventAvailabilities else { return [] }
+        return Rule.Availability.allCases.filter {
+            switch $0 {
+            case .busy: return holds.contains(.busy)
+            case .free: return holds.contains(.free)
+            case .tentative: return holds.contains(.tentative)
+            case .outOfOffice: return holds.contains(.unavailable)
+            }
+        }
+    }
+
     private struct RuleFailure: LocalizedError {
         let errorDescription: String?
         init(_ why: String) { errorDescription = why }
@@ -1023,7 +1069,7 @@ public final class MirrorEngine: CalendarAccess, @unchecked Sendable {
                 switch o.action {
                 case .place:
                     let ev = EKEvent(eventStore: store)
-                    fill(ev, from: rule, o, in: v.target)
+                    fill(ev, from: rule, day: o.day, span: (o.start, o.end), in: v.target)
                     try store.save(ev, span: .thisEvent, commit: false)
                     next.placed[o.day] = CalRef(Self.info(v.target))
                     staged = true; r.created += 1
@@ -1068,14 +1114,14 @@ public final class MirrorEngine: CalendarAccess, @unchecked Sendable {
         return r
     }
 
-    private func fill(_ ev: EKEvent, from rule: Rule, _ o: RuleOccurrence, in calendar: EKCalendar) {
+    private func fill(_ ev: EKEvent, from rule: Rule, day: CalendarDay, span: (start: Date, end: Date), in calendar: EKCalendar) {
         ev.calendar = calendar
         ev.title = rule.title.isEmpty ? rule.name : rule.title
         ev.notes = rule.notes.isEmpty ? nil : rule.notes
         ev.isAllDay = rule.allDay
-        ev.startDate = o.start
+        ev.startDate = span.start
         // An all-day event ends on its last day, as the banner's does.
-        ev.endDate = rule.allDay ? o.start : o.end
+        ev.endDate = rule.allDay ? span.start : span.end
         if !rule.allDay { ev.timeZone = rule.zone }
         // Asking for one the calendar cannot hold gets it changed to busy
         // without a word. The editor offers only what it can hold.
@@ -1086,7 +1132,8 @@ public final class MirrorEngine: CalendarAccess, @unchecked Sendable {
         case .tentative: if holds.contains(.tentative) { ev.availability = .tentative }
         case .outOfOffice: if holds.contains(.unavailable) { ev.availability = .unavailable }
         }
+        ev.alarms?.forEach { ev.removeAlarm($0) }
         for minutes in rule.alarms { ev.addAlarm(EKAlarm(relativeOffset: TimeInterval(-minutes * 60))) }
-        ev.url = Markers.RuleMarker(rule, on: o.day).url
+        ev.url = Markers.RuleMarker(rule, on: day).url
     }
 }

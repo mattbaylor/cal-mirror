@@ -1,0 +1,40 @@
+name: mac-shots
+
+# The Mac app's windows, photographed from the synthetic Mac (MacFixture) by
+# the same script that takes the store captures, and uploaded as an artifact.
+# For looking at a change to the Mac UI from somewhere without a Mac.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'apple/mac/**'
+      - 'apple/Shared/*.swift'
+      - 'appstore/tools/shoot-mac.sh'
+      - '.github/workflows/mac-shots.yml'
+
+jobs:
+  shots:
+    name: Mac window screenshots
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select the newest release Xcode (27.1 or later)
+        run: .github/select-xcode.sh
+      - name: Install the tools
+        run: |
+          brew install xcodegen
+          python3 -m venv "$RUNNER_TEMP/py" && "$RUNNER_TEMP/py/bin/pip" install -q pillow
+          echo "$RUNNER_TEMP/py/bin" >> "$GITHUB_PATH"
+      - name: Photograph
+        env:
+          DD: ${{ runner.temp }}/dd
+        run: mkdir -p "$RUNNER_TEMP/shots" && appstore/tools/shoot-mac.sh "$RUNNER_TEMP/shots"
+      - name: Upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mac-screenshots
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: error

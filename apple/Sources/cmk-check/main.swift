@@ -704,8 +704,8 @@ do {
     var odd = plain
     odd.projection = Projection(notes: .tags, custom: true)
     odd.filters = EventFilters(declined: true)
-    check(MirrorSummary.delta(odd) == "tags only · 1 rule",
-          "delta is terse: diverging projection bits, then a rule count")
+    check(MirrorSummary.delta(odd) == "tags only · 1 filter",
+          "delta is terse: diverging projection bits, then a filter count")
     var busy = plain
     busy.projection = Projection(title: .redact, location: false, availability: .busy)
     check(MirrorSummary.delta(busy) == "Busy only", "a preset mirror names its preset")
@@ -1741,6 +1741,47 @@ do {
     try! Data("{".utf8).write(to: url)
     check((try? RuleStateStore.load(from: url)) == nil, "a damaged state file is an error, not an empty one")
     try? FileManager.default.removeItem(at: url)
+}
+
+print("Rules — presets and wording:")
+do {
+    let cals = [CalendarInfo(title: "Work", account: "A", identifier: "w", writable: true),
+                CalendarInfo(title: "US Holidays", account: "B", identifier: "h", writable: false)]
+    let made = RulePreset.allCases.map { $0.rule(id: "x", calendars: cals, today: day("2026-12-27"), timeZone: "America/Denver") }
+    check(made.allSatisfy { !$0.enabled }, "every preset starts turned off")
+    check(made.dropLast().allSatisfy { r in
+        var done = r; done.target = CalRef(cals[0])
+        if done.conflict.policy == .skip { done.conflict.calendars = [done.target] }
+        return r.problem != nil && done.problem == nil
+    }, "and needs only a calendar to run")
+    check(made[0].unless.first?.calendars.first?.identifier == "h", "a holiday calendar is found for the day off")
+    check(RulePreset.dayOff.rule(id: "x", calendars: [], today: day("2026-12-27")).unless.isEmpty, "and not missed when there is none")
+    check(made[1].schedule.contains(day("2027-01-01")) && !made[1].schedule.contains(day("2027-01-08")), "every other Friday counts from the coming one")
+
+    check(RuleSummary.when(made[0]) == "Every Monday, 8am–6pm · 3 weeks ahead", "when: \(RuleSummary.when(made[0]))")
+    check(RuleSummary.row(made[1]) == "Every other Friday · 3 weeks ahead" && RuleSummary.row(made[3]) == "Mon–Fri · 2 weeks ahead", "the sidebar's line")
+    check(RuleSummary.when(made[4]) == "Every Friday, all day · 4 weeks ahead", "all day")
+    check(RuleSummary.days(RuleSchedule(kind: .monthly, weekdays: [5], ordinals: [-1])) == "Last Thursday of the month", "monthly")
+    check(RuleSummary.unless(made[0]) == "Any all-day event on US Holidays, that week", "unless")
+    check(RuleSummary.visibility(made[0]) == "Hidden from mirrors and AskWhen.me", "who sees it")
+    check(RuleSummary.advanced(made[0]) == "Placed even if busy · stays once placed · tells you 3 days before", "advanced")
+
+    // Notices: Monday 25 Jan is placed on 4 Jan, three weeks ahead.
+    var r = mondayRule()
+    func notices(_ today: String, _ state: RuleState = RuleState()) -> [String] {
+        let now = day(today).at(minute: 600, in: ruleZone)
+        return RulePlanner.notices(r, RulePlanner.plan(r, .init(now: now, deviceZone: ruleZone)), state: state, now: now).map(\.day.description)
+    }
+    check(notices("2026-12-31").isEmpty && notices("2027-01-01") == ["2027-01-25"], "three days before it is placed, and not sooner")
+    check(notices("2027-01-02", RuleState(noticed: [day("2027-01-25")])).isEmpty, "once")
+    r.noticeDays = 0
+    check(notices("2027-01-02").isEmpty, "never when turned off")
+
+    var edited = mondayRule()
+    edited.leadDays = 7; edited.hideFromMirrors = false; edited.unless = []; edited.name = "Other"
+    check(!edited.placesDifferently(from: mondayRule()), "when to place, and who sees it, leave placed events right")
+    edited.title = "Away"
+    check(edited.placesDifferently(from: mondayRule()), "a new title does not")
 }
 
 print("Zero-decision setup:")

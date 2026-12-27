@@ -130,6 +130,17 @@ public enum RulePlanner {
         }
     }
 
+    /// The dates to tell the owner about now: soon to be placed, and not
+    /// mentioned before.
+    public static func notices(_ rule: Rule, _ occurrences: [RuleOccurrence], state: RuleState, now: Date) -> [RuleOccurrence] {
+        guard rule.enabled, rule.noticeDays > 0 else { return [] }
+        let today = CalendarDay(now, in: rule.zone)
+        return occurrences.filter { o in
+            guard case .pending(let placedOn) = o.status else { return false }
+            return placedOn <= today + rule.noticeDays && !state.noticed.contains(o.day)
+        }
+    }
+
     /// The first thing that keeps `day` from being placed.
     private static func obstacle(_ rule: Rule, _ input: Input, _ day: CalendarDay,
                                  _ span: (start: Date, end: Date)) -> RuleOccurrence.Status? {

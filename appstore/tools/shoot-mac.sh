@@ -22,17 +22,17 @@ echo "==> Building"
 (cd "$DIR/apple/mac" && xcodegen generate -q && xcodebuild -project CalMirrorMac.xcodeproj -scheme CalMirrorMac \
   -configuration Debug -derivedDataPath "$DD" CODE_SIGN_IDENTITY=- -quiet build)
 
-mode() { osascript -e "tell application \"System Events\" to tell appearance preferences to set dark mode to $1" >/dev/null; }
-restore=$(osascript -e 'tell application "System Events" to tell appearance preferences to get dark mode')
+# The look is an argument to the app, so the Mac this runs on keeps its own.
+LOOK=Light
 
 shot() {                    # shot <name> <args...>
   local name="$1"; shift
-  "$BIN" -CalMirrorFixture "$@" >/dev/null 2>&1 &
+  "$BIN" -CalMirrorFixture -AppleInterfaceStyle "$LOOK" "$@" >/dev/null 2>&1 &
   local pid=$!
   local id=""
   for _ in $(seq 1 40); do
     sleep 0.5
-    id=$(swift "$DIR/appstore/tools/window-id.swift" "Calendar Mirror" "Manage Mirrors" 2>/dev/null || true)
+    id=$(swift "$DIR/appstore/tools/window-id.swift" "Calendar Mirror" "Calendar Mirror" 2>/dev/null || true)
     [ -n "$id" ] && break
   done
   [ -n "$id" ] || { echo "no window for $name"; kill $pid; return 1; }
@@ -50,14 +50,14 @@ PY
 }
 
 for m in light dark; do
-  [ "$m" = dark ] && mode true || mode false
-  sleep 1
+  [ "$m" = dark ] && LOOK=Dark || LOOK=Light
   # Sizes are the ones appstore/tools/genstore.py crops against.
   shot "mac-manage-$m"     -CalMirrorFixtureSize 940x620
   shot "mac-projection-$m" -CalMirrorFixtureSize 940x800 -CalMirrorFixtureExpand projection
   shot "mac-selection-$m"  -CalMirrorFixtureSize 940x880 -CalMirrorFixtureExpand selection
   shot "mac-advanced-$m"   -CalMirrorFixtureSize 940x700 -CalMirrorFixtureExpand advanced
+  shot "mac-rule-$m"       -CalMirrorFixtureSize 940x920 -CalMirrorFixtureRule
+  shot "mac-rule-edit-$m"  -CalMirrorFixtureSize 940x1000 -CalMirrorFixtureRule -CalMirrorFixtureExpand when,unless
   shot "mac-warning-$m"    -CalMirrorFixtureSize 940x620 -CalMirrorFixtureWarning
 done
-mode "$restore"
 echo "wrote to $OUT"
