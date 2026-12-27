@@ -199,12 +199,18 @@ asc_args() {
 #
 # So the exit code is necessary but not sufficient: scan the output too, and
 # fail on either.
+#
+# One ERROR line is noise: on the xcode-27 runner the uploader logs "Failed to
+# create URL for 'CDUploaderStateInfoResumeFilePath'" (it has nowhere to keep a
+# resume file) next to UPLOAD SUCCEEDED. That stopped 2.0.3 after the iOS
+# upload had landed (27 Dec 2026), so it alone is left out of the scan.
 run_altool() {
   local mode="$1" file="$2" platform="$3" out rc=0
   # shellcheck disable=SC2046
   out="$(xcrun altool "$mode" -f "$file" -t "$platform" $(asc_args) 2>&1)" || rc=$?
   printf '%s\n' "$out"
-  if [ "$rc" -ne 0 ] || printf '%s' "$out" | grep -qiE 'ERROR:|Failed to (upload|validate)'; then
+  if [ "$rc" -ne 0 ] || printf '%s' "$out" | grep -v 'CDUploaderStateInfoResumeFilePath' \
+      | grep -qiE 'ERROR:|Failed to (upload|validate)'; then
     echo "::error::altool $mode failed for $(basename "$file") — see the output above" >&2
     return 1
   fi
