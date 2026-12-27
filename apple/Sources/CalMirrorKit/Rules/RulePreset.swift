@@ -74,7 +74,7 @@ public enum RuleSummary {
     /// The sidebar's line: which days, and how far ahead.
     public static func row(_ r: Rule) -> String { "\(days(r.schedule)) · \(ahead(r.leadDays))" }
 
-    static func days(_ s: RuleSchedule) -> String {
+    public static func days(_ s: RuleSchedule) -> String {
         let names = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
         let picked = Array(Set(s.weekdays.filter { (1...7).contains($0) })).sorted()
         switch s.kind {
