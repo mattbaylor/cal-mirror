@@ -1,1 +1,1 @@
-Kalender einseitig abgleichen
+Kalender-Sync in eine Richtung

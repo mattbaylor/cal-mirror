@@ -62,12 +62,12 @@ Scheduled rules in the Mac app. Delete this file once 2.1 is live.
     <ul>
       <li><b>Regeln, auf dem Mac.</b> Eine Regel trägt an den Tagen, die du wählst, einen Termin
         ein, so weit im Voraus, wie du willst: ein freier Tag jede Woche, jeder zweite Freitag
-        frei, ein Fokusblock, die Mittagspause. Jede beginnt mit einer Vorlage und ausgeschaltet,
-        mit den nächsten acht Wochen vor dir, sodass du ein Datum überspringen kannst, bevor etwas
-        eingetragen wird.</li>
+        frei, ein Fokusblock, die Mittagspause. Jede beginnt mit einer Vorlage und ist zunächst
+        ausgeschaltet; du siehst die nächsten acht Wochen vor dir und kannst ein Datum
+        überspringen, bevor etwas eingetragen wird.</li>
       <li><b>Sie weiß, wann nicht.</b> Eine Regel kann Tage rund um einen Feiertag auslassen und
         Zeiten, die schon belegt sind. Löschst du einen Termin, den sie eingetragen hat, bleibt er
-        gelöscht. Fehlt ein Kalender, in dem sie nach Feiertagen sieht, trägt sie nichts Neues ein,
+        gelöscht. Fehlt ein Kalender, in dem sie nach Feiertagen sucht, trägt sie nichts Neues ein,
         bis er wieder da ist.</li>
       <li><b>Du bestimmst, wer es sieht.</b> Die Termine einer Regel können aus deinen Spiegeln
         herausbleiben, aus <a href="askwhen.html">AskWhen.me</a> oder aus beidem. Auch iPhone und

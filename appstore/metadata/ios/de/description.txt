@@ -8,7 +8,7 @@ Einer zum Kopieren, einer zum Hineinkopieren. Lege so viele Paare an, wie du wil
 
 BESTIMMEN, WIE VIEL MITKOMMT
 
-Alles, nur Titel und Ort, oder „Busy“-Blöcke, die nur die Zeit zeigen. Auf Wunsch mit Vorsatz im Titel und dem Meeting-Link in den Notizen.
+Alles, nur Titel und Ort, oder „Busy“-Blöcke, die nur die Zeit zeigen. Auf Wunsch mit einem Kürzel vor dem Titel, etwa „[Arbeit]“, und dem Meeting-Link in den Notizen.
 
 BESTIMMEN, WELCHE TERMINE
 
@@ -20,30 +20,30 @@ Läuft ein Paar, hörst du nichts. Bleibt es stehen, erscheint im Zielkalender e
 
 AUF IPHONE UND IPAD
 
-Alle Paare in einer Liste, mit Zustand und Anzahl der Termine. Zum Abgleichen nach unten ziehen. Im Hintergrund läuft der Abgleich, wenn iOS es erlaubt: Das Intervall ist der früheste Zeitpunkt, keine Zusage.
+Alle Paare in einer Liste, mit Zustand und Anzahl der Termine. Zum Abgleichen nach unten ziehen. Im Hintergrund läuft der Abgleich im gewählten Intervall, wenn iOS es erlaubt: Das ist der früheste Zeitpunkt, keine Zusage.
 
 FREIE ZEITEN SENDEN
 
-„Wann hast du Zeit?“ Ein Tipp liefert deine nächsten drei freien Zeiten als Textzeile, auf deinem Gerät berechnet, bereit für Nachrichten, Mail oder Slack. Auch als Kurzbefehl.
+„Wann hast du Zeit?“ Ein Fingertipp liefert deine nächsten drei freien Zeiten als Textzeile, auf deinem Gerät berechnet, bereit für Nachrichten, Mail oder Slack. Auch als Kurzbefehl.
 
 ASKWHEN.ME – EIN EIGENES PRODUKT, DAS DU EINSCHALTEN KANNST
 
-Von Haus aus aus; bis du es einschaltest, stellt die App keinerlei Netzwerkanfrage. AskWhen.me hat einen eigenen Server: eine Seite unter askwhen.me/deineseite, auf der man dich nach einer Zeit fragen kann.
+Standardmäßig aus; bis du es einschaltest, stellt die App keinerlei Netzwerkanfrage. AskWhen.me hat einen eigenen Server: eine Seite unter askwhen.me/deineseite, auf der man dich nach einer Zeit fragen kann.
 
 Eine Anfrageseite, keine Buchungsseite. Dein Gerät wählt die Zeiten und sendet nur diese, nie deinen Kalender, deine Termine oder deine Adresse. Jemand wählt eine Zeit und sagt, wer er ist. Nichts landet in deinem Kalender, bevor du annimmst.
 
 Mit den freien Zeiten kannst du einen persönlichen Link schicken: Er öffnet deine Seite einmal, eine Woche lang, ohne E-Mail-Bestätigung, und dein Gerät nimmt eine noch freie Zeit für dich an.
 
-Eine Seite ist in Calendar Mirror enthalten; dein eigener Name auf askwhen.me oder deine eigene Domain sind Upgrades. Bezahlt wird über Apple. Was der Server speichert und wie lange, steht in der Datenschutzerklärung.
+Eine Seite ist in Calendar Mirror enthalten; dein eigener Name auf askwhen.me und deine eigene Domain sind Upgrades. Bezahlt wird über Apple. Was der Server speichert und wie lange, steht in der Datenschutzerklärung.
 
 WAS ES NICHT TUT
 
-• Keine gemeinsame Kalenderansicht: Die Kopien zeigt deine Kalender-App.
-• Gäste werden nie kopiert; Apples Kalenderschnittstelle erlaubt es nicht.
+• Keine eigene Kalenderansicht: Die Kopien zeigt deine Kalender-App.
+• Teilnehmer werden nie kopiert; Apples Kalenderschnittstelle erlaubt es nicht.
 • Kalender, die dein Gerät nicht sieht, kann es nicht kopieren.
 
 DATENSCHUTZ
 
-Kein Account, keine Analyse, kein Tracking, keine Werbung. Kein Server, bis du AskWhen.me einschaltest, und auch der sieht deinen Kalender nie. Liegt eine Kopie in iCloud, Google oder Exchange, gelten die Regeln dieses Anbieters.
+Kein Account, keine Nutzungsanalyse, kein Tracking, keine Werbung. Kein Server, bis du AskWhen.me einschaltest, und auch der sieht deinen Kalender nie. Liegt eine Kopie in iCloud, Google oder Exchange, gelten die Regeln des jeweiligen Anbieters.
 
 Die App ist auf Englisch. Open Source unter MIT-Lizenz. Ein Kauf gilt für iPhone, iPad und Mac. Nutzungsbedingungen: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/

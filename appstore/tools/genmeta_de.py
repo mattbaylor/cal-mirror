@@ -6,14 +6,14 @@ buttons stay as they appear on screen.
 """
 
 NAME = "Calendar Mirror"
-SUBTITLE = "Kalender einseitig abgleichen"
+SUBTITLE = "Kalender-Sync in eine Richtung"
 
 PROMO = ("Ein Kalender als Kopie im anderen, nur in eine Richtung. Freie Zeiten als Nachricht "
          "senden. Kein Account, kein Server – außer du schaltest AskWhen.me ein.")
 
 # Indexed together with NAME and SUBTITLE, as in English.
-KEYWORDS = ("kopieren,sync,termine,icloud,caldav,ical,exchange,google,arbeit,"
-            "privat,verfügbarkeit,geteilt,abo")
+KEYWORDS = ("kopieren,spiegeln,termine,icloud,caldav,ical,exchange,arbeit,privat,"
+            "verfügbarkeit,abo,anfrage,belegt")
 
 INTRO = """Manche Kalender kannst du sehen, aber nicht weitergeben: der abonnierte
 Dienstplan, der schreibgeschützte Team-Kalender, ein fremder Account.
@@ -31,7 +31,8 @@ verschobene Termine kommen mit.
 BESTIMMEN, WIE VIEL MITKOMMT
 
 Alles, nur Titel und Ort, oder „Busy“-Blöcke, die nur die Zeit zeigen. Auf
-Wunsch mit Vorsatz im Titel und dem Meeting-Link in den Notizen.
+Wunsch mit einem Kürzel vor dem Titel, etwa „[Arbeit]“, und dem Meeting-Link in
+den Notizen.
 
 BESTIMMEN, WELCHE TERMINE
 
@@ -51,13 +52,13 @@ eine ganztägige Warnung und verschwindet, sobald es wieder läuft.
 TAIL = """
 FREIE ZEITEN SENDEN
 
-„Wann hast du Zeit?“ Ein Tipp liefert deine nächsten drei freien Zeiten als
+„Wann hast du Zeit?“ Ein {tap} liefert deine nächsten drei freien Zeiten als
 Textzeile, auf deinem Gerät berechnet, bereit für Nachrichten, Mail oder Slack.
 Auch als Kurzbefehl.
 
 ASKWHEN.ME – EIN EIGENES PRODUKT, DAS DU EINSCHALTEN KANNST
 
-Von Haus aus aus; bis du es einschaltest, stellt die App keinerlei
+Standardmäßig aus; bis du es einschaltest, stellt die App keinerlei
 Netzwerkanfrage. AskWhen.me hat einen eigenen Server: eine Seite unter
 askwhen.me/deineseite, auf der man dich nach einer Zeit fragen kann.
 
@@ -71,20 +72,21 @@ deine Seite einmal, eine Woche lang, ohne E-Mail-Bestätigung, und dein Gerät
 nimmt eine noch freie Zeit für dich an.
 
 Eine Seite ist in Calendar Mirror enthalten; dein eigener Name auf askwhen.me
-oder deine eigene Domain sind Upgrades. Bezahlt wird über Apple. Was der Server
+und deine eigene Domain sind Upgrades. Bezahlt wird über Apple. Was der Server
 speichert und wie lange, steht in der Datenschutzerklärung.
 
 WAS ES NICHT TUT
 
-• Keine gemeinsame Kalenderansicht: Die Kopien zeigt deine Kalender-App.
-• Gäste werden nie kopiert; Apples Kalenderschnittstelle erlaubt es nicht.
+• Keine eigene Kalenderansicht: Die Kopien zeigt deine Kalender-App.
+• Teilnehmer werden nie kopiert; Apples Kalenderschnittstelle erlaubt es nicht.
 • Kalender, die dein Gerät nicht sieht, kann es nicht kopieren.
 
 DATENSCHUTZ
 
-Kein Account, keine Analyse, kein Tracking, keine Werbung. Kein Server, bis du
+Kein Account, keine Nutzungsanalyse, kein Tracking, keine Werbung. Kein Server, bis du
 AskWhen.me einschaltest, und auch der sieht deinen Kalender nie. Liegt eine
-Kopie in iCloud, Google oder Exchange, gelten die Regeln dieses Anbieters.
+Kopie in iCloud, Google oder Exchange, gelten die Regeln des jeweiligen
+Anbieters.
 
 Die App ist auf Englisch. Open Source unter MIT-Lizenz. Ein Kauf gilt für
 iPhone, iPad und Mac. Nutzungsbedingungen:
@@ -97,30 +99,31 @@ Kopie in deinem Account liegt, erreicht sie auch deine anderen Geräte.
 AUF IPHONE UND IPAD
 
 Alle Paare in einer Liste, mit Zustand und Anzahl der Termine. Zum Abgleichen
-nach unten ziehen. Im Hintergrund läuft der Abgleich, wenn iOS es erlaubt: Das
-Intervall ist der früheste Zeitpunkt, keine Zusage.
-""" + TAIL
+nach unten ziehen. Im Hintergrund läuft der Abgleich im gewählten Intervall, wenn
+iOS es erlaubt: Das ist der früheste Zeitpunkt, keine Zusage.
+""" + TAIL.replace("{tap}", "Fingertipp")
 
 DESC_MAC = INTRO + """ Weil die
-Kopie in deinem Account liegt, bringt macOS sie überallhin, wo er abgleicht.
+Kopie in deinem Account liegt, bringt macOS sie überallhin, wo dieser
+Account eingerichtet ist.
 
 IN DER MENÜLEISTE
 
-Ein Symbol zeigt, wie es steht. Ein Klick gleicht ab, pausiert oder kopiert
-deine freien Zeiten.
+Ein Symbol zeigt, wie es steht. Ein Klick darauf, und du kannst abgleichen,
+pausieren oder deine freien Zeiten kopieren.
 """ + PAIRS + """
 REGELN TRAGEN DEINE ZEIT EIN
 
 Jeder zweite Freitag frei, ein Fokusblock, die Mittagspause: Eine Regel trägt
 den Termin an ihren Tagen ein, so weit im Voraus, wie du willst. Wochen mit
 Feiertag oder schon belegte Zeiten kann sie auslassen. Du siehst die nächsten
-acht Wochen und kannst jedes Datum überspringen.
+acht Wochen und kannst einzelne Tage überspringen.
 
 ES MERKT, WENN SICH DEIN KALENDER ÄNDERT
 
-Mit Echtzeit folgt die Kopie bald nach einer Änderung; alle fünf Minuten läuft
-zusätzlich ein voller Durchgang.
-""" + WARNS + TAIL
+Schalte Echtzeit ein, und die Kopie folgt einer Änderung kurz darauf; alle fünf
+Minuten läuft zusätzlich ein vollständiger Durchgang.
+""" + WARNS + TAIL.replace("{tap}", "Klick")
 
 NEW_FREE_PAGE = """
 AUSSERDEM: DEINE ASKWHEN.ME-SEITE IST KOSTENLOS
@@ -136,15 +139,15 @@ NEW_MAC = """Regeln tragen deine Zeit in den Kalender ein.
 Eine Regel trägt an den Tagen, die du wählst, einen Termin ein, so weit im
 Voraus, wie du willst. Fang mit einer Vorlage unter + an: ein freier Tag jede
 Woche, jeder zweite Freitag frei, ein Fokusblock, die Mittagspause, eine
-ganztägige Markierung. Oder fang leer an.
+ganztägige Markierung. Oder beginne mit einer leeren Regel.
 
 • Sieh dir die nächsten acht Wochen an, bevor du eine Regel einschaltest, und
-  überspring jedes Datum.
+  überspring einzelne Tage.
 • Lass Tage rund um einen Feiertag aus oder Zeiten, die schon belegt sind.
-• Blende die Termine einer Regel in deinen Spiegeln aus, bei AskWhen.me oder
-  bei beidem.
-• Lass dich ein paar Tage vorher benachrichtigen, mit einer Taste zum
-  Überspringen.
+• Halte die Termine einer Regel aus deinen Kopien heraus, aus AskWhen.me oder
+  aus beidem.
+• Lass dich ein paar Tage, bevor ein Termin eingetragen wird, benachrichtigen
+  – mit einer Taste zum Überspringen.
 • Löschst du einen Termin, den eine Regel eingetragen hat, bleibt er gelöscht.
 
 Neue Regeln sind zunächst ausgeschaltet. Regeln entstehen und laufen auf dem
@@ -154,8 +157,8 @@ Mac.
 NEW_IOS = """Bereit für Regeln auf dem Mac.
 
 Calendar Mirror kann auf dem Mac jetzt Termine nach Regeln eintragen: jeder
-zweite Freitag frei, ein Fokusblock, die Mittagspause. Blendet eine Regel ihre
-Termine in deinen Spiegeln oder bei AskWhen.me aus, lassen iPhone und iPad sie
+zweite Freitag frei, ein Fokusblock, die Mittagspause. Hält eine Regel ihre
+Termine aus deinen Kopien oder aus AskWhen.me heraus, lassen iPhone und iPad sie
 jetzt ebenfalls weg.
 """ + NEW_FREE_PAGE
 
