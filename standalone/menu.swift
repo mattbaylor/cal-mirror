@@ -561,7 +561,7 @@ struct MirrorDetail: View {
         var n = m.filters.activeRuleCount
         if m.tagFilter?.isActive == true { n += 1 }
         guard n > 0 else { return nil }
-        return n == 1 ? "1 rule" : "\(n) rules"
+        return n == 1 ? "1 filter" : "\(n) filters"
     }
 
     private func pick(isSource: Bool) -> Binding<String> {

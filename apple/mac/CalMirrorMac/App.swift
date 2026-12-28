@@ -22,11 +22,18 @@ struct CalMirrorMacApp: App {
             // notification action would find nothing listening. The label is
             // always in the hierarchy.
             Image(nsImage: menuBarImage(model.menuBarState))
+                // Here too, and not only on the menu: a notification can be
+                // answered before the menu has ever been opened.
+                .onAppear {
+                    notifications.store = model
+                    UNUserNotificationCenter.current().delegate = notifications
+                }
                 #if DEBUG
                 // The synthetic Mac opens straight onto the window it is
                 // photographing, as the key window.
                 .task {
                     guard model.fixture else { return }
+                    NSApp.appearance = NSAppearance(named: MacFixture.wantsDark ? .darkAqua : .aqua)
                     // After launch has finished: a window opened during it
                     // is laid out before its toolbar exists, and comes up
                     // with both panes scrolled under the title bar.
@@ -56,7 +63,7 @@ struct CalMirrorMacApp: App {
         }
         .menuBarExtraStyle(.menu)
 
-        Window("Manage Mirrors", id: "manage") {
+        Window("Calendar Mirror", id: "manage") {
             ManageView(model: model)
         }
         .defaultSize(width: 980, height: 640)

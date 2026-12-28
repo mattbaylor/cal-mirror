@@ -69,7 +69,7 @@ struct MirrorEditView: View {
         var n = mirror.filters.activeRuleCount
         if mirror.tagFilter?.isActive == true { n += 1 }
         guard n > 0 else { return nil }
-        return n == 1 ? "1 rule" : "\(n) rules"
+        return n == 1 ? "1 filter" : "\(n) filters"
     }
 }
 

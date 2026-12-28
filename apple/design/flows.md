@@ -135,6 +135,25 @@ One grouped `Form`, `640×480` minimum, no toolbar, no sidebar:
 minimum, with **Done** in the cancellation slot. The steps push within the
 sheet.
 
+### Rules (2.1)
+
+The window is now titled **Calendar Mirror** and the menu item is **Manage…**,
+since it holds more than mirrors.
+
+- **Sidebar:** a **Rules** section after the mirrors, before AskWhen.me.
+- **+** is a menu: **New Mirror**, then **New Rule** with the presets. A new
+  rule starts turned off.
+- **A rule** (`RuleUI.swift`): the basics, **Next 8 weeks**, then **When**,
+  **Unless**, **Who sees it** and **Advanced** as folded groups, then **Remove
+  Rule…**, which says how many upcoming events go with it. Each date in the
+  eight weeks says what becomes of it and why, with **Skip**, **Undo** or **Put
+  Back**.
+- **After an edit** that would change events already placed, a line in the
+  first section asks whether to change those too.
+- **Menu:** one line per rule with its next date.
+- **Notification** a few days before an event is placed, with **Skip This One**
+  and **Keep**. Permission is asked for when a rule that notifies is turned on.
+
 ### Request conflict — `Window("Request conflict", id: "conflict")`
 
 A menu-bar app has no window to attach a sheet to, so the conflict sheet gets

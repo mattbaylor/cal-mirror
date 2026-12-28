@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mac rules contact sheet</title>
+<meta name="claude:search" content="Contact sheet of proposed Mac screens for scheduled calendar rules: the manage window, rule editor, add menu, menu bar, notification and dialogs, at true size in light and dark, with a two-times blow-up.">
+<style>
+:root{color-scheme:light dark;--pg:light-dark(#dfe3ea,#07090d);--pi:light-dark(#10151f,#e8edf4);--pn:light-dark(#4b5767,#98a5b6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--pg);color:var(--pi);font:16px/1.5 -apple-system,BlinkMacSystemFont,Inter,'Segoe UI',Roboto,sans-serif;padding:36px clamp(16px,3vw,40px) 80px}
+h1{font-size:32px;line-height:1.1;margin:0 0 10px}h2{font-size:21px;margin:52px 0 4px}
+.n{color:var(--pn);max-width:70ch;margin:0 0 16px}.n b{color:var(--pi)}
+.two{display:flex;gap:28px;overflow-x:auto;padding:4px 4px 30px;align-items:flex-start}
+.two>*{flex:none}
+/* a Mac, in either look */
+.mac{font:13px/16px -apple-system,BlinkMacSystemFont,Inter,'Segoe UI',Roboto,sans-serif;letter-spacing:-.05px}
+.L{color-scheme:light;--win:#fff;--side:#ececec;--card:#f7f7f7;--sep:#e4e4e4;--ink:#1d1d1f;--sec:#7a7a7e;--sel:#d5d5d5;--ctl:#e6e6e6;--off:#dcdcdc;--tint:#2b6ef2;--menu:#f4f4f5;--ok:#1fb141;--warn:#e08600;--bd:#c4c4c8}
+.D{color-scheme:dark;--win:#242424;--side:#262928;--card:#2c2c2c;--sep:#393939;--ink:#e9e9ea;--sec:#98989d;--sel:#454847;--ctl:#454545;--off:#4a4a4a;--tint:#3b7cf6;--menu:#2b2b2d;--ok:#4be26d;--warn:#ffa630;--bd:#4b4b4e}
+.mac{color:var(--ink)}
+.win{width:940px;background:var(--win);border-radius:12px;display:flex;overflow:hidden;box-shadow:0 12px 34px #0005,0 0 0 1px var(--bd);position:relative}
+.side{width:280px;background:var(--side);padding:0 10px 20px;flex:none}
+.lights{height:52px;display:flex;gap:9px;align-items:center;padding-left:9px}.lights i{width:14px;height:14px;border-radius:50%}
+.sh{font-size:11px;font-weight:600;color:var(--sec);padding:2px 4px 3px}.sr{border-radius:7px;padding:7px 7px 6px;display:flex;gap:9px;align-items:center;margin-bottom:2px}
+.sr.on{background:var(--sel)}.sr>div{flex:1;min-width:0}.sr small,.cap{display:block;font-size:11px;line-height:14px;color:var(--sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr em{font-style:normal;font-size:11px;color:var(--sec)}.gap{height:12px}
+.main{flex:1;padding:0 20px 20px;min-width:0}.bar{height:52px;display:flex;align-items:center;font-size:15px;font-weight:600;justify-content:space-between;margin-right:-8px}
+.tb{display:flex;gap:18px;border:1px solid var(--sep);border-radius:20px;padding:8px 13px;font-weight:400;box-shadow:0 1px 4px #0002}
+.st{font-weight:600;padding:12px 10px 9px;display:flex;justify-content:space-between}.st span{font-weight:400;color:var(--sec)}
+.card{background:var(--card);border-radius:10px;padding:0 10px;margin-bottom:10px}
+.r{min-height:37px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--sep)}.r:last-child{border:0}.r>span:first-child{flex:1}
+.pop{display:flex;align-items:center;gap:8px}.pop::after{content:"⌃⌄";writing-mode:vertical-rl;text-orientation:upright;font-size:7px;letter-spacing:-5px;background:var(--ctl);border-radius:6px;width:20px;height:20px;display:grid;place-items:center;font-weight:700}
+.tg{width:36px;height:16px;border-radius:9px;background:var(--off);position:relative}.tg::after{content:"";position:absolute;left:1px;top:1px;width:21px;height:14px;border-radius:8px;background:#fff;box-shadow:0 0 2px #0004}.tg.on{background:var(--tint)}.tg.on::after{left:14px}
+.dg{min-height:50px;display:flex;align-items:center;gap:9px}.dg>i{font-style:normal;color:var(--sec);width:8px;font-size:15px}.dg.open>i{transform:rotate(90deg)}.dg>div{flex:1}.dg em{font-style:normal;color:var(--sec)}
+.days{display:flex;gap:5px}.days b{width:24px;height:24px;border-radius:50%;background:var(--ctl);display:grid;place-items:center;font-size:11px;font-weight:500}.days .on{background:var(--tint);color:#fff}
+.g{width:15px;flex:none;display:grid;place-items:center}.d{width:86px;flex:none;font-variant-numeric:tabular-nums}.w{flex:1;color:var(--sec)}.lk{color:var(--tint)}.x .d{color:var(--sec)}
+.btn{background:var(--ctl);border-radius:6px;padding:4px 11px;display:inline-block}.btn.p{background:var(--tint);color:#fff}.ft{font-size:11px;line-height:14px;color:var(--sec);padding:0 10px 10px;margin-top:-4px}
+.menu{background:var(--menu);border-radius:11px;padding:5px;width:290px;box-shadow:0 8px 26px #0005,0 0 0 1px var(--bd)}.menu p{margin:0;padding:4px 10px;border-radius:5px;display:flex;gap:8px;line-height:16px}.menu p.h{color:var(--sec);font-size:11px;font-weight:600}.menu p.on{background:var(--tint);color:#fff}.menu hr{border:0;border-top:1px solid var(--sep);margin:5px 10px}.menu small{font-size:11px;color:var(--sec);margin-left:auto}
+.nt{width:356px;background:var(--menu);border-radius:20px;padding:13px 15px;box-shadow:0 8px 26px #0005,0 0 0 1px var(--bd)}.nt b{display:block}.nt div{margin-top:10px;display:flex;gap:8px}.nt .btn{flex:1;text-align:center}
+.al{width:300px;background:var(--menu);border-radius:20px;padding:20px 18px 16px;box-shadow:0 10px 30px #0005,0 0 0 1px var(--bd)}.al b{display:block;margin-bottom:6px}.al p{margin:0 0 14px;font-size:12px}.al .btn{display:block;text-align:center;padding:6px;margin-top:6px}.al .red{color:#e5484d}
+.bg{padding:26px;border-radius:14px;display:flex;gap:26px;align-items:flex-start}.bg.L{background:#c9d4e6}.bg.D{background:#151b28}
+.zoom{zoom:2;width:620px}.zoom .card{box-shadow:0 0 0 1px var(--bd)}
+ol{max-width:72ch;padding-left:22px}li{margin:0 0 10px}
+</style></head><body>
+<h1>Rules on the Mac, before any app code</h1>
+<p class="n">True size: windows are 940 points wide, like the App Store captures. Light and dark sit side by side, so scroll sideways. All calendars and events are invented, and the pretend date is Sunday, Dec 27.</p>
+
+<h2>1. A rule in the window</h2>
+<p class="n">Rules get their own sidebar section. The next eight weeks sit right under the basics, since that is what you come back to check. Everything else is folded into a line that says what it is set to.</p>
+<div class="two" data-f="win"></div>
+
+<h2>2. Two groups opened</h2>
+<p class="n">“When” and “Unless” use the same rows and controls as a mirror's settings.</p>
+<div class="two" data-f="edit"></div>
+
+<h2>3. Adding, the menu bar, and what it asks you</h2>
+<p class="n">The + button becomes a menu, and each preset fills in every setting. The notification comes three days before an event is placed.</p>
+<div class="two" data-f="bits"></div>
+
+<h2>4. Blow-up of the eight weeks, at twice the size</h2>
+<p class="n">Every state a date can be in, with the one thing you can do about it.</p>
+<div class="two" data-f="zoom"></div>
+
+<h2>What to look at</h2>
+<ol>
+<li><b>Editing a rule that has already placed events.</b> The sheet shows a question: change the ones already placed, or only new ones. The alternative is never touching placed events.</li>
+<li><b>The window's name.</b> It holds more than mirrors now, so I drew it as “Calendar Mirror”, and the menu item as “Manage…”.</li>
+<li><b>The word “rules” is already used</b> for a mirror's event filters (“7 rules”). I would change that one to “7 filters”.</li>
+<li><b>The order.</b> The eight weeks are above the settings. They could go below, as the result of the settings.</li>
+</ol>
+<script>{
+const ok='<svg width="13" height="13" viewBox="0 0 14 14"><circle cx="7" cy="7" r="7" fill="var(--ok)"/><path d="M4 7.2l2.2 2.2L10.2 5" stroke="var(--win)" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>',
+ring='<svg width="13" height="13" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="none" stroke="var(--sec)" stroke-width="1.4" stroke-dasharray="2.4 2"/></svg>',
+dash='<svg width="13" height="13" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="none" stroke="var(--sec)" stroke-width="1.4"/><path d="M4 7h6" stroke="var(--sec)" stroke-width="1.5"/></svg>',
+bang='<svg width="13" height="13" viewBox="0 0 14 14"><circle cx="7" cy="7" r="7" fill="var(--warn)"/><path d="M7 3.4v4.2M7 10v.4" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/></svg>';
+const row=(a,b)=>`<div class="r"><span>${a}</span>${b}</div>`,pop=t=>`<span class="pop">${t}</span>`,tg=on=>`<span class="tg ${on?'on':''}"></span>`,
+card=h=>`<div class="card">${h}</div>`,grp=(t,d,open,e='')=>card(`<div class="dg ${open?'open':''}"><i>›</i><div>${t}<span class="cap">${d}</span></div><em>${e}</em></div>`);
+const weeks=[[dash,'Mon, Dec 28',"Skipped: New Year's Day on US Holidays",'',1],[ok,'Mon, Jan 4','On your calendar','Skip'],[dash,'Mon, Jan 11','You deleted it','Put Back',1],[dash,'Mon, Jan 18','Skipped: Martin Luther King Jr. Day on US Holidays','',1],[ring,'Mon, Jan 25','Will be placed Jan 4','Skip'],[dash,'Mon, Feb 1','Skipped by you','Undo',1],[ring,'Mon, Feb 8','Will be placed Jan 18','Skip'],[dash,'Mon, Feb 15',"Skipped: Presidents' Day on US Holidays",'',1]];
+const list=w=>card(w.map(([g,d,t,a,x])=>`<div class="r ${x?'x':''}"><i class="g">${g}</i><b class="d" style="font-weight:400">${d}</b><i class="w" style="font-style:normal">${t}</i><i class="lk" style="font-style:normal">${a}</i></div>`).join(''));
+const sr=(g,n,a,b,c,on)=>`<div class="sr ${on?'on':''}"><i class="g">${g}</i><div>${n}<small>${a}</small>${b?`<small>${b}</small>`:''}</div><em>${c}</em></div>`;
+const side=`<div class="side"><div class="lights"><i style="background:#ec6a5e"></i><i style="background:#f4bf4f"></i><i style="background:#61c554"></i></div>
+<div class="sh">Work (Copy) · 2</div>${sr(ok,'Work → Personal','Work','“[Work]” prefix, source link · 7 filters',439)}${sr(ok,'On-Call → Personal','Team On-Call','“[On-Call]” prefix, redacted',86)}<div class="gap"></div>
+<div class="sh">Shared Availability · 1</div>${sr(ok,'Availability → Shared','Personal','Busy only · 1 filter',24)}<div class="gap"></div>
+<div class="sh">Rules · 2</div>${sr(ok,'Mondays off','Work','Mondays · 3 weeks ahead','1',1)}${sr(ok,'Lunch','Work','Weekdays · 2 weeks ahead','10')}<div class="gap"></div>
+<div class="sh">AskWhen.me</div><div class="sr" style="padding-left:4px"><div>Request page<small>Let people ask you for a time.</small></div><em style="font-size:13px">Off</em></div></div>`;
+const win=body=>`<div class="win">${side}<div class="main"><div class="bar">Calendar Mirror<span class="tb"><span>＋</span><span>↻</span></span></div>${body}</div></div>`;
+const basics=`<div class="st">Rule</div>`+card(row('Name','Mondays off')+row('Calendar',pop('Work — Exchange'))+row('Event title','Out (4×10)')+row('Enabled',tg(1)));
+const tail=grp('Who sees it','Hidden from mirrors and AskWhen.me')+grp('Advanced','Placed even if busy · stays once placed · tells you 3 days before');
+const F={
+win:()=>win(basics+`<div class="st">Next 8 weeks</div>`+list(weeks)+grp('When','Every Monday, 8 AM – 6 PM · 3 weeks ahead')+grp('Unless','Any all-day event on US Holidays, that week',0,'1 condition')+tail+card('<div class="dg"><span class="btn">Remove Rule…</span></div>')),
+edit:()=>win(basics+grp('When','Every Monday, 8 AM – 6 PM · 3 weeks ahead',1)
++card(row('Repeats',pop('Weekly'))+row('On','<span class="days">'+['S','M','T','W','T','F','S'].map((d,i)=>`<b class="${i==1?'on':''}">${d}</b>`).join('')+'</span>')+row('Every',pop('Week'))+row('All day',tg(0))+row('From','8:00 AM')+row('To','6:00 PM')+row('Time zone',pop('Denver'))+row('Place it',pop('3 weeks ahead')))
++grp('Unless','Any all-day event on US Holidays, that week',1,'1 condition')
++card(row('Look in',pop('US Holidays — Subscribed'))+row('For',pop('Any all-day event'))+row('On',pop('The same week'))+'<div class="r"><span class="lk" style="flex:1">Add Condition</span></div>')
++'<div class="ft">If this calendar goes missing, nothing new is placed until it is back.</div>'+tail),
+bits:k=>`<div class="bg ${k}"><div class="menu"><p>New Mirror</p><hr><p class="h">New Rule</p><p class="on">Day Off Every Week</p><p>Every Other Friday Off</p><p>Focus Block</p><p>Lunch Hold</p><p>All-Day Marker</p><hr><p>Blank Rule</p></div>
+<div class="menu"><p style="color:var(--sec)">Calendar Mirror — Last sync 2 min. ago</p><hr><p>✓ Work → Personal · 439</p><p>✓ On-Call → Personal · 86</p><p>✓ Availability → Shared · 24</p><hr><p>✓ Mondays off<small>next Mon, Jan 4</small></p><p>✓ Lunch<small>next Mon, Dec 28</small></p><hr><p>Copy My Next Free Times</p><hr><p>Sync Now</p><p>Pause Syncing</p><hr><p>Manage…</p><p>Settings…</p></div>
+<div><div class="nt"><b>Monday, Jan 25 will be blocked on Work</b>“Out (4×10)” goes on your calendar Jan 4.<div><span class="btn">Skip This One</span><span class="btn">Keep</span></div></div>
+<div style="display:flex;gap:22px;margin-top:26px"><div class="al"><b>Change the event already placed too?</b><p>“Mondays off” has 1 event on Work that hasn't happened yet.</p><span class="btn p">Change It Too</span><span class="btn">Only New Ones</span></div>
+<div class="al"><b>Remove “Mondays off”?</b><p>Its 1 upcoming event on Work will be deleted. Past ones stay.</p><span class="btn red">Remove Rule and Event</span><span class="btn">Cancel</span></div></div></div></div>`,
+zoom:()=>`<div class="zoom">${list(weeks.concat([[bang,'Mon, Feb 22','Not placed: “Quarterly review” on Work is in the way','',1]]))}</div>`};
+for(const el of document.querySelectorAll('[data-f]'))el.innerHTML=['L','D'].map(k=>`<div class="mac ${k}">${F[el.dataset.f](k)}</div>`).join('');
+}</script></body></html>

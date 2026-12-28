@@ -35,7 +35,59 @@ public enum Markers {
         return nil
     }
 
-    /// True if a URL is any mirror/heartbeat marker (used by `--purge`).
+    // MARK: Rule events
+
+    /// Rule marker: `x-calmirror-rule:<ruleId>~<yyyy-mm-dd>~<flags>`, where the
+    /// flags are `m` (hidden from mirrors) and `a` (hidden from AskWhen.me).
+    ///
+    /// The flags travel in the event so that any device reading the calendar
+    /// can honor them without having the rule.
+    public static let ruleScheme = "x-calmirror-rule"
+
+    public struct RuleMarker: Equatable, Sendable {
+        public let ruleId: String
+        public let day: CalendarDay
+        public let hiddenFromMirrors: Bool
+        public let hiddenFromAskWhen: Bool
+
+        public init(ruleId: String, day: CalendarDay, hiddenFromMirrors: Bool, hiddenFromAskWhen: Bool) {
+            self.ruleId = ruleId; self.day = day
+            self.hiddenFromMirrors = hiddenFromMirrors; self.hiddenFromAskWhen = hiddenFromAskWhen
+        }
+
+        public init(_ rule: Rule, on day: CalendarDay) {
+            self.init(ruleId: rule.id, day: day,
+                      hiddenFromMirrors: rule.hideFromMirrors, hiddenFromAskWhen: rule.hideFromAskWhen)
+        }
+
+        public var url: URL? {
+            let flags = (hiddenFromMirrors ? "m" : "") + (hiddenFromAskWhen ? "a" : "")
+            return URL(string: "\(Markers.ruleScheme):\(ruleId)~\(day)~\(flags)")
+        }
+    }
+
+    public static func rule(of url: URL?) -> RuleMarker? {
+        guard let url, url.scheme == ruleScheme else { return nil }
+        let s = url.absoluteString.removingPercentEncoding ?? url.absoluteString
+        let fields = s.dropFirst(ruleScheme.count + 1).split(separator: "~", omittingEmptySubsequences: false)
+        guard fields.count == 3, !fields[0].isEmpty, let day = CalendarDay(String(fields[1])) else { return nil }
+        return RuleMarker(ruleId: String(fields[0]), day: day,
+                          hiddenFromMirrors: fields[2].contains("m"), hiddenFromAskWhen: fields[2].contains("a"))
+    }
+
+    /// Ends the key of a copy whose source is a rule event hidden from
+    /// AskWhen.me. Without it the copy, on a calendar the page watches, would
+    /// block the time its source does not. `~` is outside the key's alphabet.
+    public static let hiddenFromAskWhenSuffix = "~a"
+
+    /// Whether the Request Page should look past this event: a rule event that
+    /// says so, or a mirror's copy of one.
+    public static func hiddenFromAskWhen(_ url: URL?) -> Bool {
+        if let rule = rule(of: url) { return rule.hiddenFromAskWhen }
+        return owner(of: url, mirrors: [])?.key.hasSuffix(hiddenFromAskWhenSuffix) ?? false
+    }
+
+    /// True if a URL is any mirror/heartbeat/rule marker (used by `--purge`).
     public static func isMirrorTag(_ url: URL?) -> Bool {
         guard let sc = url?.scheme else { return false }
         return sc.hasPrefix("x-calmirror") || sc.hasPrefix("x-jhmirror")

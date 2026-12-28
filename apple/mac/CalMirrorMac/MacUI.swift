@@ -32,6 +32,10 @@ struct MenuContent: View {
         ForEach(model.config.mirrors) { m in
             Button("\(symbol(model.iconFor(m.id)))  \(m.name)\(count(m))") { openManage() }
         }
+        if !model.config.rules.isEmpty { Divider() }
+        ForEach(model.config.rules) { r in
+            Button("\(symbol(model.ruleIcon(r)))  \(r.name)\(next(r))") { openManage() }
+        }
         Divider()
         // The daily-use one: the next three free times onto the clipboard,
         // ready to paste into whatever asked. Local; no service.
@@ -43,7 +47,7 @@ struct MenuContent: View {
         }
         Button("Pause Syncing") { model.togglePause() }.disabled(model.config.paused)
         Divider()
-        Button("Manage Mirrors…") { openManage() }
+        Button("Manage…") { openManage() }
         Button("Settings…") {
             NSApp.setActivationPolicy(.regular)
             openSettings()
@@ -72,6 +76,11 @@ struct MenuContent: View {
         guard let s = model.statuses[m.id] else { return "" }
         if let e = s.error, !e.isEmpty { return "  ⚠︎" }
         return "  ·  \(s.total)"
+    }
+
+    private func next(_ r: Rule) -> String {
+        if r.enabled, model.ruleResults[r.id]?.ok == false { return "  ⚠︎" }
+        return model.nextDay(r).map { "  ·  next \($0.formatted("EEEMMMd"))" } ?? ""
     }
 
     private func symbol(_ n: String) -> String {
@@ -108,6 +117,13 @@ struct ManageView: View {
                         }
                     }
                 }
+                if !model.config.rules.isEmpty {
+                    Section("Rules  ·  \(model.config.rules.count)") {
+                        ForEach(model.config.rules) { r in
+                            RuleSidebarRow(model: model, rule: r).tag(ruleTag(r.id))
+                        }
+                    }
+                }
                 // The request page is the last row of the sidebar: a second
                 // thing the app does, listed after the mirrors, in the window
                 // where the owner is already looking at their calendars.
@@ -141,19 +157,33 @@ struct ManageView: View {
                 MacMirrorDetail(model: model, m: $model.config.mirrors[idx],
                                 focusedName: $focusedName, onRemove: removeSelected)
                     .id(model.config.mirrors[idx].id)
+            } else if let rule = selectedRule {
+                RuleDetail(model: model, rule: Binding(
+                    get: { model.rule(rule.id) ?? rule }, set: { model.updateRule($0) }),
+                           onRemoved: selectFirst)
+                    .id(ruleTag(rule.id))
             } else {
-                ContentUnavailableView("No Mirror Selected",
+                ContentUnavailableView("Nothing Selected",
                                        systemImage: "arrow.left.arrow.right",
-                                       description: Text("Pick a mirror on the left, or add one."))
+                                       description: Text("Pick a mirror or a rule on the left, or add one."))
             }
         }
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button {
-                    model.addMirror()
-                    selection = model.config.mirrors.last?.id
-                    focusedName = selection
-                } label: { Label("Add Mirror", systemImage: "plus") }
+                Menu {
+                    Button("New Mirror") {
+                        model.addMirror()
+                        selection = model.config.mirrors.last?.id
+                        focusedName = selection
+                    }
+                    Section("New Rule") {
+                        ForEach(RulePreset.allCases) { preset in
+                            if preset == .blank { Divider() }
+                            Button(preset.title) { selection = ruleTag(model.addRule(preset)) }
+                        }
+                    }
+                } label: { Label("Add", systemImage: "plus") }
+                .menuIndicator(.hidden)
             }
             ToolbarItem {
                 Button { Task { await model.syncNow() } } label: {
@@ -164,8 +194,9 @@ struct ManageView: View {
         }
         .frame(minWidth: 820, minHeight: 520)
         .onAppear {
-            if selection == nil { selection = model.config.mirrors.first?.id }
+            if selection == nil { selectFirst() }
             #if DEBUG
+            if MacFixture.wantsRule { selection = model.config.rules.first.map { ruleTag($0.id) } }
             // After the fixture has sized the window (App.swift, two seconds
             // in): a sheet already up would hold the window at its old size.
             if MacFixture.wantsSheet {
@@ -210,6 +241,13 @@ struct ManageView: View {
     private var selectedIndex: Int? {
         guard let selection else { return nil }
         return model.config.mirrors.firstIndex { $0.id == selection }
+    }
+
+    /// Rules share the list's selection with mirrors, whose ids can be anything.
+    private func ruleTag(_ id: String) -> String { "rule:" + id }
+    private var selectedRule: Rule? { model.config.rules.first { ruleTag($0.id) == selection } }
+    private func selectFirst() {
+        selection = model.config.mirrors.first?.id ?? model.config.rules.first.map { ruleTag($0.id) }
     }
 
     private func removeSelected() {
@@ -324,7 +362,7 @@ struct MacMirrorDetail: View {
         }
         .formStyle(.grouped)
         // Deliberately no .navigationTitle: in a split view the detail's
-        // title becomes the window's, renaming "Manage Mirrors" per mirror.
+        // title becomes the window's, renaming the app's window per mirror.
     }
 
     /// A collapsed group is one row with its summary; an expanded one is the
@@ -353,7 +391,7 @@ struct MacMirrorDetail: View {
         var n = m.filters.activeRuleCount
         if m.tagFilter?.isActive == true { n += 1 }
         guard n > 0 else { return nil }
-        return n == 1 ? "1 rule" : "\(n) rules"
+        return n == 1 ? "1 filter" : "\(n) filters"
     }
 }
 

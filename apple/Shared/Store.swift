@@ -35,6 +35,16 @@ final class Store: ObservableObject {
     @Published var subscriptionState: SubscriptionState = .none
     #if os(macOS)
     @Published var launchAtLogin = false
+    /// The last pass of each rule. Rules run on the Mac only (2.1).
+    @Published var ruleResults: [String: RuleResult] = [:]
+    /// The dates ahead of each rule opened in the window. `Store+Rules`.
+    @Published var rulePreviews: [String: RuleResult] = [:]
+    /// Rules edited since the owner last said what to do with placed events,
+    /// as they were before.
+    @Published var ruleBaselines: [String: Rule] = [:]
+    /// Something the owner asked of a rule that the calendar refused.
+    @Published var ruleProblem: String?
+    private(set) lazy var ruleDesk = RuleDesk(engine: engine, url: Store.ruleStateURL)
     /// Whether the change observer is actually up, so the UI can tell a working
     /// realtime setup from one that merely has the switch on.
     @Published var observing = false
@@ -58,6 +68,11 @@ final class Store: ObservableObject {
         return dir.appendingPathComponent("config.json")
     }
 
+    /// What each rule has placed and what the owner has deleted since.
+    nonisolated static var ruleStateURL: URL {
+        configURL.deletingLastPathComponent().appendingPathComponent("rule-state.json")
+    }
+
     /// `-CalMirrorFixture`: a synthetic Mac for captures. EventKit is never
     /// asked, nothing is saved, and the sync loop never starts. Debug-only;
     /// see `MacFixture`.
@@ -73,6 +88,9 @@ final class Store: ObservableObject {
             config = MacFixture.config
             calendars = MacFixture.calendars
             statuses = MacFixture.statuses
+            #if os(macOS)
+            for rule in config.rules { ruleResults[rule.id] = MacFixture.preview(rule) }
+            #endif
             access = true
             lastRun = Date().addingTimeInterval(-140)
             return
@@ -134,6 +152,10 @@ final class Store: ObservableObject {
         // stability guard needs its baseline count to persist across syncs.
         let eng = engine
         eng.refreshSources()
+        #if os(macOS)
+        // Before the mirrors, so they copy this cycle's events in this cycle.
+        await runRules(cfg)
+        #endif
         let results = await Task.detached { eng.syncAll(cfg) }.value
         statuses = Dictionary(uniqueKeysWithValues: results.map { ($0.id, $0) })
         lastRun = Date()
@@ -191,8 +213,9 @@ final class Store: ObservableObject {
     var menuBarState: MenuBarState {
         if config.paused { return .paused }
         let enabled = config.mirrors.filter { $0.enabled }
-        if enabled.isEmpty { return .unconfigured }
-        let icons = enabled.map { iconFor($0.id) }
+        let rules = config.rules.filter { $0.enabled }
+        if enabled.isEmpty && rules.isEmpty { return .unconfigured }
+        let icons = enabled.map { iconFor($0.id) } + rules.map(ruleIcon)
         if icons.contains("xmark.octagon.fill") { return .failing }
         // Stale and never-run both fold into degraded: either way the mirror is
         // not known to be current.

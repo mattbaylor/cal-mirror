@@ -162,7 +162,8 @@ public final class MirrorEngine: CalendarAccess, @unchecked Sendable {
         }
     }
 
-    /// Remove ALL mirror-tagged events from every configured destination.
+    /// Remove ALL mirror-tagged events from every configured destination, and
+    /// every rule event from the calendars rules place into.
     ///
     /// One commit per mirror, and every one reported: a destination EventKit
     /// refuses is named in `failures` and its removals are not counted, and it
@@ -173,13 +174,15 @@ public final class MirrorEngine: CalendarAccess, @unchecked Sendable {
                       log: ((String) -> Void)? = nil) -> (removed: Int, failures: [String]) {
         var removed = 0
         var failures: [String] = []
-        for m in config.mirrors {
+        let targets: [(id: String, dest: CalRef, past: Double, future: Double)] = config.mirrors.map { (id: $0.id, dest: $0.dest, past: $0.windowPastDays, future: $0.windowFutureDays) }
+            + config.rules.map { (id: $0.id, dest: $0.target, past: 0, future: 0) }
+        for m in targets {
             guard let dest = findCalendar(m.dest) else {
                 log?("[\(m.id)] purge: destination not found, skipped")
                 continue
             }
-            let past = max(800, m.windowPastDays + 1) * 86400
-            let future = max(800, m.windowFutureDays + 1) * 86400
+            let past = max(800, m.past + 1) * 86400
+            let future = max(800, m.future + 1) * 86400
             let tagged = events(in: dest, from: now.addingTimeInterval(-past), to: now.addingTimeInterval(future))
                 .filter { Markers.isMirrorTag($0.url) }
             var staged = 0
@@ -241,6 +244,10 @@ public final class MirrorEngine: CalendarAccess, @unchecked Sendable {
     /// here. Free-marked and cancelled events do not block — the owner said so
     /// on the event itself. Heartbeat banners and mirror copies are skipped;
     /// the source they copy is already counted, and the banner is not a meeting.
+    ///
+    /// The one deliberate exception to "every event on a watched calendar
+    /// blocks" is a rule event whose own marker says to look past it, and
+    /// mirror copies of one. The owner chose that on the rule.
     public func busyIntervals(in calendars: [CalRef], from: Date, to: Date) -> [BusyInterval] {
         let cals = calendars.compactMap(findCalendar)
         guard !cals.isEmpty else { return [] }
@@ -249,6 +256,7 @@ public final class MirrorEngine: CalendarAccess, @unchecked Sendable {
             guard let start = ev.startDate, let end = ev.endDate else { return nil }
             if ev.availability == .free || ev.status == .canceled { return nil }
             if let sc = ev.url?.scheme, sc.hasPrefix(Markers.heartbeatScheme) { return nil }
+            if Markers.hiddenFromAskWhen(ev.url) { return nil }
             if let me = ev.attendees?.first(where: { $0.isCurrentUser }), me.participantStatus == .declined { return nil }
             return BusyInterval(start: start, end: end, isAllDay: ev.isAllDay)
         }
@@ -485,11 +493,27 @@ public final class MirrorEngine: CalendarAccess, @unchecked Sendable {
 
     /// True if `ev` is itself a cal-mirror artifact — a copy some mirror wrote, or
     /// a heartbeat banner — so it's skipped as a source (no copy-of-a-copy).
+    /// A rule's event is an original, and is copied like one unless its marker
+    /// says to keep it out of mirrors.
     private func isMirrorArtifact(_ ev: EKEvent, mirrors: [Mirror]) -> Bool {
         guard let sc = ev.url?.scheme else { return false }
+        if sc == Markers.ruleScheme { return Markers.rule(of: ev.url)?.hiddenFromMirrors ?? true }
         if sc.hasPrefix(Markers.scheme) { return true }              // x-calmirror marker + status
         if Markers.owner(of: ev.url, mirrors: mirrors) != nil { return true }
         return mirrors.contains { ($0.legacyScheme.map { $0 + "-status" }) == sc }
+    }
+
+    /// Read `count` until it holds still, or give up after 12 seconds. A cold
+    /// store hands out a partial calendar at first.
+    private func settle(_ count: () -> Int) -> (stable: Bool, count: Int) {
+        var prev = -1, stableReads = 0, waited = 0.0
+        let pollStep = 1.5, pollMax = 12.0
+        while stableReads < 2 && waited <= pollMax {
+            let c = count()
+            if c == prev { stableReads += 1 } else { stableReads = 0; prev = c }
+            if stableReads < 2 { Thread.sleep(forTimeInterval: pollStep); waited += pollStep }
+        }
+        return (stableReads >= 2, prev)
     }
 
     private func syncMirror(_ m: Mirror, allMirrors: [Mirror], now: Date,
@@ -572,7 +596,9 @@ public final class MirrorEngine: CalendarAccess, @unchecked Sendable {
                 deduped += 1
                 continue
             }
-            desiredList.append(.init(key: keyFor(ev, now: now), fingerprint: fp))
+            // A copy of a rule event keeps its source's "not on AskWhen.me".
+            let suffix = Markers.hiddenFromAskWhen(ev.url) ? Markers.hiddenFromAskWhenSuffix : ""
+            desiredList.append(.init(key: keyFor(ev, now: now) + suffix, fingerprint: fp))
         }
 
 
@@ -604,15 +630,9 @@ public final class MirrorEngine: CalendarAccess, @unchecked Sendable {
                 end: winEnd.addingTimeInterval(86400), calendars: [dest]))
                 .reduce(0) { Markers.owner(of: $1.url, mirrors: allMirrors)?.id == m.id ? $0 + 1 : $0 }
         }
-        var prev = -1, stableReads = 0, waited = 0.0
-        let pollStep = 1.5, pollMax = 12.0
-        while stableReads < 2 && waited <= pollMax {
-            let c = ownedCount()
-            if c == prev { stableReads += 1 } else { stableReads = 0; prev = c }
-            if stableReads < 2 { Thread.sleep(forTimeInterval: pollStep); waited += pollStep }
-        }
+        let view = settle(ownedCount)
         if case let .skip(why) = SnapshotGuard.decide(
-            stabilized: stableReads >= 2, count: prev, lastKnown: lastOwned[m.id]) {
+            stabilized: view.stable, count: view.count, lastKnown: lastOwned[m.id]) {
             r.ok = true; r.note = "deferred: \(why)"
             log?("[\(m.id)] DEFER — \(why)")
             // .unknown, deliberately: a deferral neither raises a warning nor
@@ -683,6 +703,8 @@ public final class MirrorEngine: CalendarAccess, @unchecked Sendable {
             if storable(s.availability), copy.availability != s.availability { out.append("availability") }
             if alarmSig(copy.alarms) != s.alarmSig { out.append("alarms") }
             if copy.url != Markers.copyURL(mirrorId: m.id, key: key) { out.append("marker") }
+            // Apart from "marker", because a marker-only difference is left alone.
+            if Markers.hiddenFromAskWhen(copy.url) != key.hasSuffix(Markers.hiddenFromAskWhenSuffix) { out.append("flags") }
             return out
         }
         func apply(_ copy: EKEvent, _ src: EKEvent, _ s: Snap, key: String) {
@@ -810,5 +832,308 @@ public final class MirrorEngine: CalendarAccess, @unchecked Sendable {
         if deduped > 0 { why += " · deduped×\(deduped) (already written by an earlier mirror)" }
         log?("[\(m.id)] +\(r.created) ~\(r.updated) =\(r.unchanged) -\(r.deleted)\(why)")
         return r
+    }
+
+    // MARK: - Rules
+
+    /// Run every enabled rule in `config`: place what is due, take back what a
+    /// live rule or the owner no longer wants. Call it before `syncAll`, so the
+    /// mirrors see this cycle's events. Returns the states to save.
+    public func syncRules(_ config: Config, states: [String: RuleState], now: Date = Date(),
+                          log: ((String) -> Void)? = nil) -> (results: [RuleResult], states: [String: RuleState]) {
+        var states = states
+        let results = config.rules.map { rule -> RuleResult in
+            guard rule.enabled else { return RuleResult(id: rule.id, name: rule.name, note: "disabled") }
+            var state = states[rule.id] ?? RuleState()
+            let result = syncRule(rule, state: &state, now: now, log: log)
+            states[rule.id] = state
+            return result
+        }
+        return (results, states)
+    }
+
+    /// What the rule would do from here, without writing anything. The same
+    /// plan the pass follows.
+    public func previewRule(_ rule: Rule, state: RuleState, now: Date = Date()) -> RuleResult {
+        var r = RuleResult(id: rule.id, name: rule.name)
+        do { r.occurrences = try view(of: rule, state: state, now: now).plan }
+        catch { r.error = error.localizedDescription }
+        return r
+    }
+
+    /// How many of this rule's events have not begun yet: the ones
+    /// `removeRuleEvents` would take out.
+    public func upcomingRuleEvents(_ rule: Rule, state: RuleState, now: Date = Date()) -> Int {
+        ruleEvents(of: rule, state: state, now: now).filter { $0.event.startDate > now }.count
+    }
+
+    /// Remove the events a rule has placed that have not begun, for when the
+    /// rule itself is being deleted. Past ones stay. All of them or, when the
+    /// calendar refuses, none.
+    public func removeRuleEvents(_ rule: Rule, state: RuleState, now: Date = Date()) throws -> Int {
+        let upcoming = ruleEvents(of: rule, state: state, now: now).filter { $0.event.startDate > now }
+        do {
+            for (_, ev) in upcoming { try store.remove(ev, span: .thisEvent, commit: false) }
+            try store.commit()
+        } catch {
+            store.reset()
+            throw error
+        }
+        return upcoming.count
+    }
+
+    /// Bring the events that are placed and have not begun in line with the rule
+    /// as it reads now, for when the owner has edited it and says to. An event
+    /// in the rule's calendar on one of its dates is rewritten where it is; any
+    /// other is taken out, and the next pass places what is due.
+    public func reapplyRule(_ rule: Rule, state: RuleState, now: Date = Date()) throws -> RuleState {
+        if let problem = rule.problem { throw RuleFailure(problem) }
+        guard let target = findCalendar(rule.target), target.allowsContentModifications else {
+            throw RuleFailure("Calendar “\(rule.target.title)” not found, or read-only")
+        }
+        var next = state
+        do {
+            for (marker, ev) in ruleEvents(of: rule, state: state, now: now) where ev.startDate > now {
+                let day = marker.day
+                let span = rule.span(on: day, deviceZone: .current)
+                // A new start that is already past would drop out of the plan.
+                if ev.calendar.calendarIdentifier == target.calendarIdentifier,
+                   rule.schedule.contains(day), span.start > now {
+                    fill(ev, from: rule, day: day, span: span, in: target)
+                    try store.save(ev, span: .thisEvent, commit: false)
+                } else {
+                    try store.remove(ev, span: .thisEvent, commit: false)
+                    next.placed[day] = nil
+                }
+            }
+            try store.commit()
+        } catch {
+            store.reset()
+            throw error
+        }
+        return next
+    }
+
+    /// Which of a rule's availabilities a calendar can hold. Empty for one that
+    /// holds none, such as a calendar kept only on this Mac.
+    public func availabilities(in ref: CalRef) -> [Rule.Availability] {
+        guard let holds = findCalendar(ref)?.supportedEventAvailabilities else { return [] }
+        return Rule.Availability.allCases.filter {
+            switch $0 {
+            case .busy: return holds.contains(.busy)
+            case .free: return holds.contains(.free)
+            case .tentative: return holds.contains(.tentative)
+            case .outOfOffice: return holds.contains(.unavailable)
+            }
+        }
+    }
+
+    private struct RuleFailure: LocalizedError {
+        let errorDescription: String?
+        init(_ why: String) { errorDescription = why }
+    }
+
+    /// The calendars as one rule sees them at one moment.
+    private struct RuleView {
+        let target: EKCalendar
+        let owned: [(marker: Markers.RuleMarker, event: EKEvent)]
+        let plan: [RuleOccurrence]
+        /// Every event the plan was made from, counted, to tell a settled view.
+        let count: Int
+    }
+
+    /// This rule's events, by their markers, in every calendar it has placed
+    /// into: the owner may have pointed the rule at another one since. Sorted
+    /// by a durable id, so which twin survives does not change between runs.
+    private func ruleEvents(of rule: Rule, state: RuleState, now: Date)
+        -> [(marker: Markers.RuleMarker, event: EKEvent)] {
+        var seen = Set<String>()
+        let calendars = ([rule.target] + state.placed.values).compactMap(findCalendar)
+            .filter { seen.insert($0.calendarIdentifier).inserted }
+        // Wider than the plan, so an event the owner dragged to another date
+        // is found and not taken for a deleted one.
+        return calendars.flatMap { events(in: $0, from: now.addingTimeInterval(-30 * 86400), to: now.addingTimeInterval(430 * 86400)) }
+            .compactMap { ev in
+                guard let marker = Markers.rule(of: ev.url), marker.ruleId == rule.id else { return nil }
+                return (marker, ev)
+            }
+            .sorted { $0.event.calendarItemIdentifier < $1.event.calendarItemIdentifier }
+    }
+
+    private func view(of rule: Rule, state: RuleState, now: Date) throws -> RuleView {
+        if let problem = rule.problem { throw RuleFailure(problem) }
+        guard let target = findCalendar(rule.target) else {
+            throw RuleFailure("Calendar “\(rule.target.title)” not found")
+        }
+        guard target.allowsContentModifications else {
+            throw RuleFailure("Calendar “\(target.title)” is read-only")
+        }
+        let owned = ruleEvents(of: rule, state: state, now: now)
+        let ownKeys = Set(owned.map { keyFor($0.event, now: now) })
+
+        let range = RulePlanner.range(of: rule, now: now)
+        // A week for "the same week", and a day for the zones.
+        let margin = max(8, (rule.unless.map(\.reach).max() ?? 0) + 1)
+        let from = (range.lowerBound - margin).at(minute: 0, in: rule.zone)
+        let to = (range.upperBound + margin).at(minute: 0, in: rule.zone)
+        var fetched: [String: [RuleEvent]] = [:]
+        func evidence(in refs: [CalRef]) throws -> [RuleEvent] {
+            try refs.flatMap { ref -> [RuleEvent] in
+                // Not being able to check is no reason to go ahead: a holiday
+                // calendar that has gone missing would read as no holidays.
+                guard let cal = findCalendar(ref) else { throw RuleFailure("Calendar “\(ref.title)” not found") }
+                if let known = fetched[cal.calendarIdentifier] { return known }
+                let found = events(in: cal, from: from, to: to).compactMap { ev -> RuleEvent? in
+                    guard let start = ev.startDate, let end = ev.endDate else { return nil }
+                    if ev.status == .canceled || filterable(ev).reply == .declined { return nil }
+                    if ev.url?.scheme == Markers.heartbeatScheme { return nil }
+                    // A rule must not trip over its own event, or over a
+                    // mirror's copy of it: it would take the event back, the
+                    // copy would go, and the next pass would place it again.
+                    if Markers.rule(of: ev.url)?.ruleId == rule.id { return nil }
+                    if let copied = Markers.owner(of: ev.url, mirrors: [])?.key,
+                       ownKeys.contains(copied.replacingOccurrences(of: Markers.hiddenFromAskWhenSuffix, with: "")) { return nil }
+                    return RuleEvent(title: ev.title ?? "", calendar: cal.title, start: start, end: end,
+                                     isAllDay: ev.isAllDay, isBusy: ev.availability != .free, notes: ev.notes,
+                                     ruleZone: rule.zone, deviceZone: .current)
+                }
+                fetched[cal.calendarIdentifier] = found
+                return found
+            }
+        }
+        let skipEvents = try rule.unless.map { try evidence(in: $0.calendars) }
+        let conflictEvents = rule.conflict.policy == .skip ? try evidence(in: rule.conflict.calendars) : []
+
+        let plan = RulePlanner.plan(rule, RulePlanner.Input(
+            skipEvents: skipEvents, conflictEvents: conflictEvents,
+            existing: Set(owned.map { $0.marker.day }), state: state,
+            unreachable: Set(state.placed.filter { findCalendar($0.value) == nil }.keys), now: now))
+        return RuleView(target: target, owned: owned, plan: plan,
+                        count: owned.count + fetched.values.reduce(0) { $0 + $1.count })
+    }
+
+    private func syncRule(_ rule: Rule, state: inout RuleState, now: Date,
+                          log: ((String) -> Void)?) -> RuleResult {
+        var r = RuleResult(id: rule.id, name: rule.name)
+        func fail(_ why: String) -> RuleResult {
+            r.error = why; r.created = 0; r.removed = 0
+            log?("[\(rule.id)] rule ERROR — \(why)")
+            return r
+        }
+        store.refreshSourcesIfNecessary()
+
+        var v: RuleView
+        do {
+            v = try view(of: rule, state: state, now: now)
+            // Waiting for the store to settle takes seconds, and most passes
+            // have nothing to do. Wait only before acting on what was read.
+            let acts = v.plan.contains {
+                $0.action != .none || ($0.status == .removedByYou && !state.removed.contains($0.day))
+            }
+            if acts {
+                var latest: RuleView?
+                let settled = settle {
+                    latest = try? view(of: rule, state: state, now: now)
+                    return latest?.count ?? -2
+                }
+                // No comparison with an earlier count, as the mirrors make:
+                // deleting most of a rule's few events by hand is normal, and a
+                // date wrongly taken for deleted is placed again below once its
+                // event shows up.
+                guard settled.stable else {
+                    r.occurrences = v.plan
+                    r.note = "deferred: calendars never settled"
+                    log?("[\(rule.id)] rule DEFER — calendars never settled")
+                    return r
+                }
+                guard let read = latest else { return fail("The calendars could not be read") }
+                v = read
+            }
+        } catch {
+            return fail(error.localizedDescription)
+        }
+        r.occurrences = v.plan
+        let byDay = Dictionary(grouping: v.owned) { $0.marker.day }
+
+        // What the calendar shows wins over what was remembered, so a lost
+        // state file or a cold read repairs itself.
+        var next = state
+        for (day, found) in byDay {
+            next.placed[day] = found[0].event.calendar.map { CalRef(Self.info($0)) } ?? rule.target
+            next.removed.remove(day)
+        }
+
+        do {
+            var staged = false
+            for o in v.plan {
+                switch o.action {
+                case .place:
+                    let ev = EKEvent(eventStore: store)
+                    fill(ev, from: rule, day: o.day, span: (o.start, o.end), in: v.target)
+                    try store.save(ev, span: .thisEvent, commit: false)
+                    next.placed[o.day] = CalRef(Self.info(v.target))
+                    staged = true; r.created += 1
+                case .remove:
+                    for (_, ev) in byDay[o.day] ?? [] {
+                        try store.remove(ev, span: .thisEvent, commit: false)
+                        staged = true; r.removed += 1
+                    }
+                    next.placed[o.day] = nil
+                case .none:
+                    if o.status == .removedByYou { next.placed[o.day] = nil; next.removed.insert(o.day) }
+                    guard let found = byDay[o.day] else { continue }
+                    // Twins from a cold read, exactly alike. One that differs is
+                    // the owner's own copy of the event, and is left alone.
+                    let first = fingerprint(found[0].event, now: now)
+                    for (_, twin) in found.dropFirst() where fingerprint(twin, now: now) == first && twin.startDate > now {
+                        try store.remove(twin, span: .thisEvent, commit: false)
+                        staged = true; r.removed += 1
+                    }
+                    // Who may see the event follows the rule even after it is
+                    // placed. The rest of a placed event is the owner's to edit.
+                    let marker = Markers.RuleMarker(rule, on: o.day)
+                    if found[0].marker != marker, found[0].event.startDate > now {
+                        found[0].event.url = marker.url
+                        try store.save(found[0].event, span: .thisEvent, commit: false)
+                        staged = true
+                    }
+                }
+            }
+            if staged { try store.commit() }
+        } catch {
+            // Nothing landed: the reset drops what was staged, the state stays
+            // as it was, and the next pass starts over from the calendar.
+            store.reset()
+            return fail("The calendar refused a change: \(error.localizedDescription)")
+        }
+        for i in r.occurrences.indices where r.occurrences[i].action == .place {
+            r.occurrences[i].status = .placed
+        }
+        state = next.pruned(before: RulePlanner.range(of: rule, now: now).lowerBound - 7)
+        if r.created + r.removed > 0 { log?("[\(rule.id)] rule +\(r.created) -\(r.removed)") }
+        return r
+    }
+
+    private func fill(_ ev: EKEvent, from rule: Rule, day: CalendarDay, span: (start: Date, end: Date), in calendar: EKCalendar) {
+        ev.calendar = calendar
+        ev.title = rule.title.isEmpty ? rule.name : rule.title
+        ev.notes = rule.notes.isEmpty ? nil : rule.notes
+        ev.isAllDay = rule.allDay
+        ev.startDate = span.start
+        // An all-day event ends on its last day, as the banner's does.
+        ev.endDate = rule.allDay ? span.start : span.end
+        if !rule.allDay { ev.timeZone = rule.zone }
+        // Asking for one the calendar cannot hold gets it changed to busy
+        // without a word. The editor offers only what it can hold.
+        let holds = calendar.supportedEventAvailabilities
+        switch rule.availability {
+        case .busy: if holds.contains(.busy) { ev.availability = .busy }
+        case .free: if holds.contains(.free) { ev.availability = .free }
+        case .tentative: if holds.contains(.tentative) { ev.availability = .tentative }
+        case .outOfOffice: if holds.contains(.unavailable) { ev.availability = .unavailable }
+        }
+        ev.alarms?.forEach { ev.removeAlarm($0) }
+        for minutes in rule.alarms { ev.addAlarm(EKAlarm(relativeOffset: TimeInterval(-minutes * 60))) }
+        ev.url = Markers.RuleMarker(rule, on: day).url
     }
 }

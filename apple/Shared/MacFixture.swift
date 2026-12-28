@@ -54,6 +54,39 @@ enum MacFixture {
         isRequested && ProcessInfo.processInfo.arguments.contains("-CalMirrorFixtureSheet")
     }
 
+    /// `-CalMirrorFixtureDark` — the dark look, whatever the Mac is set to.
+    static var wantsDark: Bool {
+        isRequested && ProcessInfo.processInfo.arguments.contains("-CalMirrorFixtureDark")
+    }
+
+    /// `-CalMirrorFixtureRule` — open the window on the first rule.
+    static var wantsRule: Bool {
+        isRequested && ProcessInfo.processInfo.arguments.contains("-CalMirrorFixtureRule")
+    }
+
+    /// The next weeks of a fixture rule: the real planner over invented
+    /// events, dated from today, with one of each thing that can happen.
+    static func preview(_ rule: Rule) -> RuleResult {
+        var result = RuleResult(id: rule.id, name: rule.name)
+        let now = Date(), zone = TimeZone.current
+        let range = RulePlanner.range(of: rule, now: now)
+        // Not today: whether it is still ahead would depend on the hour.
+        let days = (range.lowerBound.number + 1...range.upperBound.number).map(CalendarDay.init(number:)).filter(rule.schedule.contains)
+        let due = days.filter { $0 <= range.lowerBound + rule.leadDays }
+        func holiday(_ title: String, _ i: Int) -> [RuleEvent] {
+            guard days.indices.contains(i) else { return [] }
+            return [RuleEvent(title: title, calendar: "US Holidays", start: days[i].at(minute: 0, in: zone),
+                              end: (days[i] + 1).at(minute: 0, in: zone), isAllDay: true, ruleZone: zone, deviceZone: zone)]
+        }
+        var state = RuleState()
+        if rule.id == "fx-r1", due.count > 1 { state.removed = [due[1]] }
+        result.occurrences = RulePlanner.plan(rule, .init(
+            skipEvents: rule.unless.map { _ in holiday("Founders' Day", 2) + holiday("Harvest Festival", 6) },
+            existing: Set(due.filter { !state.removed.contains($0) && !(rule.id == "fx-r1" && $0 == days[2]) }),
+            state: state, now: now, deviceZone: zone))
+        return result
+    }
+
     private static func value(after flag: String) -> String? {
         guard isRequested else { return nil }
         let args = ProcessInfo.processInfo.arguments
@@ -100,6 +133,15 @@ enum MacFixture {
         busy.filters = EventFilters(allDay: true)
 
         c.mirrors = [work, oncall, busy]
+
+        let today = CalendarDay(Date(), in: .current)
+        var off = RulePreset.dayOff.rule(id: "fx-r1", calendars: calendars, today: today)
+        off.enabled = true; off.target = CalRef(calendars[0])
+        let mondays = (1...35).map { today + $0 }.filter { $0.weekday == 2 }
+        off.skippedDays = [mondays[4]]
+        var lunch = RulePreset.lunchHold.rule(id: "fx-r2", calendars: calendars, today: today)
+        lunch.enabled = true; lunch.target = CalRef(calendars[0]); lunch.conflict.calendars = [lunch.target]
+        c.rules = [off, lunch]
         return c
     }
 

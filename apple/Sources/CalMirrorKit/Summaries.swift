@@ -119,7 +119,7 @@ public enum MirrorSummary {
 
         var rules = m.filters.activeRuleCount
         if m.tagFilter?.isActive == true { rules += 1 }
-        if rules > 0 { parts.append(rules == 1 ? "1 rule" : "\(rules) rules") }
+        if rules > 0 { parts.append(rules == 1 ? "1 filter" : "\(rules) filters") }
 
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }

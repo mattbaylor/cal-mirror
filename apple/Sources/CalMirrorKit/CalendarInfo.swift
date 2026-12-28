@@ -81,6 +81,13 @@ extension Config {
             page.requestCalendar = page.requestCalendar?.pinned(in: calendars)
             c.requestPage = page
         }
+        for i in c.rules.indices {
+            c.rules[i].target = c.rules[i].target.pinned(in: calendars)
+            c.rules[i].conflict.calendars = c.rules[i].conflict.calendars.map { $0.pinned(in: calendars) }
+            for j in c.rules[i].unless.indices {
+                c.rules[i].unless[j].calendars = c.rules[i].unless[j].calendars.map { $0.pinned(in: calendars) }
+            }
+        }
         return c
     }
 }

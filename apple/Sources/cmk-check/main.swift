@@ -704,8 +704,8 @@ do {
     var odd = plain
     odd.projection = Projection(notes: .tags, custom: true)
     odd.filters = EventFilters(declined: true)
-    check(MirrorSummary.delta(odd) == "tags only · 1 rule",
-          "delta is terse: diverging projection bits, then a rule count")
+    check(MirrorSummary.delta(odd) == "tags only · 1 filter",
+          "delta is terse: diverging projection bits, then a filter count")
     var busy = plain
     busy.projection = Projection(title: .redact, location: false, availability: .busy)
     check(MirrorSummary.delta(busy) == "Busy only", "a preset mirror names its preset")
@@ -1531,6 +1531,257 @@ do {
     check(round.identifier == "w1", "the identifier round-trips")
     let bare = String(decoding: try! JSONEncoder().encode(CalRef(title: "Work")), as: UTF8.self)
     check(!bare.contains("identifier"), "no identifier, no key written")
+}
+
+print("CalendarDay:")
+do {
+    let denver = TimeZone(identifier: "America/Denver")!
+    let dec7 = CalendarDay("2026-12-07")!
+    check(dec7.description == "2026-12-07" && dec7.weekday == 2, "a day round-trips and knows it is a Monday")
+    check(CalendarDay("2026-02-30") == nil && CalendarDay("2026-2-3") == nil && CalendarDay("x") == nil,
+          "a date that does not exist, or is not yyyy-mm-dd, is nil")
+    check(CalendarDay("2028-02-28")! + 1 == CalendarDay("2028-02-29")!, "leap days count")
+    // Every day of 40 years against Foundation, which is the authority.
+    var utc = Calendar(identifier: .gregorian); utc.timeZone = TimeZone(identifier: "UTC")!
+    let wrong = (0..<14_610).filter { n in
+        let c = utc.dateComponents([.year, .month, .day, .weekday], from: Date(timeIntervalSince1970: Double(n) * 86400))
+        let day = CalendarDay(number: n)
+        return day != CalendarDay(year: c.year!, month: c.month!, day: c.day!) || day.weekday != c.weekday!
+            || day.parts != (c.year!, c.month!, c.day!)
+    }
+    check(wrong.isEmpty, "forty years agree with Foundation (\(wrong.count) differ)")
+    check(CalendarDay("2026-12-13")!.week == dec7.week && CalendarDay("2026-12-06")!.week == dec7.week - 1,
+          "weeks run Monday to Sunday")
+    // 1 Nov 2026 is 25 hours long in Denver.
+    let nine = [CalendarDay("2026-10-31")!, CalendarDay("2026-11-01")!, CalendarDay("2026-11-02")!].map { $0.at(minute: 540, in: denver) }
+    check(nine[1].timeIntervalSince(nine[0]) == 25 * 3600 && nine[2].timeIntervalSince(nine[1]) == 24 * 3600,
+          "nine o'clock stays nine o'clock across a clock change")
+    check(CalendarDay(nine[1], in: denver) == CalendarDay("2026-11-01")!, "and reads back as its own day")
+    check(dec7.at(minute: 1440, in: denver) == (dec7 + 1).at(minute: 0, in: denver), "24:00 is the next midnight")
+}
+
+print("Rules — config:")
+let ruleZone = TimeZone(identifier: "America/Denver")!
+func day(_ s: String) -> CalendarDay { CalendarDay(s)! }
+/// The 4x10 case the design starts from.
+func mondayRule() -> Rule {
+    Rule(id: "r1", name: "Mondays off",
+         schedule: RuleSchedule(kind: .weekly, weekdays: [2]), leadDays: 21, timeZone: "America/Denver",
+         target: CalRef(title: "Work"), title: "Out (4×10)", startMinute: 8 * 60, endMinute: 18 * 60,
+         hideFromMirrors: true, hideFromAskWhen: true,
+         unless: [SkipCondition(calendars: [CalRef(title: "US Holidays")], match: .allDay, scope: .sameWeek)])
+}
+do {
+    var cfg = Config(rules: [mondayRule()])
+    cfg.rules[0].schedule.anchor = day("2026-12-07")
+    cfg.rules[0].skippedDays = [day("2026-12-21")]
+    let data = try! JSONEncoder().encode(cfg)
+    check(try! JSONDecoder().decode(Config.self, from: data) == cfg, "a rule round-trips")
+    let text = String(decoding: data, as: UTF8.self)
+    check(text.contains("\"08:00\"") && text.contains("\"2026-12-21\""), "times and dates are written readably")
+    check(!String(decoding: try! JSONEncoder().encode(Config()), as: UTF8.self).contains("rules"), "no rules, no key")
+
+    let minimal = #"{"id":"r","schedule":{"kind":"weekly","weekdays":[2]},"target":{"title":"Work"}"#
+    func rules(_ list: String) -> Config { try! JSONDecoder().decode(Config.self, from: Data(#"{"rules":[\#(list)]}"#.utf8)) }
+    check(rules(minimal + "}").rules.first?.problem == nil && rules(minimal + "}").rules.first?.leadDays == 21,
+          "a rule written by hand with only the essentials decodes")
+    let badUnless = minimal + #","unless":[{"calendars":[{"title":"US Holidays"}],"match":"nonsense"}]}"#
+    check(rules(badUnless).rules.isEmpty, "a rule whose “unless” is malformed is dropped, not run without it")
+    check(rules(badUnless + "," + minimal + "}").rules.count == 1, "and costs only itself")
+
+    var r = mondayRule(); r.unless[0].calendars = []
+    check(r.problem != nil, "an unfinished “unless” stops the rule")
+    r = mondayRule(); r.schedule.everyWeeks = 2
+    check(r.problem != nil, "every other week needs a week to count from")
+    check(mondayRule().problem == nil, "the 4×10 rule is complete")
+
+    let pinnedRule = cfg.pinningCalendars([CalendarInfo(title: "Work", account: "A", identifier: "w", writable: true),
+                                           CalendarInfo(title: "US Holidays", account: "B", identifier: "h", writable: false)]).rules[0]
+    check(pinnedRule.target.identifier == "w" && pinnedRule.unless[0].calendars[0].identifier == "h", "a rule's calendars are pinned")
+}
+
+print("Rules — markers:")
+do {
+    let marker = Markers.RuleMarker(mondayRule(), on: day("2026-12-07"))
+    check(marker.url?.absoluteString == "x-calmirror-rule:r1~2026-12-07~ma", "the marker is the one tested against Google")
+    check(Markers.rule(of: marker.url) == marker, "and reads back")
+    let open = Markers.RuleMarker(ruleId: "r1", day: day("2026-12-07"), hiddenFromMirrors: false, hiddenFromAskWhen: false)
+    check(Markers.rule(of: open.url) == open && !Markers.hiddenFromAskWhen(open.url), "no flags reads as visible")
+    check(Markers.isMirrorTag(marker.url) && Markers.owner(of: marker.url, mirrors: []) == nil,
+          "purge covers a rule event, and no mirror owns it")
+    check(Markers.rule(of: Markers.copyURL(mirrorId: "jh", key: "abc")) == nil, "a mirror copy is not a rule event")
+    check(Markers.hiddenFromAskWhen(marker.url), "a rule event can be hidden from the Request Page")
+    check(Markers.hiddenFromAskWhen(Markers.copyURL(mirrorId: "jh", key: "abc" + Markers.hiddenFromAskWhenSuffix)),
+          "and so can a mirror's copy of it")
+    check(!Markers.hiddenFromAskWhen(Markers.copyURL(mirrorId: "jh", key: "abca")) && !Markers.hiddenFromAskWhen(nil),
+          "every other event still counts")
+}
+
+print("Rules — schedule:")
+do {
+    func days(_ s: RuleSchedule, _ from: String, _ count: Int) -> [String] {
+        (0..<count).map { day(from) + $0 }.filter(s.contains).map(\.description)
+    }
+    check(days(RuleSchedule(kind: .weekly, weekdays: [2]), "2026-12-01", 21) == ["2026-12-07", "2026-12-14", "2026-12-21"], "weekly")
+    let other = RuleSchedule(kind: .weekly, weekdays: [6], everyWeeks: 2, anchor: day("2026-12-09"))
+    check(days(other, "2026-11-20", 40) == ["2026-11-27", "2026-12-11", "2026-12-25"],
+          "every other Friday, counted from any day in a week that counts, both ways")
+    check(days(RuleSchedule(kind: .monthly, weekdays: [5], ordinals: [2]), "2026-12-01", 62) == ["2026-12-10", "2027-01-14"],
+          "second Thursday")
+    check(days(RuleSchedule(kind: .monthly, weekdays: [6], ordinals: [-1]), "2026-12-01", 62) == ["2026-12-25", "2027-01-29"],
+          "last Friday")
+    check(days(RuleSchedule(kind: .dates, dates: [day("2026-12-24")]), "2026-12-01", 31) == ["2026-12-24"], "specific dates")
+}
+
+print("RulePlanner:")
+do {
+    // Tuesday 1 December 2026, noon.
+    let now = day("2026-12-01").at(minute: 720, in: ruleZone)
+    func event(_ title: String, _ from: String, _ to: String? = nil, allDay: Bool = true, busy: Bool = true,
+               start: Int = 0, end: Int = 0, notes: String? = nil) -> RuleEvent {
+        RuleEvent(title: title, calendar: "US Holidays",
+                  start: day(from).at(minute: allDay ? 0 : start, in: ruleZone),
+                  end: allDay ? (day(to ?? from) + 1).at(minute: 0, in: ruleZone) : day(to ?? from).at(minute: end, in: ruleZone),
+                  isAllDay: allDay, isBusy: busy, notes: notes, ruleZone: ruleZone, deviceZone: ruleZone)
+    }
+    func plan(_ rule: Rule, skip: [RuleEvent] = [], conflicts: [RuleEvent] = [], existing: [String] = [],
+              state: RuleState = RuleState(), unreachable: [String] = [], at t: Date? = nil) -> [String: RuleOccurrence] {
+        let input = RulePlanner.Input(skipEvents: rule.unless.map { _ in skip }, conflictEvents: conflicts,
+                                      existing: Set(existing.map(day)), state: state,
+                                      unreachable: Set(unreachable.map(day)), now: t ?? now, deviceZone: ruleZone)
+        return Dictionary(uniqueKeysWithValues: RulePlanner.plan(rule, input).map { ($0.day.description, $0) })
+    }
+    let rule = mondayRule()
+    let work = CalRef(title: "Work")
+
+    var p = plan(rule)
+    check(p.count == 8 && p.keys.min() == "2026-12-07", "the preview covers eight weeks (\(p.count))")
+    check(["2026-12-07", "2026-12-14", "2026-12-21"].allSatisfy { p[$0]?.action == .place }, "three weeks ahead is due")
+    check(p["2026-12-28"]?.status == .pending(on: day("2026-12-07")) && p["2026-12-28"]?.action == RuleOccurrence.Action.none,
+          "the fourth waits for its day")
+    check(p["2026-12-07"]?.start == day("2026-12-07").at(minute: 480, in: ruleZone)
+          && p["2026-12-07"]?.end == day("2026-12-07").at(minute: 1080, in: ruleZone), "at the rule's hours")
+
+    p = plan(rule, skip: [event("Christmas Day", "2026-12-25", busy: false)])
+    check(p["2026-12-21"]?.status == .skipped(title: "Christmas Day", calendar: "US Holidays") && p["2026-12-21"]?.action == RuleOccurrence.Action.none,
+          "a holiday later in the week skips the Monday, and says which")
+    check(p["2026-12-14"]?.action == .place && p["2026-12-28"]?.action == RuleOccurrence.Action.none, "and only that week")
+    p = plan(rule, skip: [event("New Year's Day", "2027-01-01")])
+    check(p["2026-12-28"]?.status == .skipped(title: "New Year's Day", calendar: "US Holidays"), "a skip shows before the date is due")
+    check(plan(rule, skip: [event("Standup", "2026-12-09", allDay: false, start: 540, end: 570)])["2026-12-07"]?.action == .place,
+          "a timed event does not match “all-day”")
+
+    var other = rule
+    func first(_ c: SkipCondition, _ ev: RuleEvent) -> RuleOccurrence.Action? { other.unless = [c]; return plan(other, skip: [ev])["2026-12-07"]?.action }
+    let hol = [CalRef(title: "US Holidays")]
+    check(first(SkipCondition(calendars: hol, scope: .sameDay), event("Trip", "2026-12-06")) == .place, "all-day the day before ends before Monday")
+    check(first(SkipCondition(calendars: hol, scope: .withinDays, days: 1), event("Trip", "2026-12-06")) == RuleOccurrence.Action.none, "within one day reaches it")
+    check(first(SkipCondition(calendars: hol, match: .multiDay), event("Trip", "2026-12-06", "2026-12-09")) == RuleOccurrence.Action.none, "a trip across the date is multi-day")
+    check(first(SkipCondition(calendars: hol, match: .multiDay), event("Trip", "2026-12-07")) == .place, "one all-day event is not")
+    check(first(SkipCondition(calendars: hol, match: .titleContains, text: "offsite"), event("Team OFFSITE", "2026-12-07")) == RuleOccurrence.Action.none, "title, any case")
+    check(first(SkipCondition(calendars: hol, match: .tag, text: "travel"), event("Trip", "2026-12-07", notes: "x #travel")) == RuleOccurrence.Action.none, "a tag in the notes")
+
+    // Conflicts
+    let meeting = event("Review", "2026-12-07", allDay: false, start: 600, end: 660)
+    check(plan(rule, conflicts: [meeting])["2026-12-07"]?.action == .place, "“create anyway” ignores conflicts")
+    other = rule; other.conflict = ConflictRule(policy: .skip, calendars: [work])
+    check(plan(other, conflicts: [meeting])["2026-12-07"]?.status == .conflict(title: "Review", calendar: "US Holidays"), "“skip” does not")
+    check(plan(other, conflicts: [event("Early", "2026-12-07", allDay: false, start: 420, end: 480)])["2026-12-07"]?.action == .place, "ending as it starts is no conflict")
+    check(plan(other, conflicts: [event("Birthday", "2026-12-07", busy: false)])["2026-12-07"]?.action == .place, "nor is a free event")
+
+    // Once placed
+    var state = RuleState(placed: [day("2026-12-07"): work, day("2026-12-14"): work])
+    p = plan(rule, skip: [event("Snow day", "2026-12-09")], existing: ["2026-12-07"], state: state)
+    check(p["2026-12-07"]?.status == .placed && p["2026-12-07"]?.action == RuleOccurrence.Action.none, "a fixed event stays whatever comes up later")
+    check(p["2026-12-14"]?.status == .removedByYou && p["2026-12-14"]?.action == RuleOccurrence.Action.none, "one you deleted is not put back")
+    check(plan(rule, state: state, unreachable: ["2026-12-14"])["2026-12-14"]?.status == .placed, "a calendar that is offline is not a deletion")
+    state = RuleState(removed: [day("2026-12-14")])
+    check(plan(rule, state: state)["2026-12-14"]?.status == .removedByYou, "nor put back on any later pass")
+    check(plan(rule, existing: ["2026-12-14"], state: state)["2026-12-14"]?.status == .placed, "unless it turns out to be there after all")
+
+    var live = rule; live.placement = .live
+    p = plan(live, skip: [event("Snow day", "2026-12-09")], existing: ["2026-12-07", "2026-12-14"])
+    check(p["2026-12-07"]?.action == .remove && p["2026-12-14"]?.action == RuleOccurrence.Action.none, "a live event is taken back when a reason appears")
+    let morning = day("2026-12-07").at(minute: 60, in: ruleZone)
+    check(plan(live, skip: [event("Snow day", "2026-12-09")], existing: ["2026-12-07"], at: morning)["2026-12-07"]?.action == RuleOccurrence.Action.none,
+          "but not on the day itself")
+    live.schedule.weekdays = [3]
+    check(plan(live, existing: ["2026-12-07"])["2026-12-07"]?.status == .notScheduled, "a live rule moved to Tuesdays takes its Mondays back")
+    other = rule; other.schedule.weekdays = [3]
+    check(plan(other, existing: ["2026-12-07"])["2026-12-07"]?.status == .placed, "a fixed one leaves them")
+
+    other = rule; other.skippedDays = [day("2026-12-07"), day("2026-12-14")]
+    p = plan(other, existing: ["2026-12-07"])
+    check(p["2026-12-07"]?.action == .remove && p["2026-12-14"]?.status == .skippedByYou && p["2026-12-14"]?.action == RuleOccurrence.Action.none,
+          "skipping a week by hand removes it, or keeps it from being placed")
+
+    // The day itself, and a night shift
+    other = rule; other.leadDays = 0
+    check(plan(other, at: morning)["2026-12-07"]?.action == .place, "no lead places it on the day")
+    check(plan(rule, at: day("2026-12-07").at(minute: 1100, in: ruleZone))["2026-12-07"] == nil, "a date that is over is not placed")
+    let begun = day("2026-12-07").at(minute: 500, in: ruleZone)
+    other = rule; other.skippedDays = [day("2026-12-07")]
+    check(plan(other, existing: ["2026-12-07"], at: begun)["2026-12-07"]?.action == RuleOccurrence.Action.none, "one that has begun is not removed")
+    other = rule; other.startMinute = 22 * 60; other.endMinute = 6 * 60
+    let night = plan(other)["2026-12-07"]!
+    check(night.end.timeIntervalSince(night.start) == 8 * 3600, "an end before the start is the next morning")
+
+    // A year ahead reaches past the preview, and the clocks change on the way.
+    other = rule; other.unless = []; other.leadDays = 120
+    p = plan(other)
+    check(p["2027-03-15"]?.start == day("2027-03-15").at(minute: 480, in: ruleZone) && p["2027-03-15"]?.action == .place, "eight o'clock after the clocks change")
+
+    // Its own file
+    let url = FileManager.default.temporaryDirectory.appendingPathComponent("rule-state-\(UUID().uuidString).json")
+    check(try! RuleStateStore.load(from: url).isEmpty, "no state file is no state")
+    let states = ["r1": RuleState(placed: [day("2026-12-07"): work], removed: [day("2026-12-14")])]
+    try! RuleStateStore.save(states, to: url)
+    check(try! RuleStateStore.load(from: url) == states, "rule state round-trips")
+    check(try! String(contentsOf: url, encoding: .utf8).contains("\"2026-12-07\" : {"), "keyed by date")
+    try! Data("{".utf8).write(to: url)
+    check((try? RuleStateStore.load(from: url)) == nil, "a damaged state file is an error, not an empty one")
+    try? FileManager.default.removeItem(at: url)
+}
+
+print("Rules — presets and wording:")
+do {
+    let cals = [CalendarInfo(title: "Work", account: "A", identifier: "w", writable: true),
+                CalendarInfo(title: "US Holidays", account: "B", identifier: "h", writable: false)]
+    let made = RulePreset.allCases.map { $0.rule(id: "x", calendars: cals, today: day("2026-12-27"), timeZone: "America/Denver") }
+    check(made.allSatisfy { !$0.enabled }, "every preset starts turned off")
+    check(made.dropLast().allSatisfy { r in
+        var done = r; done.target = CalRef(cals[0])
+        if done.conflict.policy == .skip { done.conflict.calendars = [done.target] }
+        return r.problem != nil && done.problem == nil
+    }, "and needs only a calendar to run")
+    check(made[0].unless.first?.calendars.first?.identifier == "h", "a holiday calendar is found for the day off")
+    check(RulePreset.dayOff.rule(id: "x", calendars: [], today: day("2026-12-27")).unless.isEmpty, "and not missed when there is none")
+    check(made[1].schedule.contains(day("2027-01-01")) && !made[1].schedule.contains(day("2027-01-08")), "every other Friday counts from the coming one")
+
+    check(RuleSummary.when(made[0]) == "Every Monday, 8am–6pm · 3 weeks ahead", "when: \(RuleSummary.when(made[0]))")
+    check(RuleSummary.row(made[1]) == "Every other Friday · 3 weeks ahead" && RuleSummary.row(made[3]) == "Mon–Fri · 2 weeks ahead", "the sidebar's line")
+    check(RuleSummary.when(made[4]) == "Every Friday, all day · 4 weeks ahead", "all day")
+    check(RuleSummary.days(RuleSchedule(kind: .monthly, weekdays: [5], ordinals: [-1])) == "Last Thursday of the month", "monthly")
+    check(RuleSummary.unless(made[0]) == "Any all-day event on US Holidays, that week", "unless")
+    check(RuleSummary.visibility(made[0]) == "Hidden from mirrors and AskWhen.me", "who sees it")
+    check(RuleSummary.advanced(made[0]) == "Placed even if busy · stays once placed · tells you 3 days before", "advanced")
+
+    // Notices: Monday 25 Jan is placed on 4 Jan, three weeks ahead.
+    var r = mondayRule()
+    func notices(_ today: String, _ state: RuleState = RuleState()) -> [String] {
+        let now = day(today).at(minute: 600, in: ruleZone)
+        return RulePlanner.notices(r, RulePlanner.plan(r, .init(now: now, deviceZone: ruleZone)), state: state, now: now).map(\.day.description)
+    }
+    check(notices("2026-12-31").isEmpty && notices("2027-01-01") == ["2027-01-25"], "three days before it is placed, and not sooner")
+    check(notices("2027-01-02", RuleState(noticed: [day("2027-01-25")])).isEmpty, "once")
+    r.noticeDays = 0
+    check(notices("2027-01-02").isEmpty, "never when turned off")
+
+    var edited = mondayRule()
+    edited.leadDays = 7; edited.hideFromMirrors = false; edited.unless = []; edited.name = "Other"
+    check(!edited.placesDifferently(from: mondayRule()), "when to place, and who sees it, leave placed events right")
+    edited.title = "Away"
+    check(edited.placesDifferently(from: mondayRule()), "a new title does not")
 }
 
 print("Zero-decision setup:")
