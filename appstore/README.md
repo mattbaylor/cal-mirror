@@ -15,7 +15,16 @@ metadata/{ios,mac}/whats_new.txt             ≤ 4000
 metadata/{ios,mac}/keywords.txt              ≤ 100
 metadata/{ios,mac}/marketing_url.txt         the website
 metadata/{ios,mac}/privacy_policy_url.txt    the privacy page on it
+metadata/{ios,mac}/de/                       the German listing, from 2.1
 ```
+
+The text comes from `tools/genmeta.py`, and the German text from
+`tools/genmeta_de.py`; `tools/asc_apply.py` creates the German localization if
+it is missing. German has no screenshots of its own, so the store shows the
+English ones.
+
+To redraw the Mac screenshots without a Mac: run the **mac-shots** workflow on
+your branch with `store` ticked. It commits the captures and the frames.
 
 Upload order matters — the files are numbered in the order they should appear.
 

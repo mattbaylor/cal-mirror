@@ -1,6 +1,15 @@
-Fixes.
+Rules put your time on the calendar.
 
-• Rename a calendar and its mirrors keep working. With two calendars of the same name, copies go to the one you picked.
-• Copies into a calendar kept only on this device are no longer rewritten on every sync.
-• If a calendar refuses a copy, the mirror says so instead of showing as healthy.
-• If AskWhen.me no longer has your page, the app stops showing it as live.
+A rule places an event on the days you choose, as far ahead as you say. Start from a preset under the + button: a day off every week, every other Friday off, a focus block, a lunch hold, an all-day marker. Or start blank.
+
+• See the next eight weeks before you turn a rule on, and skip any date.
+• Leave out dates near a holiday, or times that are already taken.
+• Hide a rule's events from your mirrors, from AskWhen.me, or both.
+• Get a notification a few days before an event is placed, with a button to skip it.
+• Delete an event a rule placed, and it stays deleted.
+
+New rules start turned off. Rules are made and run on the Mac.
+
+ALSO: YOUR ASKWHEN.ME PAGE IS FREE
+
+One AskWhen.me request page now comes with Calendar Mirror, with no subscription and no trial to run out. Your own name on askwhen.me, or your own domain, are upgrades that cost less than before. AskWhen.me stays off, and the app makes no network request of any kind, until you turn it on.

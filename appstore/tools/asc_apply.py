@@ -48,6 +48,10 @@ PLATFORMS = {
     "MAC_OS": dict(meta="mac", shots=[("mac", "APP_DESKTOP")]),
 }
 
+# The listing's languages, and the folder under metadata/<platform>/ each one's
+# text is in. A language without screenshots of its own shows the English ones.
+LOCALES = {"en-US": "", "de-DE": "de"}
+
 TOK = None
 changes, problems = [], []
 # Platforms whose version is live or in review, skipped on purpose — kept
@@ -99,8 +103,8 @@ def get(path):
     return call("GET", path) or {"data": []}
 
 
-def read(platform, field):
-    p = os.path.join(ROOT, "metadata", PLATFORMS[platform]["meta"], field + ".txt")
+def read(platform, field, locale="en-US"):
+    p = os.path.join(ROOT, "metadata", PLATFORMS[platform]["meta"], LOCALES[locale], field + ".txt")
     return open(p).read().strip("\n") if os.path.exists(p) else None
 
 
@@ -139,23 +143,29 @@ def ensure_version(platform):
     return r["data"]["id"] if r else None
 
 
-def ensure_localization(vid, platform):
+def ensure_localization(vid, platform, locale="en-US"):
     locs = get(f"/v1/appStoreVersions/{vid}/appStoreVersionLocalizations?limit=20").get("data", [])
-    loc = next((l for l in locs if l["attributes"].get("locale") == "en-US"), None)
-    fields = {"description": read(platform, "description"),
-              "keywords": read(platform, "keywords"),
-              "whatsNew": read(platform, "whats_new"),
-              "promotionalText": read(platform, "promotional_text"),
-              "marketingUrl": read(platform, "marketing_url"),
-              "supportUrl": read(platform, "support_url")}
+    loc = next((l for l in locs if l["attributes"].get("locale") == locale), None)
+    fields = {"description": read(platform, "description", locale),
+              "keywords": read(platform, "keywords", locale),
+              "whatsNew": read(platform, "whats_new", locale),
+              "promotionalText": read(platform, "promotional_text", locale),
+              "marketingUrl": read(platform, "marketing_url", locale),
+              "supportUrl": read(platform, "support_url", locale)}
+    if locale != "en-US":
+        # Apple wants a support URL in every language; the English one is
+        # entered by hand, so a language without its own takes that.
+        en = next((l for l in locs if l["attributes"].get("locale") == "en-US"), None)
+        fields["supportUrl"] = fields["supportUrl"] or (en and en["attributes"].get("supportUrl"))
+    print(f"    {locale}")
     if loc is None:
-        print("    + create en-US localization")
-        changes.append("create en-US localization")
+        print(f"    + create {locale} localization")
+        changes.append(f"create {locale} localization")
         if not APPLY:
             return None
         r = call("POST", "/v1/appStoreVersionLocalizations", {"data": {
             "type": "appStoreVersionLocalizations",
-            "attributes": dict(locale="en-US", **fields),
+            "attributes": dict(locale=locale, **{k: v for k, v in fields.items() if v is not None}),
             "relationships": {"appStoreVersion": {
                 "data": {"type": "appStoreVersions", "id": vid}}}}})
         return r["data"]["id"] if r else None
@@ -259,25 +269,34 @@ def ensure_subtitle():
     """Name, subtitle and the privacy policy URL live on the editable appInfo,
     not on the version. Apple refuses all three on the live one (409
     INVALID_STATE), so like the marketing URL they ride the next submission."""
-    subtitle, name = read("IOS", "subtitle"), read("IOS", "name")
-    privacy = read("IOS", "privacy_policy_url")
     for info in get(f"/v1/apps/{APP}/appInfos?limit=10").get("data", []):
         state = info["attributes"].get("appStoreState") or info["attributes"].get("state")
         if state in ("READY_FOR_SALE", "REPLACED_WITH_NEW_INFO"):
             continue  # not editable
-        for l in get(f"/v1/appInfos/{info['id']}/appInfoLocalizations?limit=20").get("data", []):
-            if l["attributes"].get("locale") != "en-US":
+        print(f"    editable appInfo [{state}]")
+        locs = {l["attributes"].get("locale"): l for l in
+                get(f"/v1/appInfos/{info['id']}/appInfoLocalizations?limit=20").get("data", [])}
+        for locale in LOCALES:
+            fields = {k: v for k, v in (("name", read("IOS", "name", locale)),
+                                        ("subtitle", read("IOS", "subtitle", locale)),
+                                        ("privacyPolicyUrl", read("IOS", "privacy_policy_url", locale))) if v}
+            print(f"    {locale}")
+            if locale not in locs:
+                print(f"    + create {locale} name and subtitle")
+                changes.append(f"create {locale} name and subtitle")
+                if APPLY:
+                    call("POST", "/v1/appInfoLocalizations", {"data": {
+                        "type": "appInfoLocalizations",
+                        "attributes": dict(locale=locale, **fields),
+                        "relationships": {"appInfo": {"data": {"type": "appInfos", "id": info["id"]}}}}})
                 continue
-            lid, cur = l["id"], l["attributes"]
-            print(f"    editable appInfo [{state}]")
-            for k, v in (("name", name), ("subtitle", subtitle), ("privacyPolicyUrl", privacy)):
-                if not v:
-                    continue
+            lid, cur = locs[locale]["id"], locs[locale]["attributes"]
+            for k, v in fields.items():
                 want(k, cur.get(k), v,
-                     lambda k=k, v=v: call("PATCH", f"/v1/appInfoLocalizations/{lid}",
-                                           {"data": {"type": "appInfoLocalizations",
-                                                     "id": lid, "attributes": {k: v}}}))
-            return
+                     lambda k=k, v=v, lid=lid: call("PATCH", f"/v1/appInfoLocalizations/{lid}",
+                                                    {"data": {"type": "appInfoLocalizations",
+                                                              "id": lid, "attributes": {k: v}}}))
+        return
     print("    ! no editable appInfo found")
     problems.append("no editable appInfo")
 
@@ -449,6 +468,9 @@ def main():
                 problems.append(f"{platform}: no version id")
             continue
         lid = ensure_localization(vid, platform)
+        for locale in LOCALES:
+            if locale != "en-US":
+                ensure_localization(vid, platform, locale)
         ensure_review_details(vid, platform)
         ensure_build(vid, platform)
         if lid:

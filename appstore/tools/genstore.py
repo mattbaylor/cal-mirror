@@ -13,7 +13,7 @@ Mac frames are 1440x900 rather than 2880x1800 deliberately: the window
 captures are 1x, so a larger canvas would only upscale them. Here they sit
 close to pixel-native.
 """
-import os
+import os, sys
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -201,8 +201,14 @@ FRAMES = [
     dict(kind="shot", grad=G_TEAL,
          head="Point it at two calendars.",
          sub="Pick the one to copy from and the one to copy into. That's the setup.",
-         shot=dict(iphone="ios-detail-light.png", ipad="ipad-detail.png", mac="mac-manage-light.png"),
-         crop=dict(iphone=(0, 0, 1206, 1240), ipad=(0, 0, 2064, 1235))),
+         shot=dict(iphone="ios-detail-light.png", ipad="ipad-detail.png"),
+         crop=dict(iphone=(0, 0, 1206, 1240), ipad=(0, 0, 2064, 1235)),
+         # The Mac's list and a pair's settings are one window, shown in frame 2,
+         # so this slot is the Mac's own: rules, from 2.1.
+         mac_swap=dict(kind="shot", grad=G_TEAL,
+                       head="Your day off, on the calendar weeks ahead.",
+                       sub="A rule places it, and leaves out the weeks you say. See each date first.",
+                       shot=dict(mac="mac-rule-light.png"))),
     # 4
     dict(kind="shot", grad=G_DEEP,
          head="Copy everything, or almost nothing.",
@@ -258,25 +264,25 @@ FRAMES = [
     # 9 — 2.0. AskWhen.me, as the preview the owner sees before the offer. Every word of the frame is glossary.md: a request page, never booking.
     dict(kind="shot", grad=G_WARM, fg="ink", brand=True,
          head="A request page whose server never sees your calendar.",
-         sub="AskWhen.me — a separate subscription you can turn on. Your device chooses the times; nothing lands until you accept.",
+         sub="AskWhen.me — a separate product you can turn on. Your device chooses the times; nothing lands until you accept.",
          shot=dict(iphone="ios-askwhen-light.png"),
          crop=dict(iphone=(0, 0, 1206, 1720)),
          ipad_swap=dict(kind="list", grad=G_WARM, fg="ink", brand=True,
                         head="A request page whose server never sees your calendar.",
-                        sub="AskWhen.me — a separate subscription you can turn on from inside the app.",
+                        sub="AskWhen.me — a separate product you can turn on from inside the app.",
                         items=["Your device works out which times to offer and sends only those",
                                "Someone picks one; the request comes to your device",
                                "Nothing lands in your calendar until you accept",
                                "Off by default — no network request until you turn it on",
-                               "Free for 90 days, then $19.99 a year"]),
+                               "One page is free with Calendar Mirror"]),
          mac_swap=dict(kind="list", grad=G_WARM, fg="ink", brand=True,
                        head="A request page whose server never sees your calendar.",
-                       sub="AskWhen.me — a separate subscription you can turn on from inside the app.",
+                       sub="AskWhen.me — a separate product you can turn on from inside the app.",
                        items=["Your Mac works out which times to offer and sends only those",
                               "Someone picks one; the request comes to your Mac",
                               "Nothing lands in your calendar until you accept",
                               "Off by default — no network request until you turn it on",
-                              "Free for 90 days, then $19.99 a year"])),
+                              "One page is free with Calendar Mirror"])),
     # 10
     dict(kind="list", grad=G_DARK,
          head="No account. No server — until you turn one on.",
@@ -314,7 +320,7 @@ def build(platform, idx, spec):
         crop = spec.get("mac_crop")
         im = Image.open(path).convert("RGBA")
         if crop:
-            im = im.crop(crop)
+            im = im.crop((*crop[:2], min(crop[2], im.width), min(crop[3], im.height)))
         boxw = int(size[0] * 0.54)
         sc = boxw / im.width
         im = im.resize((boxw, int(im.height * sc)), Image.LANCZOS)
@@ -418,7 +424,10 @@ def build(platform, idx, spec):
 
 
 if __name__ == "__main__":
-    for platform in SIZES:
-        for i, spec in enumerate(FRAMES):
-            p = build(platform, i, spec)
-        print(platform, "->", len(FRAMES), "frames", SIZES[platform])
+    # All thirty, or only the ones named: "mac" is a platform, "ipad/09" a frame.
+    for arg in sys.argv[1:] or list(SIZES):
+        platform, _, frame = arg.partition("/")
+        frames = [int(frame) - 1] if frame else range(len(FRAMES))
+        for i in frames:
+            build(platform, i, FRAMES[i])
+        print(platform, "->", len(frames), "frames", SIZES[platform])

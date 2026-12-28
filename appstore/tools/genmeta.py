@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Emit App Store Connect metadata for Calendar Mirror 2.0, and enforce the
+"""Emit App Store Connect metadata for Calendar Mirror 2.1, and enforce the
 field limits so nothing is silently truncated at paste time.
 
 Hard accuracy rules baked in here:
@@ -20,8 +20,15 @@ Hard accuracy rules baked in here:
   * The store listing is named "Calendar Mirror". Apple indexes name +
     subtitle + keywords as one pool, so the keyword field repeats none of
     those words.
+  * Scheduled rules are made and run on the Mac only until 2.2. The iOS listing
+    may say it leaves out what a rule hides; it may not offer rules.
+  * The German listing lives beside the English one in metadata/<platform>/de,
+    from genmeta_de.py, under the same limits and checks. It says that the app
+    itself is in English.
 """
 import os, sys
+
+import genmeta_de
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, "metadata")
 LIMITS = {"name": 30, "subtitle": 30, "promotional_text": 170,
@@ -60,23 +67,22 @@ SEND TIMES
 "When are you free?" One tap gives you your next three free times as a line of
 text — "Tue 2–2:30pm, Wed 10–10:30am or Thu 3–3:30pm MDT" — worked out on your
 device from the calendars you chose, ready to paste into Messages, Mail or
-Slack. Also a Shortcuts action and a Siri phrase. Nothing leaves your device.
+Slack. Also a Shortcuts action and a Siri phrase.
 
 ASKWHEN.ME — A SEPARATE PRODUCT YOU CAN TURN ON
 
 Off by default; until you turn it on, the app makes no network request of any
-kind. AskWhen.me is a separate product with its own server: a page at
-askwhen.me/yourpage where people can ask you for a time.
+kind. It has its own server: a page at askwhen.me/yourpage where people can ask
+you for a time.
 
 A request page, not a booking page. Your device works out which times to offer
 and sends only those — never your calendar, your events, your address, or your
 name beyond the label you choose. Someone picks a time and says who they are;
 the request comes to your device, and nothing lands in your calendar until you
-accept. Your device re-checks the time against your real calendar first.
+accept.
 
-Send times can carry a personal link: it opens your page once, for a week, and
-because you sent it there is no email confirmation — if the time is still
-clear, your device accepts it for you and they get the calendar file.
+Send times can carry a personal link: it opens your page once, for a week, with
+no email confirmation, and your device accepts a time that is still clear.
 
 One page is free with Calendar Mirror; your own name on askwhen.me, or your
 own domain, are upgrades. Payment is Apple's. The privacy page says what the
@@ -86,7 +92,6 @@ WHAT IT DOES NOT DO
 
 • No scheduling links unless you turn on AskWhen.me, a separate product.
 • No unified calendar view — it makes copies; your calendar app shows them.
-• No team, admin or SSO features. It is a single-person utility.
 • Attendees are never copied: Apple's calendar framework cannot set guests.
 • It cannot sync a calendar your device cannot already see.
 
@@ -119,7 +124,7 @@ CHOOSE HOW MUCH CROSSES OVER
 Each pair decides: a full copy; titles and locations only; or "Busy" blocks
 that show your time and nothing else. Put a label in front of copied titles —
 "[Work] Standup", or "[Work] Busy" — and carry the meeting link into the copy's
-notes so a mirrored meeting is one you can join.
+notes.
 
 CHOOSE WHICH EVENTS
 
@@ -150,8 +155,8 @@ copy lives in your account, macOS pushes it wherever that account syncs.
 
 LIVES IN YOUR MENU BAR
 
-An icon shows how things are going at a glance. Click it to sync now, pause, or
-send your times. It can start at login and work quietly from there.
+An icon shows how things are going. Click it to sync now, pause, or send your
+times. It can start at login.
 
 PICK TWO CALENDARS
 
@@ -164,7 +169,7 @@ CHOOSE HOW MUCH CROSSES OVER
 Each pair decides: a full copy; titles and locations only; or "Busy" blocks
 that show your time and nothing else. Put a label in front of copied titles —
 "[Work] Standup", or "[Work] Busy" — and carry the meeting link into the copy's
-notes so a mirrored meeting is one you can join.
+notes.
 
 CHOOSE WHICH EVENTS
 
@@ -173,6 +178,13 @@ organizer canceled, all-day events and anything marked free, anything shorter
 or longer than you like, titles containing words you choose, and anything
 outside a window of the day on the weekdays you pick. Or tag one event at a
 time: #nomirror, #private, #public in its notes.
+
+RULES PUT YOUR TIME ON THE CALENDAR
+
+Every other Friday off, a focus block, a lunch hold: a rule places the event on
+its days, as far ahead as you say. It can leave out weeks with a holiday, or
+times already taken. See the next eight weeks, and skip any date. Its events can
+stay out of your mirrors and off AskWhen.me.
 
 IT NOTICES WHEN YOUR CALENDAR CHANGES
 
@@ -185,29 +197,51 @@ A healthy pair is silent. If one stops syncing, an all-day warning appears in
 the destination calendar, and clears the moment the pair recovers.
 """ + COMMON_TAIL
 
-NEW_COMMON = """Your AskWhen.me request page is now free.
+# The free page shipped in 2.0.3, whose own notes went out as 2.0.1's list of
+# fixes: NEW_IOS and NEW_MAC still pointed at it. So 2.1 says it.
+NEW_FREE_PAGE = """
+ALSO: YOUR ASKWHEN.ME PAGE IS FREE
 
-If you have Calendar Mirror, one AskWhen.me page is yours at no cost: turn it
-on from the Request page row and it is live, with no subscription and no
-trial to run out. It stays free for as long as you use it.
-
-Your own name on askwhen.me and your own domain are now a step cheaper, and
-upgrading keeps the page and the link you already handed out.
-
-AskWhen.me is still off by default, and the app makes no network request of
-any kind until you turn it on.
+One AskWhen.me request page now comes with Calendar Mirror, with no
+subscription and no trial to run out. Your own name on askwhen.me, or your own
+domain, are upgrades that cost less than before. AskWhen.me stays off, and the
+app makes no network request of any kind, until you turn it on.
 """
+
+NEW_MAC = """Rules put your time on the calendar.
+
+A rule places an event on the days you choose, as far ahead as you say. Start
+from a preset under the + button: a day off every week, every other Friday off,
+a focus block, a lunch hold, an all-day marker. Or start blank.
+
+• See the next eight weeks before you turn a rule on, and skip any date.
+• Leave out dates near a holiday, or times that are already taken.
+• Hide a rule's events from your mirrors, from AskWhen.me, or both.
+• Get a notification a few days before an event is placed, with a button to
+  skip it.
+• Delete an event a rule placed, and it stays deleted.
+
+New rules start turned off. Rules are made and run on the Mac.
+""" + NEW_FREE_PAGE
+
+NEW_IOS = """Ready for rules on the Mac.
+
+Calendar Mirror on the Mac can now place events by rule: a day off every other
+Friday, a focus block, a lunch hold. When a rule hides its events from your
+mirrors or from AskWhen.me, your iPhone and iPad now leave them out too.
+""" + NEW_FREE_PAGE
 
 # Notes for App Review. One text for both platforms; the reviewer reads it
 # once. The sandbox tester is the one line only Matt can fill in.
-REVIEW_NOTES = """Calendar Mirror 2.0 is two things, and the notes are in that order.
+REVIEW_NOTES = """Calendar Mirror is two things, and the notes are in that order.
 
 1. THE APP (no account, no sign-in). It copies one calendar into another on
 the device with EventKit. Grant Calendar access when asked, tap + to add a
 pair, pick a source and a destination, and sync. Nothing here uses the
-network. New in 2.0: "Send times" — one tap gives the next three free times
-as a line of text via the share sheet, worked out on the device. Also a
-Shortcuts action ("Send Times") and a Siri phrase.
+network. "Send times" gives the next three free times as a line of text,
+worked out on the device; also a Shortcuts action and a Siri phrase.
+NEW IN 2.1, Mac only: rules. + › New Rule › Focus Block, pick a calendar, turn
+on Enabled; events appear in it. Notifications are optional.
 
 2. ASKWHEN.ME (off by default). A request page at askwhen.me/<page> where
 other people can ask the owner for a time. It is a separate product turned
@@ -263,28 +297,10 @@ they are answered and delivered. Full detail, in the product's voice:
 https://calendarmirror.com/privacy.html. Terms for the subscription:
 https://calendarmirror.com/terms.html. Support: support@askwhen.me.
 
-The Mac build has a menu-bar item; the window opens from it ("Manage
-Mirrors…"). Realtime syncing (on calendar change) is macOS only and is
+The Mac build has a menu-bar item; the window opens from it ("Manage…").
+Realtime syncing (on calendar change) is macOS only and is
 labelled as such; iOS syncs on open, pull to refresh, and background refresh.
 """
-
-# iOS 2.0.1 (18) and Mac 2.0.2 (14) carry the same fixes, so they share the
-# notes. The AskWhen.me fixes in the Mac's 2.0.1 were already in iOS 2.0
-# (build 17). When the two next ship features, this goes back to NEW_COMMON
-# plus the Mac paragraph (git log has it).
-NEW_FIXES = """
-Fixes.
-
-• Rename a calendar and its mirrors keep working. With two calendars of the
-  same name, copies go to the one you picked.
-• Copies into a calendar kept only on this device are no longer rewritten on
-  every sync.
-• If a calendar refuses a copy, the mirror says so instead of showing as
-  healthy.
-• If AskWhen.me no longer has your page, the app stops showing it as live.
-"""
-NEW_IOS = NEW_FIXES
-NEW_MAC = NEW_FIXES
 
 def unwrap(t):
     """Join hard-wrapped prose into real paragraphs, keeping bullets and blank
@@ -316,10 +332,17 @@ FIELDS = {
                 description=unwrap(DESC_MAC), whats_new=unwrap(NEW_MAC)),
 }
 
+FIELDS_DE = {
+    plat: {k: (unwrap(v) if k in ("description", "whats_new") else v) for k, v in f.items()}
+    for plat, f in genmeta_de.FIELDS.items()
+}
+
 # Per platform: the Mac store app syncs on change from 2.0; iOS never will.
 # "within seconds" and "instantly" oversell a best-effort notification anywhere.
 BANNED = {"ios": ["realtime", "real-time", "real time", "within seconds", "instantly"],
           "mac": ["within seconds", "instantly"]}
+BANNED_DE = {"ios": ["echtzeit", "sofort", "in sekunden"],
+             "mac": ["sofort", "in sekunden"]}
 
 # Words too generic to be worth a keyword slot, and which Apple ignores anyway.
 STOP = {"one", "way", "with", "and", "the", "for", "your", "you", "its", "it",
@@ -344,38 +367,44 @@ def check_overlap(fields):
         print("  !! keywords repeat words already in the name/subtitle: %s" % ", ".join(clash))
     return bool(clash)
 
-fail = False
-for plat, fields in FIELDS.items():
-    if check_overlap(fields):
-        fail = True
-    d = os.path.join(OUT, plat)
+def emit(plat, fields, banned, sub=""):
+    """Write one listing's files, and say whether anything in it is wrong."""
+    bad = check_overlap(fields)
+    where = os.path.join(plat, sub) if sub else plat
+    d = os.path.join(OUT, where)
     os.makedirs(d, exist_ok=True)
-    fields = dict(fields, review_notes=REVIEW_NOTES.strip() + "\n")
     for name, val in fields.items():
         n = len(val)
         lim = LIMITS[name]
         flag = "OK " if n <= lim else "OVER"
-        if n > lim:
-            fail = True
+        bad |= n > lim
         low = val.lower()
         # The review notes are for the reviewer, not the store, and say
         # plainly which platform has what; the platform ban is for copy a
         # buyer reads.
-        hits = [] if name == "review_notes" else [b for b in BANNED[plat] if b in low]
+        hits = [] if name == "review_notes" else [b for b in banned if b in low]
         if hits:
-            fail = True
-            print("  !! %s/%s mentions %s — not true of this platform's App Store build" % (plat, name, hits))
+            bad = True
+            print("  !! %s/%s mentions %s — not true of this platform's App Store build" % (where, name, hits))
         # The glossary: never a booking page. "booking page" survives only in the
         # sentence that says which one this is not.
-        if low.count("booking") > 1 or "book a time" in low or "booking link" in low:
-            fail = True
-            print("  !! %s/%s says booking — it is a request page (glossary.md)" % (plat, name))
+        if low.count("booking") > 1 or low.count("buchung") > 1 or "book a time" in low or "booking link" in low:
+            bad = True
+            print("  !! %s/%s says booking — it is a request page (glossary.md)" % (where, name))
         # The 1.x claim, unqualified. "No network request ... until you turn
         # on AskWhen.me" is the true form and the only one allowed.
-        if "requests of its own" in low or ("no network request" in low and "until" not in low):
-            fail = True
-            print("  !! %s/%s claims no network requests without the AskWhen.me qualifier" % (plat, name))
+        if ("requests of its own" in low or ("no network request" in low and "until" not in low)
+                or ("netzwerkanfrage" in low and "bis du" not in low)):
+            bad = True
+            print("  !! %s/%s claims no network requests without the AskWhen.me qualifier" % (where, name))
         open(os.path.join(d, name + ".txt"), "w").write(val)
-        print("%-4s %-18s %5d / %-4d %s" % (plat, name, n, lim, flag))
+        print("%-6s %-18s %5d / %-4d %s" % (where, name, n, lim, flag))
+    return bad
+
+
+fail = False
+for plat, fields in FIELDS.items():
+    fail |= emit(plat, dict(fields, review_notes=REVIEW_NOTES.strip() + "\n"), BANNED[plat])
+    fail |= emit(plat, FIELDS_DE[plat], BANNED_DE[plat], "de")
 
 sys.exit(1 if fail else 0)

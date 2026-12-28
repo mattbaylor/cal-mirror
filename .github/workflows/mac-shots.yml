@@ -6,6 +6,11 @@ name: mac-shots
 
 on:
   workflow_dispatch:
+    inputs:
+      store:
+        description: Also redraw the store frames and commit both to this branch
+        type: boolean
+        default: false
   pull_request:
     paths:
       - 'apple/mac/**'
@@ -18,6 +23,8 @@ jobs:
     name: Mac window screenshots
     runs-on: xcode-27
     timeout-minutes: 30
+    permissions:
+      contents: write     # for `store`; a pull request's token stays read-only on forks
     steps:
       - uses: actions/checkout@v4
       - name: Select the newest release Xcode (27.1 or later)
@@ -31,6 +38,23 @@ jobs:
         env:
           DD: ${{ runner.temp }}/dd
         run: mkdir -p "$RUNNER_TEMP/shots" && appstore/tools/shoot-mac.sh "$RUNNER_TEMP/shots"
+      # The composites use macOS's own SF font, so they are drawn here too.
+      # Only the frames that depend on Mac captures, plus the two AskWhen.me ones.
+      - name: Redraw the store frames
+        if: inputs.store
+        run: |
+          set -euo pipefail
+          [ "$GITHUB_REF_NAME" != main ] || { echo "run this on a branch"; exit 1; }
+          for n in manage projection selection advanced warning; do
+            cp "$RUNNER_TEMP/shots/mac-$n-"{light,dark}.png appstore/sources/
+          done
+          cp "$RUNNER_TEMP/shots/mac-rule-"{light,dark}.png appstore/sources/
+          python3 appstore/tools/genstore.py mac ipad/09 iphone/09
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add appstore/sources appstore/screenshots
+          git commit -m "Store screenshots: the Mac window as it is in this build"
+          git push origin "HEAD:$GITHUB_REF_NAME"
       - name: Upload
         if: always()
         uses: actions/upload-artifact@v4

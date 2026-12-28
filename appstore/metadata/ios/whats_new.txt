@@ -1,6 +1,7 @@
-Fixes.
+Ready for rules on the Mac.
 
-• Rename a calendar and its mirrors keep working. With two calendars of the same name, copies go to the one you picked.
-• Copies into a calendar kept only on this device are no longer rewritten on every sync.
-• If a calendar refuses a copy, the mirror says so instead of showing as healthy.
-• If AskWhen.me no longer has your page, the app stops showing it as live.
+Calendar Mirror on the Mac can now place events by rule: a day off every other Friday, a focus block, a lunch hold. When a rule hides its events from your mirrors or from AskWhen.me, your iPhone and iPad now leave them out too.
+
+ALSO: YOUR ASKWHEN.ME PAGE IS FREE
+
+One AskWhen.me request page now comes with Calendar Mirror, with no subscription and no trial to run out. Your own name on askwhen.me, or your own domain, are upgrades that cost less than before. AskWhen.me stays off, and the app makes no network request of any kind, until you turn it on.
