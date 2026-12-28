@@ -21,7 +21,7 @@ const FreeProduct = "me.askwhen.free"
 const FreeIdle = 90 * 24 * time.Hour
 
 var tiers = map[string]Tier{
-	FreeProduct: {Product: FreeProduct, Pages: 1},
+	FreeProduct:                   {Product: FreeProduct, Pages: 1},
 	"me.askwhen.subdomain.annual": {Product: "me.askwhen.subdomain.annual", Pages: 5, Subdomain: true},
 	"me.askwhen.domain.annual":    {Product: "me.askwhen.domain.annual", Pages: 5, Subdomain: true, Custom: true},
 }
