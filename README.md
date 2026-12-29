@@ -65,6 +65,7 @@ run and release each product is in its own directory.
 - **Per-field privacy.** Choose per mirror what crosses over — from a full copy down to a redacted “Busy” block — and override any single event with a tag in its notes.
 - **Event filters.** Skip declined, canceled, all-day, free, too-short or too-long events, titles matching a word, or anything outside your working hours — no tagging required.
 - **Selective copy.** Copy only *some* source events by tagging them in the notes and giving the mirror an `include`/`reject` tag rule — e.g. pull just your `#ref` events into a shared availability calendar.
+- **Scheduled rules** (App Store Mac app, from 2.1). Place an event on a calendar by rule, such as every other Friday off, a focus block or a lunch hold, weeks ahead. A rule can leave out holidays and times already taken, and can keep its events out of your mirrors and off AskWhen.me.
 - **Recurring-safe.** Recurring events are expanded into occurrences — no RRULE translation, and detached exceptions are already resolved by EventKit.
 - **Non-destructive.** Each pair tags only its own copies, so two mirrors can share a destination and hand-added events are left untouched.
 - **Menu-bar UI.** Health at a glance, Sync now, Pause, interval, and a pickers-driven window to add/edit pairs.

@@ -106,6 +106,7 @@ jobs:
           echo "seeded $DIR/Library/Application Support/config.json"
 
       - name: Photograph each screen
+        timeout-minutes: 25
         run: |
           set -euo pipefail
           UDID="${{ steps.sim.outputs.udid }}"
@@ -114,13 +115,21 @@ jobs:
 
           # A simctl call on a hosted runner sometimes never returns, and one
           # of those used to eat the whole job. Each gets a minute (macOS has
-          # no `timeout`; the alarm survives the exec) and three tries.
+          # no `timeout`; the alarm survives the exec) and three tries. A
+          # simulator that stalled twice stays stalled, so it is restarted
+          # before the third; calendar access and the seed survive that.
+          capped () { local s="$1"; shift; perl -e 'alarm shift; exec @ARGV' "$s" "$@"; }
           sim () {
             local try
             for try in 1 2 3; do
-              perl -e 'alarm 60; exec @ARGV' xcrun simctl "$@" && return 0
-              # An annotation, because a job that is cut off keeps no log.
-              echo "::warning::$(date +%T) ${name:-}: simctl $1, try $try failed or stalled" >&2
+              capped 60 xcrun simctl "$@" && return 0
+              # Annotations, because a job that is cut off keeps no log.
+              echo "::warning::$(date +%T) ${name:-}: simctl $1, try $try failed or stalled; load $(sysctl -n vm.loadavg), swap $(sysctl -n vm.swapusage)" >&2
+              echo "::notice::busiest: $(ps -Aceo pcpu,rss,comm -r | sed -n 2,7p | tr -s ' ' | tr '\n' ';')" >&2
+              if [ "$try" = 2 ]; then
+                capped 60 xcrun simctl shutdown "$UDID" || true
+                capped 240 xcrun simctl bootstatus "$UDID" -b >/dev/null || true
+              fi
             done
             return 1
           }
