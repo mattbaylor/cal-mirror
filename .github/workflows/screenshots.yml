@@ -28,7 +28,8 @@ jobs:
   shots:
     name: request-page screenshots
     runs-on: xcode-27
-    timeout-minutes: 45
+    # Longer than its steps need together: a job that hits this keeps no log.
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
 
@@ -57,6 +58,15 @@ jobs:
       - name: Generate the Xcode project
         working-directory: apple/ios
         run: xcodegen generate
+
+      - name: Sample the machine
+        # Every 20 seconds until the job ends, printed by the last step.
+        run: |
+          nohup bash -c 'while :; do
+            echo "$(date +%T) load $(sysctl -n vm.loadavg) $(sysctl -n vm.swapusage) free $(memory_pressure -Q | tail -1)"
+            ps -Aceo pcpu,rss,etime,comm -r | sed -n 2,6p
+            sleep 20; done' > "$RUNNER_TEMP/machine.log" 2>&1 &
+          sysctl hw.ncpu hw.memsize
 
       - name: Build for the simulator
         # Before the boot, and for any simulator: xcodebuild aimed at one that
@@ -175,6 +185,10 @@ jobs:
         timeout-minutes: 2
         continue-on-error: true
         run: xcrun simctl shutdown all
+
+      - name: What the machine was doing
+        if: always()
+        run: cat "$RUNNER_TEMP/machine.log"
 
       - name: Upload
         if: always()
