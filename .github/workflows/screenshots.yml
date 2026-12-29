@@ -29,7 +29,7 @@ jobs:
     name: request-page screenshots
     runs-on: xcode-27
     # Longer than its steps need together: a job that hits this keeps no log.
-    timeout-minutes: 90
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -88,15 +88,27 @@ jobs:
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID"
 
-      - name: Let the simulator settle
-        # "Booted" is when its first-run work starts: on a 3-core runner the load
-        # then passed 600, and simctl calls made at that peak stalled until the
-        # job was cut off. Carry on once it is quiet, or after ten minutes.
+      - name: Quiet the simulator
+        # On the iOS 27 runtime the simulator's own Mail daemon spins for as
+        # long as it runs, with a few Siri and promotion daemons behind it. On a
+        # 3-core runner that held the load above 500 for over an hour, and simctl
+        # calls stalled until the job was cut off. Nothing photographed here
+        # needs any of them. Then give the rest of the first boot a few minutes.
+        timeout-minutes: 10
+        continue-on-error: true
         run: |
-          for _ in $(seq 40); do
+          UDID="${{ steps.sim.outputs.udid }}"
+          capped () { local s="$1"; shift; perl -e 'alarm shift; exec @ARGV' "$s" "$@"; }
+          capped 90 xcrun simctl spawn "$UDID" launchctl list > "$RUNNER_TEMP/jobs.txt" || true
+          for job in $(awk '{print $3}' "$RUNNER_TEMP/jobs.txt" \
+              | grep -E 'maild|siriactionsd|promotedcontentd|amsengagementd|chronod|fitnessintelligenced|spotlightknowledged'); do
+            capped 60 xcrun simctl spawn "$UDID" launchctl remove "$job" && echo "stopped $job" || echo "could not stop $job"
+          done
+          end=$(( $(date +%s) + 240 ))
+          while [ "$(date +%s)" -lt "$end" ]; do
             load=$(sysctl -n vm.loadavg | awk '{print int($2)}')
             echo "$(date +%T) load $load"
-            [ "$load" -lt 20 ] && break
+            [ "$load" -lt 40 ] && break
             sleep 15
           done
 
