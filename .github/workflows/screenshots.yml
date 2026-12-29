@@ -88,6 +88,18 @@ jobs:
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID"
 
+      - name: Let the simulator settle
+        # "Booted" is when its first-run work starts: on a 3-core runner the load
+        # then passed 600, and simctl calls made at that peak stalled until the
+        # job was cut off. Carry on once it is quiet, or after ten minutes.
+        run: |
+          for _ in $(seq 40); do
+            load=$(sysctl -n vm.loadavg | awk '{print int($2)}')
+            echo "$(date +%T) load $load"
+            [ "$load" -lt 20 ] && break
+            sleep 15
+          done
+
       - name: Install and grant access
         run: |
           set -euo pipefail
