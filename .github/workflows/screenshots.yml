@@ -27,9 +27,10 @@ on:
 jobs:
   shots:
     name: request-page screenshots
-    # Our own Mac (notes/local-runner.md) only when started by hand: it has 8 GB,
-    # and this job is the one that swamps a small machine.
-    runs-on: ${{ github.event_name == 'workflow_dispatch' && vars.MAC_RUNNER || 'xcode-27' }}
+    # Not MAC_RUNNER: that Mac has 8 GB, and this job is the one that swamps a
+    # small machine. Its own variable, and only when started by hand, so trying it
+    # there is a separate decision (notes/local-runner.md).
+    runs-on: ${{ github.event_name == 'workflow_dispatch' && vars.MAC_SCREENSHOT_RUNNER || 'xcode-27' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
