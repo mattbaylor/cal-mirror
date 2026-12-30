@@ -21,9 +21,14 @@ concurrency:
 
 jobs:
   shots:
-    name: iPhone screenshots
+    name: iPhone screenshots (try ${{ matrix.try }})
+    # Side by side, since about half the simulators stall. One is enough.
+    strategy:
+      fail-fast: false
+      matrix:
+        try: [1, 2, 3]
     runs-on: xcode-27
-    timeout-minutes: 30
+    timeout-minutes: 20
     permissions:
       contents: write     # for `keep`
     steps:
@@ -56,12 +61,14 @@ jobs:
         run: |
           set -euo pipefail
           [ "$GITHUB_REF_NAME" != main ] || { echo "run this on a branch"; exit 1; }
+          git fetch -q origin "$GITHUB_REF_NAME"
+          if git log -20 --format=%B FETCH_HEAD | grep -q "run $GITHUB_RUN_ID"; then echo "another try was first"; exit 0; fi
           mkdir -p apple/design/shots
           for f in "$RUNNER_TEMP"/shots/*.png; do sips -Z 1300 "$f" --out "apple/design/shots/$(basename "$f")" >/dev/null; done
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add apple/design/shots
-          git commit -m "The iPhone's rule and iCloud screens as they are in this build"
+          git commit -m "The iPhone's rule and iCloud screens as they are in this build" -m "run $GITHUB_RUN_ID"
           git pull --rebase origin "$GITHUB_REF_NAME"
           git push origin "HEAD:$GITHUB_REF_NAME"
       - name: Shut the simulator down
@@ -73,6 +80,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: phone-screenshots
+          name: phone-screenshots-${{ matrix.try }}
           path: ${{ runner.temp }}/shots
           if-no-files-found: error
