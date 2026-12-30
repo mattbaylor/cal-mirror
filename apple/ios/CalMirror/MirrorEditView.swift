@@ -22,7 +22,7 @@ struct MirrorEditView: View {
                 Toggle("Enabled", isOn: $mirror.enabled)
                     .onChange(of: mirror.enabled) { _, _ in model.save() }
             } header: { Text("Pair") } footer: {
-                if model.isMissing(mirror) { Text(model.missingNote("mirror", runBy: model.duties?.mirrors[mirror.id])) }
+                if model.isMissing(mirror) { Text(model.missingNote("mirror", on: mirror.enabled, runBy: model.duties?.mirrors[mirror.id])) }
             }
 
             if let missing = [mirror.source, mirror.dest].first(where: { model.isMissing($0) }) {

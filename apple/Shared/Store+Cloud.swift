@@ -189,7 +189,8 @@ extension Store {
     func isMissing(_ r: Rule) -> Bool { r.calendarsNeeded.contains { isMissing($0) } }
 
     /// Why something with a missing calendar still runs, or does not.
-    func missingNote(_ what: String, runBy device: DeviceRecord?) -> String {
+    func missingNote(_ what: String, on: Bool, runBy device: DeviceRecord?) -> String {
+        if !on { return "This \(what) is off. Turned on, it runs on a device that has this calendar." }
         if let device { return "\(device.name) has this calendar and runs this \(what). \(Cloud.here.capitalizedFirst) can’t stand in for it." }
         return "No device that has this calendar has been on in the last two hours, so this \(what) isn’t running."
     }

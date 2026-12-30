@@ -345,7 +345,7 @@ struct MacMirrorDetail: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             } header: { Text("Pair") } footer: {
-                if model.isMissing(m) { Text(model.missingNote("mirror", runBy: model.duties?.mirrors[m.id])) }
+                if model.isMissing(m) { Text(model.missingNote("mirror", on: m.enabled, runBy: model.duties?.mirrors[m.id])) }
             }
 
             if let missing = [m.source, m.dest].first(where: { model.isMissing($0) }) {

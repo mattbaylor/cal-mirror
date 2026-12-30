@@ -75,7 +75,7 @@ struct RuleDetail: View {
                     }
                 }
             } header: { Text("Rule") } footer: {
-                if model.isMissing(rule) { Text(model.missingNote("rule", runBy: model.duties?.rules[rule.id])) }
+                if model.isMissing(rule) { Text(model.missingNote("rule", on: rule.enabled, runBy: model.duties?.rules[rule.id])) }
             }
 
             if let missing = rule.calendarsNeeded.first(where: { model.isMissing($0) }) {

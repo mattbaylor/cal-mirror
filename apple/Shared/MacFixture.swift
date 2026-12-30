@@ -85,6 +85,13 @@ enum MacFixture {
         store.devices = [mac, device("fx-me", "iPhone", .iPhone, seen: 0), device("fx-pad", "iPad", .iPad, seen: 90_000)]
         // The work account is on the Mac only.
         store.calendars.removeAll { $0.account == "Exchange" }
+        // The rules are on a calendar this phone has, so that it shows their dates.
+        if let personal = store.calendars.first(where: { $0.title == "Personal" }) {
+            for i in store.config.rules.indices {
+                store.config.rules[i].target = CalRef(personal)
+                if !store.config.rules[i].conflict.calendars.isEmpty { store.config.rules[i].conflict.calendars = [CalRef(personal)] }
+            }
+        }
         for id in store.statuses.keys { store.statuses[id] = MirrorResult(id: id, name: "", ok: true, note: MirrorResult.elsewhere) }
         if screen == "welcome" {
             var news = SyncNews(before: Config(), state: SyncState(device: "a"), after: store.config, state: SyncState(device: "a"))
