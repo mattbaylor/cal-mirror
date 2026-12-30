@@ -11,6 +11,10 @@ on:
         description: Also redraw the store frames and commit both to this branch
         type: boolean
         default: false
+      keep:
+        description: Also keep the rule and settings windows in apple/design/shots on this branch
+        type: boolean
+        default: false
   pull_request:
     paths:
       - 'apple/mac/**'
@@ -54,6 +58,19 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add appstore/sources appstore/screenshots
           git commit -m "Store screenshots: the Mac window as it is in this build"
+          git push origin "HEAD:$GITHUB_REF_NAME"
+      - name: Keep the rule and settings windows in the branch
+        if: inputs.keep
+        run: |
+          set -euo pipefail
+          [ "$GITHUB_REF_NAME" != main ] || { echo "run this on a branch"; exit 1; }
+          mkdir -p apple/design/shots
+          cp "$RUNNER_TEMP"/shots/mac-{rule,rule-off,settings}-{light,dark}.png apple/design/shots/
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apple/design/shots
+          git commit -m "The Mac's rule and settings windows as they are in this build"
+          git pull --rebase origin "$GITHUB_REF_NAME"
           git push origin "HEAD:$GITHUB_REF_NAME"
       - name: Upload
         if: always()

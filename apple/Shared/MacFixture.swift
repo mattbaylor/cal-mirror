@@ -66,7 +66,7 @@ enum MacFixture {
     }
 
     /// `-CalMirrorFixtureScreen rule|rule-off|mirror|cloud` opens the iPhone at
-    /// one screen; `welcome` shows the first-launch card on the main one.
+    /// one screen (on the Mac, `rule-off` with `-CalMirrorFixtureRule`); `welcome` shows the first-launch card on the main one.
     static var screen: String? { value(after: "-CalMirrorFixtureScreen") }
 
     /// Two devices that share the setup, seen from this one.
@@ -84,13 +84,13 @@ enum MacFixture {
         // The work account is on the Mac only.
         store.calendars.removeAll { $0.account == "Exchange" }
         for id in store.statuses.keys { store.statuses[id] = MirrorResult(id: id, name: "", ok: true, note: MirrorResult.elsewhere) }
-        if screen == "rule-off" { store.config.rules[0].enabled = false; store.ruleResults = [:] }
         if screen == "welcome" {
             var news = SyncNews(before: Config(), state: SyncState(device: "a"), after: store.config, state: SyncState(device: "a"))
             news?.merged = 1
             store.syncNews = news
         }
         #endif
+        if screen == "rule-off" { store.config.rules[0].enabled = false; store.ruleResults = [:] }
         store.writer = mac
         var duties = Runner.Duties()
         for m in store.config.mirrors { duties.mirrors[m.id] = mac }

@@ -2,28 +2,30 @@ name: phone-shots
 
 # The iPhone app's rule and iCloud screens, photographed in a simulator from an
 # invented setup. For looking at a change from somewhere without a Mac.
+#
+# By hand only, for the reason in screenshots.yml: the simulator stalls about
+# half the runs.
 
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - 'apple/ios/**'
-      - 'apple/Shared/*.swift'
-      - 'apple/tools/shoot-phone.sh'
-      - '.github/workflows/phone-shots.yml'
+  # From screenshots.yml, which keeps the pictures in the branch.
+  workflow_call:
+    inputs:
+      keep:
+        type: boolean
+        default: false
 
 concurrency:
   group: phone-shots-${{ github.ref }}
   cancel-in-progress: true
-
-permissions:
-  contents: read
 
 jobs:
   shots:
     name: iPhone screenshots
     runs-on: xcode-27
     timeout-minutes: 30
+    permissions:
+      contents: write     # for `keep`
     steps:
       - uses: actions/checkout@v4
       - name: Select the newest release Xcode (27.1 or later)
@@ -48,6 +50,20 @@ jobs:
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID"
           apple/tools/shoot-phone.sh "$UDID" "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/CalMirror.app" "$RUNNER_TEMP/shots"
+      # Half size, for reading in a review and not for the store.
+      - name: Keep them in the branch
+        if: inputs.keep
+        run: |
+          set -euo pipefail
+          [ "$GITHUB_REF_NAME" != main ] || { echo "run this on a branch"; exit 1; }
+          mkdir -p apple/design/shots
+          for f in "$RUNNER_TEMP"/shots/*.png; do sips -Z 1100 "$f" --out "apple/design/shots/$(basename "$f")" >/dev/null; done
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apple/design/shots
+          git commit -m "The iPhone's rule and iCloud screens as they are in this build"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
       - name: Shut the simulator down
         if: always()
         timeout-minutes: 2
