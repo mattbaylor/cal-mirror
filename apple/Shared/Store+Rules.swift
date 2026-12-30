@@ -112,7 +112,7 @@ extension Store {
     /// Take out what rules deleted on another device have left behind, where
     /// that device did not have the calendar.
     func sweepRules() async {
-        guard !sweeps.isEmpty, duties != nil else { return }
+        guard !sweeps.isEmpty, duties != nil, !holdsBack else { return }
         let mine = Runner.duties(Config(rules: sweeps), names: cloud.state.names, devices: devices,
                                  writer: cloud.state.writer, now: Date()).rules(of: myID)
         for rule in sweeps where mine.contains(rule.id) {

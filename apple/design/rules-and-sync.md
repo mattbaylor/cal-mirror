@@ -307,6 +307,14 @@ text above, this is what it does, and why:
   that lacked the work calendar would offer times that are taken.
 - **`lastSeen` is written every 15 minutes at most.** iCloud limits how often an
   app may write.
+- **Publishing is not the writing device's job alone.** The app publishes when a
+  personal link is made, on whichever device makes it. Any device with every
+  blocking calendar may, and one without them neither publishes nor offers
+  times.
+- **A device waits a minute before taking over.** One that was closed for a day
+  opens on what iCloud held a day ago, by which the Mac looks long gone.
+- **Without the entitlement the app works alone**, and shows nothing about
+  iCloud. So the code can be merged before the signing is in place.
 - **A device can opt out** in its settings, and then works alone as before.
 
 One case is left as it is: A to B on the Mac and B to A on the iPhone, each set
@@ -320,8 +328,9 @@ devices), collapsing duplicate mirrors, matching calendars by title and account.
 
 ### Request collection while the Mac sleeps
 
-Proposed: every device keeps collecting requests and can answer them, as in 2.0,
-and only publishing belongs to the writing device. Waiting up to two hours for a
+Every device keeps collecting requests, as in 2.0. A device can accept one only
+if it has every calendar the page uses, since accepting checks them all, and
+only the writing device answers personal links by itself. Waiting up to two hours for a
 takeover would be a step back from what the iPhone does today, and the accepted
 event's marker already stops a second write.
 

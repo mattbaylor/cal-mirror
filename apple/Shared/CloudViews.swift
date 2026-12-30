@@ -61,6 +61,7 @@ struct WriterPicker: View {
     }
 }
 
+@MainActor
 enum CloudCopy {
     static let oneWrites = "One device writes to your calendars at a time, so nothing is copied twice. If it is away for two hours, the next one takes over."
     static let kept = "Mirrors, rules and your request page settings are kept in your own iCloud. Events are not."

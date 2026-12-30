@@ -12,7 +12,7 @@ extension Store {
     @discardableResult
     func share(now: Date = Date()) async -> Bool {
         guard !fixture else { return false }
-        guard cloud.isOn else { duties = nil; devices = []; writer = nil; return false }
+        guard cloud.isOn else { duties = nil; devices = []; writer = nil; holdsBack = false; return false }
         // Unreadable is not empty. Sharing it as empty would make every device
         // put back what the owner has deleted; the rules say what is wrong.
         guard let states = try? await ruleDesk.states() else { assign(now: now); return false }
@@ -55,6 +55,37 @@ extension Store {
         let live = Runner.order(others, writer: writer, now: now)
         devices = live + others.filter { d in !live.contains { $0.id == d.id } }.sorted { $0.lastSeen > $1.lastSeen }
         self.writer = live.first
+        if let w = live.first, !isMe(w) {
+            UserDefaults.standard.set(w.id, forKey: "cloudWriter")
+            UserDefaults.standard.removeObject(forKey: "cloudTakeover")
+        }
+        holdsBack = live.first.map { isMe($0) && takesOver(now: now, known: stored) } ?? false
+    }
+
+    /// Whether to wait before taking over from another device.
+    ///
+    /// An app that was closed for a day opens on what iCloud held a day ago,
+    /// and by that the Mac has been silent since. A minute is enough for the
+    /// news to arrive that it has not, and saves both from writing at once.
+    private func takesOver(now: Date, known: [DeviceRecord]) -> Bool {
+        let defaults = UserDefaults.standard, me = cloud.state.device
+        guard let last = defaults.string(forKey: "cloudWriter"), last != me, known.contains(where: { $0.id == last }) else {
+            defaults.set(me, forKey: "cloudWriter")
+            return false
+        }
+        // One noticed long ago says nothing about now.
+        let noticed = (defaults.object(forKey: "cloudTakeover") as? Date).flatMap { now.timeIntervalSince($0) < 3 * 3600 ? $0 : nil }
+        if let noticed, now.timeIntervalSince(noticed) >= 60 {
+            defaults.removeObject(forKey: "cloudTakeover")
+            defaults.set(me, forKey: "cloudWriter")
+            return false
+        }
+        if noticed == nil {
+            defaults.set(now, forKey: "cloudTakeover")
+            cloud.pull()
+            Task { try? await Task.sleep(for: .seconds(61)); await syncNow() }
+        }
+        return true
     }
 
     /// Soon after an edit, once the typing stops: iCloud limits how often an
@@ -108,7 +139,7 @@ extension Store {
             config.rules.removeAll { isMissing($0) }
             cloud.leave()
             cloud.isWanted = false
-            duties = nil; devices = []; writer = nil; syncNews = nil
+            duties = nil; devices = []; writer = nil; holdsBack = false; syncNews = nil
             save()
             findRecoverableRequestPage()
         }
@@ -145,8 +176,8 @@ extension Store {
     func elsewhere(rule id: String) -> DeviceRecord? { duties?.rules[id].flatMap { isMe($0) ? nil : $0 } }
 
     /// What the pass may write. Nil is everything.
-    var myMirrors: Set<String>? { duties?.mirrors(of: myID) }
-    var myRules: Set<String>? { duties?.rules(of: myID) }
+    var myMirrors: Set<String>? { holdsBack ? [] : duties?.mirrors(of: myID) }
+    var myRules: Set<String>? { holdsBack ? [] : duties?.rules(of: myID) }
 
     /// A calendar the setup uses and this device does not have.
     func isMissing(_ ref: CalRef) -> Bool {
@@ -191,6 +222,7 @@ extension Store {
     /// Whether this is the device to answer personal links by itself. Two that
     /// did would both write the event.
     var answersPersonalLinks: Bool {
+        guard !holdsBack else { return false }
         guard let duties else { return true }
         return duties.requestPage.map(isMe) ?? false
     }

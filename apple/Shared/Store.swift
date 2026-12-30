@@ -66,6 +66,8 @@ final class Store: ObservableObject {
     /// Rules deleted on another device, whose events are still to come out.
     var sweeps: [Rule] = []
     var sharing: Task<Void, Never>?
+    /// About to take over from another device (`assign`).
+    var holdsBack = false
     private var running: Task<Void, Never>?
 
     /// The one view model. The windows, the background refresh and the

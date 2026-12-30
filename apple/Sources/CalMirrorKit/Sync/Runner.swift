@@ -72,6 +72,8 @@ public enum Runner {
         /// time; one that did not would offer times that are taken.
         public var requestPage: DeviceRecord?
 
+        public init() {}
+
         public func mirrors(of device: String) -> Set<String> { Set(mirrors.filter { $0.value.id == device }.keys) }
         public func rules(of device: String) -> Set<String> { Set(rules.filter { $0.value.id == device }.keys) }
     }
