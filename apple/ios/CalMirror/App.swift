@@ -56,6 +56,9 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         #if DEBUG
         if EngineCheck.isRequested { EngineCheck.start(); return true }
+        #if targetEnvironment(simulator)
+        if let folder = PhoneTour.folder { PhoneTour.start(folder); return true }
+        #endif
         #endif
         notifications.store = model
         UNUserNotificationCenter.current().delegate = notifications

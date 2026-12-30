@@ -54,7 +54,7 @@ struct ContentView: View {
                                      onLater: { model.conflict = nil })
             }
             .task { if DebugSeed.wantsConflict { model.conflict = DebugSeed.sampleConflict(model.zone) } }
-        } else if model.fixture, let screen = MacFixture.screen, screen != "welcome" {
+        } else if model.fixture, let screen = MacFixture.screen, screen != "welcome", screen != "main" {
             NavigationStack {
                 switch screen {
                 case "cloud": CloudView(model: model)

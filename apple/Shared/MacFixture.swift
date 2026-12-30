@@ -67,7 +67,9 @@ enum MacFixture {
 
     /// `-CalMirrorFixtureScreen rule|rule-off|mirror|cloud` opens the iPhone at
     /// one screen (on the Mac, `rule-off` with `-CalMirrorFixtureRule`); `welcome` shows the first-launch card on the main one.
-    static var screen: String? { value(after: "-CalMirrorFixtureScreen") }
+    static var screen: String? { toured ?? value(after: "-CalMirrorFixtureScreen") }
+    /// The screen `PhoneTour` is at.
+    static var toured: String?
 
     /// Two devices that share the setup, seen from this one.
     @MainActor static func share(_ store: Store) {
@@ -115,7 +117,7 @@ enum MacFixture {
                               end: (days[i] + 1).at(minute: 0, in: zone), isAllDay: true, ruleZone: zone, deviceZone: zone)]
         }
         var state = RuleState()
-        if rule.id == "fx-r1", due.count > 1 { state.removed = [due[1]] }
+        if rule.enabled, rule.id == "fx-r1", due.count > 1 { state.removed = [due[1]] }
         result.occurrences = RulePlanner.plan(rule, .init(
             skipEvents: rule.unless.map { _ in holiday("Founders' Day", 2) + holiday("Harvest Festival", 6) },
             existing: !rule.enabled ? [] : Set(due.filter { !state.removed.contains($0) && !(rule.id == "fx-r1" && $0 == days[2]) }),
