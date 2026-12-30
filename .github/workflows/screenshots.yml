@@ -27,7 +27,9 @@ on:
 jobs:
   shots:
     name: request-page screenshots
-    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.MAC_RUNNER || 'xcode-27' }}
+    # Our own Mac (notes/local-runner.md) only when started by hand: it has 8 GB,
+    # and this job is the one that swamps a small machine.
+    runs-on: ${{ github.event_name == 'workflow_dispatch' && vars.MAC_RUNNER || 'xcode-27' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4

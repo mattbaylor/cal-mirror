@@ -25,6 +25,11 @@ on:
       - 'apple/tools/engine-check.sh'
       - '.github/workflows/engine-check.yml'
 
+# One local Mac runs one job at a time, so a superseded run must not hold it.
+concurrency:
+  group: engine-check-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   engine:
     name: engine check (EventKit)
@@ -59,3 +64,11 @@ jobs:
           DEVICE: ${{ inputs.device || 'iPhone 17 Pro' }}
           DERIVED_DATA: ${{ runner.temp }}/dd
         run: apple/tools/engine-check.sh
+
+      # GitHub throws its machine away; ours would keep the simulator running,
+      # and its memory taken, through every job after this one.
+      - name: Shut the simulator down
+        if: always()
+        timeout-minutes: 2
+        continue-on-error: true
+        run: xcrun simctl shutdown all

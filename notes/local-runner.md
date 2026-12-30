@@ -1,7 +1,8 @@
 # Running the Mac checks on our own Mac
 
-The Mac jobs in `ci.yml`, `engine-check.yml` and `screenshots.yml` go to a
-self-hosted runner when the repository variable `MAC_RUNNER` holds its label.
+The Mac jobs in `ci.yml` and `engine-check.yml`, and `screenshots.yml` when it is
+started by hand, go to a self-hosted runner when the repository variable
+`MAC_RUNNER` holds its label.
 Unset, they use GitHub's `xcode-27` image. That is also the way back: if the Mac
 is off, its jobs wait in the queue, so delete the variable and re-run them.
 
@@ -32,11 +33,13 @@ not a lock. Two things are the lock, and both come before the runner is register
 - Apple silicon. Release macOS and a release Xcode, 27.1 or later (Apple lists
   macOS 26.6 as the minimum for 27.1 to 27.3). `.github/select-xcode.sh` skips
   betas and refuses anything older.
-- 16 GB of memory. GitHub's runner has 7 GB, and that is where the iOS 27
-  simulator chokes, so an 8 GB Mac may stall on `screenshots.yml` too. The
-  builds should be fine on 8.
-- About 80 GB free for Xcode, the simulator runtime and build products. Like the
-  memory figure, this is an estimate, not something measured here.
+- The MacBook Air this is written for has 8 GB of memory, about what GitHub's
+  runner has (7 GB). So: register **one** runner, which takes one job at a time;
+  keep other apps closed; and leave `screenshots.yml` as a job started by hand,
+  since that is the one that swamps a small machine. `engine-check.yml` boots a
+  simulator too, but passes on 7 GB, and shuts it down when it finishes.
+- About 80 GB free for Xcode, the simulator runtime and build products. This is
+  an estimate, not something measured here.
 - An iOS simulator runtime matching that Xcode, with an iPhone 17 Pro.
 - Homebrew and `xcodegen`, installed from the admin account.
 - Plugged in, never sleeping, and logged in as the runner's account: the runner's

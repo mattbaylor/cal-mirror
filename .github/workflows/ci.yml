@@ -8,8 +8,7 @@
 
 name: CI
 
-# The Mac jobs here, in engine-check.yml and in screenshots.yml run on Matt's own
-# Mac when the repository variable MAC_RUNNER names its runner label, and on
+# The Mac jobs here and in engine-check.yml run on Matt's own Mac when the repository variable MAC_RUNNER names its runner label, and on
 # GitHub's xcode-27 image when it is unset or the pull request is from a fork.
 # Setup, and why the fork rule alone is not enough: notes/local-runner.md.
 
