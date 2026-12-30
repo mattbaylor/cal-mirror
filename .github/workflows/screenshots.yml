@@ -27,7 +27,7 @@ on:
 jobs:
   shots:
     name: request-page screenshots
-    runs-on: xcode-27
+    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.MAC_RUNNER || 'xcode-27' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -36,7 +36,7 @@ jobs:
         run: .github/select-xcode.sh
 
       - name: Install xcodegen
-        run: brew install xcodegen
+        run: command -v xcodegen || brew install xcodegen
 
       # The seeding path must not exist outside a debug build. Checking it here
       # rather than trusting the #if means a careless change to the gates fails
