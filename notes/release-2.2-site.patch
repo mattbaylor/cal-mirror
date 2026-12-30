@@ -99,7 +99,7 @@ index 4162217..e909c5a 100644
  
    <h2>Was das nicht löst</h2>
 diff --git a/site/de/changelog.html b/site/de/changelog.html
-index 5ce5dcf..c4d0534 100644
+index 5ce5dcf..40e6c35 100644
 --- a/site/de/changelog.html
 +++ b/site/de/changelog.html
 @@ -25,6 +25,42 @@
@@ -114,13 +114,13 @@ index 5ce5dcf..c4d0534 100644
 +      <li><b>Regeln.</b> Eine Regel trägt an den Tagen, die du wählst, einen Termin
 +        ein, so weit im Voraus, wie du willst: ein freier Tag jede Woche, jeder zweite Freitag
 +        frei, ein Fokusblock, die Mittagspause. Jede beginnt mit einer Vorlage und ist zunächst
-+        ausgeschaltet; du siehst die nächsten acht Wochen vor dir und kannst ein Datum
++        ausgeschaltet; du siehst die nächsten acht Wochen vor dir und kannst einzelne Tage
 +        überspringen, bevor etwas eingetragen wird.</li>
 +      <li><b>Sie weiß, wann nicht.</b> Eine Regel kann Tage rund um einen Feiertag auslassen und
 +        Zeiten, die schon belegt sind. Löschst du einen Termin, den sie eingetragen hat, bleibt er
 +        gelöscht. Fehlt ein Kalender, in dem sie nach Feiertagen sucht, trägt sie nichts Neues ein,
 +        bis er wieder da ist.</li>
-+      <li><b>Du bestimmst, wer es sieht.</b> Die Termine einer Regel können aus deinen Spiegeln
++      <li><b>Du bestimmst, wer es sieht.</b> Die Termine einer Regel können aus deinen Kopien
 +        herausbleiben, aus <a href="askwhen.html">AskWhen.me</a> oder aus beidem.</li>
 +      <li><b>Ein Wort im Voraus.</b> Wenn du willst, kommt ein paar Tage vor dem Eintrag eine
 +        Benachrichtigung, mit einer Taste, um diesen einen zu überspringen.</li>
@@ -130,8 +130,8 @@ index 5ce5dcf..c4d0534 100644
 +        eingerichtet hast, wird zusammengeführt, und aus zwei gleichen Paaren wird eines.</li>
 +      <li><b>Ein Gerät schreibt.</b> Die anderen lassen deine Kalender in Ruhe, damit nichts doppelt
 +        kopiert wird. Ein Mac hat Vorrang; ist er zwei Stunden weg, übernimmt das nächste Gerät.
-+        Welches schreibt, kannst du in den iCloud-Einstellungen selbst wählen, oder ein Gerät ganz
-+        heraushalten.</li>
++        In den iCloud-Einstellungen der App kannst du selbst wählen, welches schreibt, oder ein
++        Gerät ganz heraushalten.</li>
 +    </ul>
 +
 +    <h3>Geändert</h3>
@@ -177,7 +177,7 @@ index 516ed68..ff6fa73 100644
        <a class="button" href="https://apps.apple.com/de/app/cal-mirror/id6787358036">Im App Store laden</a>
        <p class="small">2,99 € einmalig, für iPhone, iPad und Mac.</p>
 diff --git a/site/de/privacy.html b/site/de/privacy.html
-index 7cdf1eb..d50e556 100644
+index 7cdf1eb..5a62f09 100644
 --- a/site/de/privacy.html
 +++ b/site/de/privacy.html
 @@ -7,7 +7,7 @@
@@ -203,7 +203,7 @@ index 7cdf1eb..d50e556 100644
 -    Calendar Mirror hat keinen Account und stellt, solange du AskWhen.me nicht einschaltest,
 -    überhaupt keine Netzwerkanfrage. Es sendet deinen Kalender nirgendwohin. AskWhen.me ist ein
 +    Calendar Mirror hat keinen Account und sendet uns, solange du AskWhen.me nicht einschaltest,
-+    überhaupt nichts. Deine Einrichtung gleichen deine Geräte über deine eigene iCloud ab, wo wir
++    überhaupt nichts. Deine Geräte gleichen deine Konfiguration über deine eigene iCloud ab, wo wir
 +    sie nicht sehen können. AskWhen.me ist ein
      eigenes Produkt, das du in der App einschalten kannst; es nutzt einen Server &mdash; gebaut so,
      dass auch er deinen Kalender nicht sehen kann. Diese Seite sagt genau, was er stattdessen hält,
@@ -221,7 +221,7 @@ index 7cdf1eb..d50e556 100644
       Link darauf ergänzt; das ist der einzige Teil, der einen Server berührt, und nur, weil du die
       Seite eingeschaltet hast.</p>
  
-+  <h2>Deine Einrichtung, in deiner eigenen iCloud</h2>
++  <h2>Deine Konfiguration, in deiner eigenen iCloud</h2>
 +  <p>Ab Version 2.2 erscheint, was du auf einem Gerät einrichtest, auch auf deinen anderen: deine
 +     Paare, deine Regeln und die Tage, an denen sie etwas eingetragen haben, die Einstellungen deiner
 +     Anfrageseite, die Namen der Kalender und Accounts, die dabei vorkommen, und die Namen deiner
@@ -229,7 +229,7 @@ index 7cdf1eb..d50e556 100644
 +     Account gibt. Wir haben keinen Zugriff darauf; Apple speichert es nach Apples eigenen
 +     Bedingungen. Deine Termine gehören nicht dazu.</p>
 +  <p>Soll ein Gerät draußen bleiben, schalte in der App auf diesem Gerät in den
-+     iCloud-Einstellungen das Teilen aus. Seine Einrichtung bleibt dann nur dort.</p>
++     iCloud-Einstellungen das Teilen aus. Seine Konfiguration bleibt dann nur dort.</p>
 +
    <h2>Keine Erfassung, kein Tracking</h2>
    <p>Keine Analyse. Keine Werbe- oder Tracking-SDKs. Keine Verhaltensdaten. Keine Absturz- oder
@@ -242,8 +242,8 @@ index 7cdf1eb..d50e556 100644
 -     Server, keinerlei Netzwerkanfrage &mdash; keine Versionsprüfung, keine Preisabfrage. Den ersten
 -     Kontakt nimmt die App auf, wenn du fragst, was AskWhen.me kostet, und dieser Kontakt geht an
 -     Apple. Alles Folgende beschreibt ausschließlich AskWhen.me, und nur nach deiner Zustimmung.</p>
-+     entscheidest, hat Calendar Mirror keinen Account und keinen Server und nimmt außer mit deiner
-+     eigenen iCloud mit niemandem Kontakt auf &mdash; keine Versionsprüfung, keine Preisabfrage.
++     entscheidest, hat Calendar Mirror keinen Account und keinen Server und nimmt mit niemandem
++     Kontakt auf außer mit deiner eigenen iCloud &mdash; keine Versionsprüfung, keine Preisabfrage.
 +     Fragst du, was AskWhen.me kostet, fragt die App bei Apple nach. Alles Folgende beschreibt ausschließlich AskWhen.me, und nur nach deiner Zustimmung.</p>
    <p>AskWhen.me gibt dir eine Seite unter <code>askwhen.me/deineseite</code>, auf der dich jemand
       nach einer Zeit fragen kann. Diese Seite braucht einen Server, und dieser Abschnitt ist alles,

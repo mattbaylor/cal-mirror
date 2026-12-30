@@ -47,7 +47,8 @@ REGELN TRAGEN DEINE ZEIT EIN
 
 Jeder zweite Freitag frei, ein Fokusblock, die Mittagspause: Eine Regel trägt
 den Termin an ihren Tagen ein, so weit im Voraus, wie du willst. Wochen mit
-Feiertag oder schon belegte Zeiten kann sie auslassen. Du siehst die nächsten
+Feiertag oder schon belegte Zeiten kann sie auslassen. Was sie einträgt, kann aus
+deinen Kopien und AskWhen.me herausbleiben. Du siehst die nächsten
 acht Wochen und kannst einzelne Tage überspringen.
 
 EINMAL EINRICHTEN, ÜBERALL HABEN
@@ -81,8 +82,8 @@ nur diese, nie deinen Kalender, deine Termine oder deine Adresse. Jemand wählt
 eine Zeit und sagt, wer er ist. Nichts landet in deinem Kalender, bevor du
 annimmst.
 
-Mit den freien Zeiten kannst du einen persönlichen Link schicken: Er öffnet
-deine Seite einmal, eine Woche lang, ohne E-Mail-Bestätigung, und dein Gerät
+Mit den freien Zeiten kannst du einen persönlichen Link schicken: Er gilt
+einmal, eine Woche lang, und dein Gerät
 nimmt eine noch freie Zeit für dich an.
 
 Eine Seite ist in Calendar Mirror enthalten; dein eigener Name auf askwhen.me
@@ -98,9 +99,9 @@ WAS ES NICHT TUT
 DATENSCHUTZ
 
 Kein Account, keine Nutzungsanalyse, kein Tracking, keine Werbung. Deine
-Einrichtung liegt in deiner eigenen iCloud, nie bei uns. Kein Server von uns, bis
+Konfiguration liegt in deiner eigenen iCloud, nie bei uns. Kein Server von uns, bis
 du AskWhen.me einschaltest, und auch der sieht deinen Kalender nie. Liegt eine
-Kopie in iCloud, Google oder Exchange, gelten die Regeln des jeweiligen
+Kopie in iCloud, Google oder Exchange, gelten die Bedingungen des
 Anbieters.
 
 Die App ist auf Englisch. Open Source unter MIT-Lizenz. Ein Kauf gilt für
@@ -124,9 +125,9 @@ Account eingerichtet ist.
 
 IN DER MENÜLEISTE
 
-Ein Symbol zeigt, wie es steht. Ein Klick darauf, und du kannst abgleichen,
+Ein Symbol zeigt, wie es steht. Ein Klick, und du kannst abgleichen,
 pausieren oder deine freien Zeiten kopieren.
-""" + PAIRS + """""" + RULES_AND_SYNC + """
+""" + PAIRS + RULES_AND_SYNC + """
 ES MERKT, WENN SICH DEIN KALENDER ÄNDERT
 
 Schalte Echtzeit ein, und die Kopie folgt einer Änderung kurz darauf; alle fünf
@@ -142,7 +143,7 @@ eigene Domain sind Upgrades und kosten weniger als bisher. AskWhen.me bleibt
 aus, und nichts wird dorthin gesendet, bis du es einschaltest.
 """
 
-NEW = """Regeln tragen deine Zeit in den Kalender ein, und eine Einrichtung gilt für
+NEW = """Regeln tragen deine Zeit in den Kalender ein, und eine Konfiguration gilt für
 alle deine Geräte.
 
 REGELN
@@ -172,7 +173,7 @@ haben auch die anderen.
 • Es schreibt immer nur ein Gerät in deine Kalender, damit nichts doppelt
   kopiert wird. Ein Mac hat Vorrang; ist er zwei Stunden weg, übernimmt das
   nächste Gerät.
-• Schon auf mehreren Geräten eingerichtet? Die Einrichtungen werden
+• Schon auf mehreren Geräten eingerichtet? Die Konfigurationen werden
   zusammengeführt, und aus zwei gleichen Paaren wird eines.
 • Ein Gerät kann auch für sich bleiben: Schalte das Teilen in seinen
   iCloud-Einstellungen aus.

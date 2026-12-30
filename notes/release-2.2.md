@@ -35,7 +35,8 @@ until all three are done, and stops if a build comes out signed without iCloud.
 - [ ] A rule that shows as *free* is still free after the server has sent it
       back (the gap left open in `apple/design/rules-and-sync.md`).
 - [ ] **AskWhen.me from the Mac**: turn a page on, or publish to one. Mac builds
-      up to 2.1 lacked the sandbox's network permission.
+      up to 2.1 lacked the sandbox's network permission, and a probe signed the
+      same way could not reach any server (30 December 2026).
 
 ## 3. The store
 

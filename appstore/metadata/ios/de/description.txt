@@ -16,7 +16,7 @@ Lass aus, was du abgelehnt oder nicht beantwortet hast, was abgesagt, ganztägig
 
 REGELN TRAGEN DEINE ZEIT EIN
 
-Jeder zweite Freitag frei, ein Fokusblock, die Mittagspause: Eine Regel trägt den Termin an ihren Tagen ein, so weit im Voraus, wie du willst. Wochen mit Feiertag oder schon belegte Zeiten kann sie auslassen. Du siehst die nächsten acht Wochen und kannst einzelne Tage überspringen.
+Jeder zweite Freitag frei, ein Fokusblock, die Mittagspause: Eine Regel trägt den Termin an ihren Tagen ein, so weit im Voraus, wie du willst. Wochen mit Feiertag oder schon belegte Zeiten kann sie auslassen. Was sie einträgt, kann aus deinen Kopien und AskWhen.me herausbleiben. Du siehst die nächsten acht Wochen und kannst einzelne Tage überspringen.
 
 EINMAL EINRICHTEN, ÜBERALL HABEN
 
@@ -40,7 +40,7 @@ Standardmäßig aus; bis du es einschaltest, wird nichts dorthin gesendet. AskWh
 
 Eine Anfrageseite, keine Buchungsseite. Dein Gerät wählt die Zeiten und sendet nur diese, nie deinen Kalender, deine Termine oder deine Adresse. Jemand wählt eine Zeit und sagt, wer er ist. Nichts landet in deinem Kalender, bevor du annimmst.
 
-Mit den freien Zeiten kannst du einen persönlichen Link schicken: Er öffnet deine Seite einmal, eine Woche lang, ohne E-Mail-Bestätigung, und dein Gerät nimmt eine noch freie Zeit für dich an.
+Mit den freien Zeiten kannst du einen persönlichen Link schicken: Er gilt einmal, eine Woche lang, und dein Gerät nimmt eine noch freie Zeit für dich an.
 
 Eine Seite ist in Calendar Mirror enthalten; dein eigener Name auf askwhen.me und deine eigene Domain sind Upgrades. Bezahlt wird über Apple. Was der Server speichert und wie lange, steht in der Datenschutzerklärung.
 
@@ -52,6 +52,6 @@ WAS ES NICHT TUT
 
 DATENSCHUTZ
 
-Kein Account, keine Nutzungsanalyse, kein Tracking, keine Werbung. Deine Einrichtung liegt in deiner eigenen iCloud, nie bei uns. Kein Server von uns, bis du AskWhen.me einschaltest, und auch der sieht deinen Kalender nie. Liegt eine Kopie in iCloud, Google oder Exchange, gelten die Regeln des jeweiligen Anbieters.
+Kein Account, keine Nutzungsanalyse, kein Tracking, keine Werbung. Deine Konfiguration liegt in deiner eigenen iCloud, nie bei uns. Kein Server von uns, bis du AskWhen.me einschaltest, und auch der sieht deinen Kalender nie. Liegt eine Kopie in iCloud, Google oder Exchange, gelten die Bedingungen des Anbieters.
 
 Die App ist auf Englisch. Open Source unter MIT-Lizenz. Ein Kauf gilt für iPhone, iPad und Mac. Nutzungsbedingungen: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/

@@ -80,32 +80,6 @@ jobs:
           set -euo pipefail
           (cd apple/mac && xcodegen generate)
           (cd apple/ios && xcodegen generate)
-      # TEMPORARY: does the Mac app's sandbox let URLSession out?
-      - name: Sandbox network probe
-        run: |
-          set -euo pipefail
-          D="$RUNNER_TEMP/probe"; mkdir -p "$D"
-          cat > "$D/main.swift" <<'SWIFT'
-          import Foundation
-          let done = DispatchSemaphore(value: 0)
-          URLSession.shared.dataTask(with: URL(string: "https://www.apple.com/")!) { _, r, e in
-              print("RESULT", (r as? HTTPURLResponse)?.statusCode ?? 0, e.map { "\($0)" } ?? "no error")
-              done.signal()
-          }.resume()
-          done.wait()
-          SWIFT
-          git fetch -q --depth 1 origin main
-          git show FETCH_HEAD:apple/mac/CalMirrorMac/CalMirrorMac.entitlements > "$D/main.entitlements"
-          cp apple/mac/CalMirrorMac/CalMirrorMac.entitlements "$D/branch.entitlements"
-          for v in main branch; do
-            A="$D/$v.app/Contents"; mkdir -p "$A/MacOS"
-            swiftc "$D/main.swift" -o "$A/MacOS/probe"
-            plutil -create xml1 "$A/Info.plist"
-            plutil -insert CFBundleIdentifier -string "probe.$v" "$A/Info.plist"
-            plutil -insert CFBundleExecutable -string probe "$A/Info.plist"
-            codesign -s - -f --entitlements "$D/$v.entitlements" "$D/$v.app"
-            echo "== $v"; perl -e 'alarm 60; exec @ARGV' "$A/MacOS/probe" || true
-          done
       - name: Build CalMirrorMac (macOS)
         working-directory: apple/mac
         run: |

@@ -1,4 +1,4 @@
-Regeln tragen deine Zeit in den Kalender ein, und eine Einrichtung gilt für alle deine Geräte.
+Regeln tragen deine Zeit in den Kalender ein, und eine Konfiguration gilt für alle deine Geräte.
 
 REGELN
 
@@ -17,7 +17,7 @@ EINMAL EINRICHTEN, ÜBERALL HABEN
 Paare, Regeln und die Einstellungen deiner Anfrageseite kommen jetzt über deine eigene iCloud auf iPhone, iPad und Mac. Was du auf einem Gerät einrichtest, haben auch die anderen.
 
 • Es schreibt immer nur ein Gerät in deine Kalender, damit nichts doppelt kopiert wird. Ein Mac hat Vorrang; ist er zwei Stunden weg, übernimmt das nächste Gerät.
-• Schon auf mehreren Geräten eingerichtet? Die Einrichtungen werden zusammengeführt, und aus zwei gleichen Paaren wird eines.
+• Schon auf mehreren Geräten eingerichtet? Die Konfigurationen werden zusammengeführt, und aus zwei gleichen Paaren wird eines.
 • Ein Gerät kann auch für sich bleiben: Schalte das Teilen in seinen iCloud-Einstellungen aus.
 
 AUSSERDEM: DEINE ASKWHEN.ME-SEITE IST KOSTENLOS
