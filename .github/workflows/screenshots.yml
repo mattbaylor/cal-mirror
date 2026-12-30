@@ -8,8 +8,12 @@ name: screenshots
 # the strongest claim available. A screenshot is the weakest form of actually
 # looking at it, and it is a great deal stronger than that.
 #
-# Not on every PR. It boots a simulator and builds for it, which is minutes,
-# and the answer only changes when the UI or its copy does.
+# By hand only: Actions > screenshots > Run workflow, on the branch in question.
+# It ran on PRs until 29 Dec 2026. On the iOS 27 image the simulator's own
+# daemons (maild above all) take the 3-core runner's load past 500 and it keeps
+# climbing, so about half the runs stalled until they were cut off. Waiting for
+# it to settle and stopping the daemons were both tried, and neither helped:
+# the runs that pass are the ones that finish early. If one stalls, run it again.
 
 on:
   workflow_dispatch:
@@ -18,11 +22,6 @@ on:
         description: Simulator to use
         default: iPhone 17 Pro
         type: string
-  pull_request:
-    paths:
-      - 'apple/Shared/RequestPage/**'
-      - 'apple/ios/**'
-      - '.github/workflows/screenshots.yml'
 
 jobs:
   shots:
