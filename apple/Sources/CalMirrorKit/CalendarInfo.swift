@@ -71,23 +71,51 @@ extension Config {
     /// differs. An empty list — no access yet — changes nothing.
     public func pinningCalendars(_ calendars: [CalendarInfo]) -> Config {
         guard !calendars.isEmpty else { return self }
+        return mapCalendars { $0.pinned(in: calendars) }
+    }
+
+    /// The config with every calendar reference put through `change`.
+    func mapCalendars(_ change: (CalRef) -> CalRef) -> Config {
         var c = self
-        for i in c.mirrors.indices {
-            c.mirrors[i].source = c.mirrors[i].source.pinned(in: calendars)
-            c.mirrors[i].dest = c.mirrors[i].dest.pinned(in: calendars)
-        }
-        if var page = c.requestPage {
-            page.blocking = page.blocking.map { $0.pinned(in: calendars) }
-            page.requestCalendar = page.requestCalendar?.pinned(in: calendars)
-            c.requestPage = page
-        }
-        for i in c.rules.indices {
-            c.rules[i].target = c.rules[i].target.pinned(in: calendars)
-            c.rules[i].conflict.calendars = c.rules[i].conflict.calendars.map { $0.pinned(in: calendars) }
-            for j in c.rules[i].unless.indices {
-                c.rules[i].unless[j].calendars = c.rules[i].unless[j].calendars.map { $0.pinned(in: calendars) }
-            }
-        }
+        c.mirrors = mirrors.map { $0.mapCalendars(change) }
+        c.requestPage = requestPage?.mapCalendars(change)
+        c.rules = rules.map { $0.mapCalendars(change) }
         return c
+    }
+}
+
+extension Mirror {
+    func mapCalendars(_ change: (CalRef) -> CalRef) -> Mirror {
+        var m = self
+        m.source = change(source)
+        m.dest = change(dest)
+        return m
+    }
+}
+
+extension RequestPageConfig {
+    func mapCalendars(_ change: (CalRef) -> CalRef) -> RequestPageConfig {
+        var p = self
+        p.blocking = blocking.map(change)
+        p.requestCalendar = requestCalendar.map(change)
+        return p
+    }
+}
+
+extension Rule {
+    func mapCalendars(_ change: (CalRef) -> CalRef) -> Rule {
+        var r = self
+        r.target = change(target)
+        r.conflict.calendars = conflict.calendars.map(change)
+        for i in r.unless.indices { r.unless[i].calendars = r.unless[i].calendars.map(change) }
+        return r
+    }
+}
+
+extension RuleState {
+    func mapCalendars(_ change: (CalRef) -> CalRef) -> RuleState {
+        var s = self
+        s.placed = placed.mapValues(change)
+        return s
     }
 }

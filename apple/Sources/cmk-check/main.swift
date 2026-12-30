@@ -2185,5 +2185,7 @@ do {
 extension Result { var failure: Failure? { if case .failure(let e) = self { return e }; return nil } }
 extension Result { var value: Success? { if case .success(let v) = self { return v }; return nil } }
 
+syncChecks()
+
 print(failures == 0 ? "\nALL CHECKS PASSED" : "\n\(failures) CHECK(S) FAILED")
 exit(failures == 0 ? 0 : 1)

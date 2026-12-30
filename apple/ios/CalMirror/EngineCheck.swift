@@ -174,6 +174,23 @@ private final class Runner {
         check(r.ok && r.created == 0 && r.updated == 0 && r.deleted == 0 && copies(in: dest).count == 6,
               "a second sync changes nothing (+\(r.created) ~\(r.updated) -\(r.deleted))")
 
+        say("One mirror merged into another, and mirrors another device writes:")
+        var other = m
+        other.id = "ec2"
+        func handOver(_ to: Mirror, from id: String) -> MirrorResult {
+            engine.syncAll(config(to), retired: [id: to.id], log: { self.say("      engine: \($0)") })[0]
+        }
+        func owners() -> Set<String> { Set(copies(in: dest).compactMap { Markers.owner(of: $0.url, mirrors: [])?.id }) }
+        r = handOver(other, from: "ec1")
+        check(r.ok && r.created == 0 && r.deleted == 0 && copies(in: dest).count == 6 && owners() == ["ec2"],
+              "the kept mirror takes over the copies, and makes none of its own (+\(r.created) ~\(r.updated) -\(r.deleted))")
+        r = handOver(other, from: "ec1")
+        check(r.ok && r.updated == 0, "once (~\(r.updated))")
+        r = engine.syncAll(config(m), only: [])[0]
+        check(r.ok && r.total == 0 && owners() == ["ec2"], "a mirror another device writes is left alone")
+        r = handOver(m, from: "ec2")
+        check(r.ok && owners() == ["ec1"], "and back")
+
         // Edit and delete
         say("Edits follow the source:")
         let standup = events(in: source).first { $0.title == "Standup" }!
