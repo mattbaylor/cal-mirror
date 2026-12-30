@@ -26,7 +26,10 @@ on:
 jobs:
   shots:
     name: request-page screenshots
-    runs-on: xcode-27
+    # Not MAC_RUNNER: that Mac has 8 GB, and this job is the one that swamps a
+    # small machine. Its own variable, and only when started by hand, so trying it
+    # there is a separate decision (notes/local-runner.md).
+    runs-on: ${{ github.event_name == 'workflow_dispatch' && vars.MAC_SCREENSHOT_RUNNER || 'xcode-27' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -35,7 +38,7 @@ jobs:
         run: .github/select-xcode.sh
 
       - name: Install xcodegen
-        run: brew install xcodegen
+        run: command -v xcodegen || brew install xcodegen
 
       # The seeding path must not exist outside a debug build. Checking it here
       # rather than trusting the #if means a careless change to the gates fails

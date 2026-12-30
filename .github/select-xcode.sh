@@ -24,5 +24,12 @@ if [ "$(printf '%s\n%s\n' 27.1 "$bestver" | sort -V | head -1)" != 27.1 ]; then
 fi
 echo "Using $best ($bestver)"
 echo "CM_XCODEBUILD=$best/Contents/Developer/usr/bin/xcodebuild" >> "${GITHUB_ENV:-/dev/null}"
-sudo xcode-select -s "$best/Contents/Developer"
+if [ "${RUNNER_ENVIRONMENT:-github-hosted}" = self-hosted ]; then
+  # Our own Mac: the runner's account has no sudo, and the machine's selected
+  # Xcode is not a job's to change. The variable does the same for this job only.
+  export DEVELOPER_DIR="$best/Contents/Developer"
+  echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "${GITHUB_ENV:-/dev/null}"
+else
+  sudo xcode-select -s "$best/Contents/Developer"
+fi
 xcodebuild -version
