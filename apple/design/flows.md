@@ -143,11 +143,13 @@ since it holds more than mirrors.
 - **Sidebar:** a **Rules** section after the mirrors, before AskWhen.me.
 - **+** is a menu: **New Mirror**, then **New Rule** with the presets. A new
   rule starts turned off.
-- **A rule** (`RuleUI.swift`): the basics, **Next 8 weeks**, then **When**,
+- **A rule** (`RuleUI.swift`): the basics, the next 8 weeks, then **When**,
   **Unless**, **Who sees it** and **Advanced** as folded groups, then **Remove
   Rule…**, which says how many upcoming events go with it. Each date in the
   eight weeks says what becomes of it and why, with **Skip**, **Undo** or **Put
-  Back**.
+  Back**. While the rule is off the list is headed **Preview**, opens with
+  “Nothing is on your calendar yet”, and every date says “would” (asked for by
+  Matt, 30 December 2026: it read as if the events were already made).
 - **After an edit** that would change events already placed, a line in the
   first section asks whether to change those too.
 - **Menu:** one line per rule with its next date.

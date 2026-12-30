@@ -148,15 +148,35 @@ public enum RuleSummary {
             .joined(separator: " · ")
     }
 
-    /// What becomes of one date. `on` formats a day, "Jan 4".
+    /// Heads the list of dates to come.
+    public static func ahead(_ rule: Rule) -> String {
+        let weeks = max(RulePlanner.previewDays, rule.leadDays) / 7
+        return "\(rule.enabled ? "What this rule will do" : "Preview") · next \(weeks) weeks"
+    }
+
+    /// Goes above the dates of a rule that is off: what they are not. Nil when
+    /// it is on. `placed` counts the events it left behind when it was on.
+    public static func preview(_ rule: Rule, placed: Int) -> (title: String, detail: String)? {
+        guard !rule.enabled else { return nil }
+        guard placed > 0 else {
+            return ("Nothing is on your calendar yet", "What the rule would do if you turned it on.")
+        }
+        return ("This rule is off", "\(placed) event\(placed == 1 ? "" : "s") it placed earlier \(placed == 1 ? "is" : "are") still there. The other dates show what it would do.")
+    }
+
+    /// Goes below the dates of a rule that is on.
+    public static let placedKey = "Only the dates with a green check are on your calendar now."
+
+    /// What becomes of one date. `on` formats a day, "Jan 4". A rule that is
+    /// off says "would", so that its preview is not read as events that exist.
     public static func status(_ o: RuleOccurrence, enabled: Bool, on format: (CalendarDay) -> String) -> String {
         switch o.status {
         case .placed: return "On your calendar"
-        case .due: return enabled ? "Will be placed at the next sync" : "Will be placed when you turn this on"
-        case .pending(let day): return "Will be placed \(format(day))"
-        case .skipped(let title, let calendar): return "Skipped: \(title) on \(calendar)"
+        case .due: return enabled ? "Will be placed at the next sync" : "Would be placed right away"
+        case .pending(let day): return "\(enabled ? "Will" : "Would") be placed \(format(day))"
+        case .skipped(let title, let calendar): return "\(enabled ? "Skipped" : "Would be left out"): \(title) on \(calendar)"
         case .skippedByYou: return "Skipped by you"
-        case .conflict(let title, let calendar): return "Not placed: “\(title)” on \(calendar) is in the way"
+        case .conflict(let title, let calendar): return "\(enabled ? "Not placed" : "Would not be placed"): “\(title)” on \(calendar) is in the way"
         case .removedByYou: return "You deleted it"
         case .notScheduled: return "No longer one of this rule's days"
         }

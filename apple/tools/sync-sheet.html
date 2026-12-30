@@ -25,6 +25,7 @@ ol{max-width:72ch;padding-left:22px}li{margin:0 0 10px}
 .r{min-height:44px;display:flex;align-items:center;gap:12px;padding:10px 16px 10px 0;border-bottom:.5px solid var(--s)}.r:last-child{border:0}
 .r>div{flex:1;min-width:0}.r small{display:block;font-size:13px;line-height:17px;color:var(--k);letter-spacing:-.1px}.r em{font-style:normal;color:var(--k);text-align:right}.r.go::after{content:"›";color:var(--ch);font-size:23px;line-height:18px;margin:-3px 0 0 -3px}
 .r svg{flex:none}.lk{color:var(--t)}.red{color:var(--bad)}.dim{color:var(--k)}
+.pv{background:color-mix(in srgb,var(--t) 10%,var(--c));margin-left:-16px;padding-left:16px;border-radius:12px 12px 0 0}
 .tg{width:51px;height:31px;border-radius:16px;background:var(--off);position:relative;flex:none;margin:-4px 0}.tg::after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 5px #0003}.tg.on{background:var(--ok)}.tg.on::after{left:22px}
 .pm{position:absolute;right:16px;top:98px;width:250px;background:var(--menu);border-radius:14px;box-shadow:0 12px 44px #0006;overflow:hidden}.pm p{margin:0;padding:11px 16px;border-bottom:.5px solid var(--s)}.pm p.hd{font-size:13px;color:var(--k);padding:8px 16px 6px}.pm p.brk{border-bottom:7px solid var(--s)}.pm p:last-child{border:0}
 .zoom{zoom:2;width:393px;background:var(--g);padding:14px 0;border-radius:10px}
@@ -42,19 +43,23 @@ ol{max-width:72ch;padding-left:22px}li{margin:0 0 10px}
 <p class="n">Mirrors and rules made on the Mac are here too. The top row says which device is writing, because on an iPhone that is usually the Mac. A rule has the same parts in the same order as on the Mac, with each group on its own screen. “Background sync” stays at the bottom as it is, and is left out here.</p>
 <div class="two" data-f="main"></div>
 
-<h2>2. Adding, and a calendar this iPhone does not have</h2>
+<h2>2. A rule that is off</h2>
+<p class="n">Every preset starts like this. The list is headed “Preview”, says first that nothing is on your calendar, and every date says “would”. Nothing has a green check. On the right is a rule that ran and was then turned off, so one event really is there. The Mac window gets the same words and the same line at the top.</p>
+<div class="two" data-f="off"></div>
+
+<h2>3. Adding, and a calendar this iPhone does not have</h2>
 <p class="n">The + button offers the Mac's presets. The mirror on the right needs a work calendar that is only on the Mac, so the Mac keeps running it. If the calendar is here under another name, you say which one it is.</p>
 <div class="two" data-f="add"></div>
 
-<h2>3. The iCloud screen, and the first launch after updating</h2>
+<h2>4. The iCloud screen, and the first launch after updating</h2>
 <p class="n">The app picks the writing device, and you can choose another. The first launch says what came together, once.</p>
 <div class="two" data-f="cloud"></div>
 
-<h2>4. On the Mac</h2>
+<h2>5. On the Mac</h2>
 <p class="n">A new section in Settings. The menu names the other device beside anything that device runs.</p>
 <div class="two" data-f="mac"></div>
 
-<h2>5. Blow-up of the rows that are new, at twice the size</h2>
+<h2>6. Blow-up of the rows that are new, at twice the size</h2>
 <div class="two" data-f="zoom"></div>
 
 <h2>What to look at</h2>
@@ -70,6 +75,7 @@ ok=ic('ok','<path d="M5.7 10.3l3 3L14.5 7" stroke="var(--c)" stroke-width="2" fi
 dash=ic('','<path d="M6 10h8" stroke="var(--k)" stroke-width="1.7"/>'),
 ring=ic('','').replace('<circle','<circle stroke-dasharray="3 2.4"'),
 bang=ic('warn','<path d="M10 5v6M10 14v.6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>'),
+eye='<svg width="24" height="20" viewBox="0 0 24 20" fill="none" stroke="var(--t)" stroke-width="1.7"><path d="M1.5 10S5.5 3.5 12 3.5 22.5 10 22.5 10 18.5 16.5 12 16.5 1.5 10 1.5 10z"/><circle cx="12" cy="10" r="3"/></svg>',
 laptop='<svg width="26" height="20" viewBox="0 0 26 20" fill="none" stroke="var(--k)" stroke-width="1.6"><rect x="5" y="3" width="16" height="11" rx="1.6"/><path d="M2 17h22" stroke-linecap="round"/></svg>',
 phone='<svg width="26" height="20" viewBox="0 0 26 20" fill="none" stroke="var(--k)" stroke-width="1.6"><rect x="8" y="1" width="10" height="18" rx="2.4"/></svg>',
 tick='<span class="lk" style="font-weight:600">✓</span>';
@@ -82,12 +88,17 @@ const mainBody=cd(writer)
 +h('Rules · 2')+cd(r(ok+t('Mondays off','Personal<br>Mondays · 3 weeks ahead'),e('Jan 4'),'go'),r(ok+t('Lunch','Personal<br>Weekdays · 2 weeks ahead'),e('Dec 31'),'go'))
 +h()+cd(r('<div class="lk">Send times</div>'))+h()+cd(r(t('Request page','Let people ask you for a time.'),e('Off'),'go'));
 const wk=[[ok,'Mon, Jan 4','On your calendar','Skip'],[dash,'Mon, Jan 11','You deleted it','Put Back',1],[dash,'Mon, Jan 18','Skipped: Founders’ Day on US Holidays','',1],[ring,'Mon, Jan 25','Will be placed Jan 4','Skip'],[dash,'Mon, Feb 1','Skipped by you','Undo',1],[ring,'Mon, Feb 8','Will be placed Jan 18','Skip']];
+const wk0=[[ring,'Mon, Jan 4','Would be placed right away','Skip'],[ring,'Mon, Jan 11','Would be placed right away','Skip'],[dash,'Mon, Jan 18','Would be left out: Founders’ Day on US Holidays','',1],[ring,'Mon, Jan 25','Would be placed Jan 4','Skip'],[dash,'Mon, Feb 1','Skipped by you','Undo',1],[ring,'Mon, Feb 8','Would be placed Jan 18','Skip']];
 const wr=([g,d,s,a,x])=>r(g+`<div class="${x?'dim':''}">${d}<small>${s}</small></div>`,a?`<span class="lk">${a}</span>`:'');
+const list=(on,kept)=>h((on?'What this rule will do':'Preview')+' · next 8 weeks')
++cd(on?'':r(eye+t('<b style="font-weight:600">'+(kept?'This rule is off':'Nothing is on your calendar yet')+'</b>',kept?'1 event it placed earlier is still there. The other dates show what it would do.':'What the rule would do if you turned it on.'),'','pv'),...(on?wk:kept?[[ok,'Mon, Jan 4','On your calendar','Skip'],...wk0.slice(1)]:wk0).map(wr),r('<div class="lk">Show All 8</div>'))
++(on?f('Only the dates with a green check are on your calendar now.'):'');
+const top_=on=>cd(r(t('Name'),e('Mondays off')),r(t('Calendar'),e('Personal <span class="lk">⌃</span>')),r(t('Event title'),e('Out (4×10)')),r(t('Enabled'),tg(on)));
+const more=(on,kept)=>top_(on)+list(on,kept)+h()+cd(r(t('When','Every Monday, 8 AM – 6 PM · 3 weeks ahead'),'','go'),r(t('Unless','Any all-day event on US Holidays, that week'),e('1'),'go'),r(t('Who sees it','Hidden from mirrors and AskWhen.me'),'','go'),r(t('Advanced','Placed even if busy · stays once placed · tells you 3 days before'),'','go'))+h()+cd(r('<div class="red">Remove Rule…</div>'));
+const rule=on=>ph('Mondays off',more(on),'Back');
 const F={
-main:()=>`<div class="row">${ph('Calendar Mirror',mainBody)}${ph('Mondays off',cd(r(t('Name'),e('Mondays off')),r(t('Calendar'),e('Personal <span class="lk">⌃</span>')),r(t('Event title'),e('Out (4×10)')),r(t('Enabled'),tg(1)))
-+h('Next 8 weeks')+cd(...wk.map(wr),r('<div class="lk">Show All 8</div>'))
-+h()+cd(r(t('When','Every Monday, 8 AM – 6 PM · 3 weeks ahead'),'','go'),r(t('Unless','Any all-day event on US Holidays, that week'),e('1'),'go'),r(t('Who sees it','Hidden from mirrors and AskWhen.me'),'','go'),r(t('Advanced','Placed even if busy · stays once placed · tells you 3 days before'),'','go'))
-+h()+cd(r('<div class="red">Remove Rule…</div>')),'Back')}</div>`,
+main:()=>`<div class="row">${ph('Calendar Mirror',mainBody)}${rule(true)}</div>`,
+off:()=>`<div class="row">${rule(false)}${ph('Mondays off',more(false,1),'Back')}</div>`,
 add:()=>`<div class="row">${ph('Calendar Mirror',mainBody,'','<div class="pm"><p class="brk">New Mirror</p><p class="hd">New Rule</p><p>Day Off Every Week</p><p>Every Other Friday Off</p><p>Focus Block</p><p>Lunch Hold</p><p class="brk">All-Day Marker</p><p>Blank Rule</p></div>')}
 ${ph('Work → Personal',h('Pair')+cd(r(t('Name'),e('Work → Personal')),r(bang+t('From: Work','Exchange · Not on this iPhone')),r(t('To'),e('Work (Copy) <span class="lk">⌃</span>')),r(t('Enabled'),tg(1)))
 +f('Alex’s MacBook Pro has this calendar and runs this mirror. This iPhone can’t stand in for it.')
@@ -104,6 +115,6 @@ ${cd(r(t('Sync when a calendar changes'),tg(1)),r(t('Otherwise, sync every'),e('
 ${cd(r(t('Share with my devices through iCloud'),tg(1)),r(laptop+t('This Mac','Writing'),tick),r(phone+t('iPhone','Last seen 20 minutes ago · has 4 of the 5 calendars in use')),r(t('Prefer'),e('<span class="pop">Automatic</span>')))}${f('One device writes to your calendars at a time. If it is away for two hours, the next one takes over.')}
 ${cd(r(t('Skip duplicates in shared destinations'),tg(0)),r(t('Launch at login'),tg(1)))}</div>
 <div class="menu"><p class="dim">Calendar Mirror: last sync 2 min. ago</p><hr><p>✓ Work → Personal · 439</p><p>• On-Call → Personal · on iPhone</p><hr><p>✓ Mondays off · next Mon, Jan 4</p><hr><p>Copy My Next Free Times</p><hr><p>Sync Now</p><p>Pause Syncing</p><hr><p>Manage…</p><p>Settings…</p></div></div>`,
-zoom:()=>`<div class="zoom">${cd(writer)}${h('Work (Copy)')}${cd(r(ok+t('Work → Personal','Work<br>Not on this iPhone'),'','go'))}${h('Next 8 weeks')}${cd(...wk.slice(0,4).map(wr))}</div>`};
+zoom:()=>`<div class="zoom">${cd(writer)}${h('Work (Copy)')}${cd(r(ok+t('Work → Personal','Work<br>Not on this iPhone'),'','go'))}${list(false)}</div>`};
 for(const el of document.querySelectorAll('[data-f]'))el.innerHTML=['L','D'].map(k=>`<div class="ui ${k}">${F[el.dataset.f]()}</div>`).join('');
 }</script></body></html>

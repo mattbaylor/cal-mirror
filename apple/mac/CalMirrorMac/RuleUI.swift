@@ -77,7 +77,26 @@ struct RuleDetail: View {
             }
 
             if rule.problem == nil, !hidesWeeks {
-                Section(weeksTitle) { weeks }
+                Section {
+                    // Not until the calendar has been read: it says what is there.
+                    if (model.rulePreviews[rule.id] ?? model.ruleResults[rule.id]) != nil,
+                       let p = RuleSummary.preview(rule, placed: model.placedCount(rule.id)) {
+                        HStack(spacing: 10) {
+                            Image(systemName: "eye").foregroundStyle(.tint).frame(width: 15)
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(p.title).fontWeight(.semibold)
+                                Text(p.detail).font(.caption).foregroundStyle(.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        .listRowBackground(Color.accentColor.opacity(0.1))
+                    }
+                    weeks
+                } header: {
+                    Text(RuleSummary.ahead(rule))
+                } footer: {
+                    if rule.enabled { Text(RuleSummary.placedKey) }
+                }
             }
 
             group("when", "When", RuleSummary.when(rule)) { RuleWhenFields(rule: $rule) }
@@ -130,11 +149,6 @@ struct RuleDetail: View {
 
     private var conditionCount: String? {
         rule.unless.isEmpty ? nil : rule.unless.count == 1 ? "1 condition" : "\(rule.unless.count) conditions"
-    }
-
-    /// A rule placed further ahead than eight weeks shows that far.
-    private var weeksTitle: String {
-        "Next \(max(RulePlanner.previewDays, rule.leadDays) / 7) weeks"
     }
 
     @ViewBuilder private var weeks: some View {

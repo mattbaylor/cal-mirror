@@ -1766,6 +1766,22 @@ do {
     check(RuleSummary.visibility(made[0]) == "Hidden from mirrors and AskWhen.me", "who sees it")
     check(RuleSummary.advanced(made[0]) == "Placed even if busy · stays once placed · tells you 3 days before", "advanced")
 
+    // A rule that is off shows what it would do, never as if it had done it.
+    do {
+        var off = mondayRule(); off.enabled = false
+        let on = mondayRule()
+        let now = day("2026-12-30").at(minute: 600, in: ruleZone)
+        func lines(_ r: Rule) -> [String] {
+            RulePlanner.plan(r, .init(now: now, deviceZone: ruleZone)).map { RuleSummary.status($0, enabled: r.enabled) { $0.description } }
+        }
+        check(!lines(off).isEmpty && lines(off).allSatisfy { $0.hasPrefix("Would ") }, "off: every date says would: \(lines(off))")
+        check(!lines(on).isEmpty && lines(on).allSatisfy { $0.hasPrefix("Will ") }, "on: every date says will: \(lines(on))")
+        check(RuleSummary.ahead(off) == "Preview · next 8 weeks" && RuleSummary.ahead(on) == "What this rule will do · next 8 weeks", "the list's heading")
+        check(RuleSummary.preview(on, placed: 0) == nil && RuleSummary.preview(off, placed: 0)?.title == "Nothing is on your calendar yet", "nothing placed yet")
+        check(RuleSummary.preview(off, placed: 1)?.detail.hasPrefix("1 event it placed earlier is still there.") == true
+              && RuleSummary.preview(off, placed: 2)?.detail.hasPrefix("2 events it placed earlier are still there.") == true, "what it left behind is owned up to")
+    }
+
     // Notices: Monday 25 Jan is placed on 4 Jan, three weeks ahead.
     var r = mondayRule()
     func notices(_ today: String, _ state: RuleState = RuleState()) -> [String] {
