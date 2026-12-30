@@ -23,3 +23,7 @@ Mirrors, rules and your request page settings now travel between your iPhone, iP
 ALSO: YOUR ASKWHEN.ME PAGE IS FREE
 
 One AskWhen.me request page now comes with Calendar Mirror, with no subscription and no trial to run out. Your own name on askwhen.me, or your own domain, are upgrades that cost less than before. AskWhen.me stays off, and nothing is sent to it, until you turn it on.
+
+FIXED
+
+AskWhen.me now works from the Mac. The app could not reach its server there.

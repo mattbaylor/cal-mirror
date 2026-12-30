@@ -23,3 +23,7 @@ Paare, Regeln und die Einstellungen deiner Anfrageseite kommen jetzt über deine
 AUSSERDEM: DEINE ASKWHEN.ME-SEITE IST KOSTENLOS
 
 Eine AskWhen.me-Anfrageseite ist jetzt in Calendar Mirror enthalten, ohne Abo und ohne Testphase, die abläuft. Dein eigener Name auf askwhen.me und deine eigene Domain sind Upgrades und kosten weniger als bisher. AskWhen.me bleibt aus, und nichts wird dorthin gesendet, bis du es einschaltest.
+
+BEHOBEN
+
+AskWhen.me funktioniert jetzt auch auf dem Mac. Die App konnte den Server dort bisher nicht erreichen.

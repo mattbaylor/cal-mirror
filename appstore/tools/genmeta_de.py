@@ -179,8 +179,15 @@ haben auch die anderen.
   iCloud-Einstellungen aus.
 """ + NEW_FREE_PAGE
 
+NEW_MAC = NEW + """
+BEHOBEN
+
+AskWhen.me funktioniert jetzt auch auf dem Mac. Die App konnte den Server dort
+bisher nicht erreichen.
+"""
+
 _common = dict(name=NAME, subtitle=SUBTITLE, promotional_text=PROMO, keywords=KEYWORDS)
 FIELDS = {
     "ios": dict(_common, description=DESC_IOS, whats_new=NEW),
-    "mac": dict(_common, description=DESC_MAC, whats_new=NEW),
+    "mac": dict(_common, description=DESC_MAC, whats_new=NEW_MAC),
 }

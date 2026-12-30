@@ -243,6 +243,13 @@ iPad and Mac in your own iCloud. Set something up on one, and the others have it
 • A device can also stay on its own: turn sharing off in its iCloud settings.
 """ + NEW_FREE_PAGE
 
+# Every Mac build before 2.2 lacked the sandbox's network permission.
+NEW_MAC = NEW + """
+FIXED
+
+AskWhen.me now works from the Mac. The app could not reach its server there.
+"""
+
 # Notes for App Review. One text for both platforms; the reviewer reads it
 # once. The sandbox tester is the one line only Matt can fill in.
 REVIEW_NOTES = """Calendar Mirror is two things, and the notes are in that order.
@@ -342,7 +349,7 @@ FIELDS = {
     "ios": dict(name=NAME, subtitle=SUBTITLE, promotional_text=PROMO, keywords=KEYWORDS,
                 description=unwrap(DESC_IOS), whats_new=unwrap(NEW)),
     "mac": dict(name=NAME, subtitle=SUBTITLE, promotional_text=PROMO, keywords=KEYWORDS,
-                description=unwrap(DESC_MAC), whats_new=unwrap(NEW)),
+                description=unwrap(DESC_MAC), whats_new=unwrap(NEW_MAC)),
 }
 
 FIELDS_DE = {

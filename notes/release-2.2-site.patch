@@ -25,10 +25,10 @@ index 8a29efe..bffc3c9 100644
  
    <h2>What this doesn&rsquo;t fix</h2>
 diff --git a/site/changelog.html b/site/changelog.html
-index bc0a56c..1dd3120 100644
+index bc0a56c..bc9b7d2 100644
 --- a/site/changelog.html
 +++ b/site/changelog.html
-@@ -24,6 +24,39 @@
+@@ -24,6 +24,44 @@
    <h1>Release notes</h1>
    <p class="sub">What changed in each release, including the fixes.</p>
  
@@ -62,6 +62,11 @@ index bc0a56c..1dd3120 100644
 +      <li>What decides which events a pair copies is now called <b>filters</b>, since rules are now
 +        something else. On the Mac, the window is titled Calendar Mirror, and the menu item that opens it
 +        is <b>Manage&hellip;</b></li>
++    </ul>
++
++    <h3>Fixed</h3>
++    <ul>
++      <li>AskWhen.me now works from the Mac. The app could not reach its server there.</li>
 +    </ul>
 +  </div>
 +
@@ -99,10 +104,10 @@ index 4162217..e909c5a 100644
  
    <h2>Was das nicht löst</h2>
 diff --git a/site/de/changelog.html b/site/de/changelog.html
-index 5ce5dcf..40e6c35 100644
+index 5ce5dcf..717ccf6 100644
 --- a/site/de/changelog.html
 +++ b/site/de/changelog.html
-@@ -25,6 +25,42 @@
+@@ -25,6 +25,48 @@
    <h1>Versionshinweise</h1>
    <p class="sub">Was sich in jeder Version geändert hat, samt der Fehlerbehebungen.</p>
  
@@ -139,6 +144,12 @@ index 5ce5dcf..40e6c35 100644
 +      <li>Was bestimmt, welche Termine ein Paar kopiert, heißt in der App jetzt <b>filters</b>
 +        (Filter), denn Regeln sind nun etwas anderes. Das Fenster auf dem Mac heißt Calendar
 +        Mirror, und der Menüpunkt, der es öffnet, <b>Manage&hellip;</b></li>
++    </ul>
++
++    <h3>Behoben</h3>
++    <ul>
++      <li>AskWhen.me funktioniert jetzt auch auf dem Mac. Die App konnte den Server dort bisher
++        nicht erreichen.</li>
 +    </ul>
 +  </div>
 +
