@@ -55,7 +55,7 @@ def gen_swift(c: dict) -> str:
     for k in ("title", "off", "blurb", "blurbPhone", "inKeychain", "carryOn"):
         out.append(f"        static let {k} = {swift_string(d[k])}\n")
     out.append("        /// The one-liner names the device it is running on, because\n")
-    out.append("        /// \"nothing leaves this device\" is the promise and it reads as\n")
+    out.append("        /// \"sends nothing until you turn it on\" is the promise and it reads as\n")
     out.append("        /// boilerplate when the device is abstract.\n")
     out.append("        static var blurbForPlatform: String {\n")
     out.append("            #if os(macOS)\n            blurb\n            #else\n            blurbPhone\n            #endif\n        }\n    }\n")

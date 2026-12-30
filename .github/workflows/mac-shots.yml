@@ -43,7 +43,8 @@ jobs:
           DD: ${{ runner.temp }}/dd
         run: mkdir -p "$RUNNER_TEMP/shots" && appstore/tools/shoot-mac.sh "$RUNNER_TEMP/shots"
       # The composites use macOS's own SF font, so they are drawn here too.
-      # Only the frames that depend on Mac captures, plus the two AskWhen.me ones.
+      # Only the frames that depend on Mac captures, plus the iPhone's rule (from
+      # screenshots.yml's `setup`) and the ones in words about AskWhen.me.
       - name: Redraw the store frames
         if: inputs.store
         run: |
@@ -53,7 +54,7 @@ jobs:
             cp "$RUNNER_TEMP/shots/mac-$n-"{light,dark}.png appstore/sources/
           done
           cp "$RUNNER_TEMP/shots/mac-rule-"{light,dark}.png appstore/sources/
-          python3 appstore/tools/genstore.py mac ipad/09 iphone/09
+          python3 appstore/tools/genstore.py mac ipad/09 ipad/10 iphone/06 iphone/09 iphone/10
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add appstore/sources appstore/screenshots

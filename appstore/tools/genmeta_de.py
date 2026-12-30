@@ -42,6 +42,20 @@ Titel trägt oder außerhalb deiner Zeiten liegt. Oder entscheide pro Termin:
 #nomirror, #private, #public in den Notizen.
 """
 
+RULES_AND_SYNC = """
+REGELN TRAGEN DEINE ZEIT EIN
+
+Jeder zweite Freitag frei, ein Fokusblock, die Mittagspause: Eine Regel trägt
+den Termin an ihren Tagen ein, so weit im Voraus, wie du willst. Wochen mit
+Feiertag oder schon belegte Zeiten kann sie auslassen. Du siehst die nächsten
+acht Wochen und kannst einzelne Tage überspringen.
+
+EINMAL EINRICHTEN, ÜBERALL HABEN
+
+Paare und Regeln kommen über deine eigene iCloud auf iPhone, iPad und Mac. Es
+schreibt immer nur ein Gerät, damit nichts doppelt kopiert wird. Abschaltbar.
+"""
+
 WARNS = """
 ES SAGT DIR, WENN ETWAS KLEMMT
 
@@ -58,9 +72,9 @@ Auch als Kurzbefehl.
 
 ASKWHEN.ME – EIN EIGENES PRODUKT, DAS DU EINSCHALTEN KANNST
 
-Standardmäßig aus; bis du es einschaltest, stellt die App keinerlei
-Netzwerkanfrage. AskWhen.me hat einen eigenen Server: eine Seite unter
-askwhen.me/deineseite, auf der man dich nach einer Zeit fragen kann.
+Standardmäßig aus; bis du es einschaltest, wird nichts dorthin gesendet.
+AskWhen.me hat einen eigenen Server: eine Seite unter askwhen.me/deineseite, auf
+der man dich nach einer Zeit fragen kann.
 
 Eine Anfrageseite, keine Buchungsseite. Dein Gerät wählt die Zeiten und sendet
 nur diese, nie deinen Kalender, deine Termine oder deine Adresse. Jemand wählt
@@ -83,8 +97,9 @@ WAS ES NICHT TUT
 
 DATENSCHUTZ
 
-Kein Account, keine Nutzungsanalyse, kein Tracking, keine Werbung. Kein Server, bis du
-AskWhen.me einschaltest, und auch der sieht deinen Kalender nie. Liegt eine
+Kein Account, keine Nutzungsanalyse, kein Tracking, keine Werbung. Deine
+Einrichtung liegt in deiner eigenen iCloud, nie bei uns. Kein Server von uns, bis
+du AskWhen.me einschaltest, und auch der sieht deinen Kalender nie. Liegt eine
 Kopie in iCloud, Google oder Exchange, gelten die Regeln des jeweiligen
 Anbieters.
 
@@ -95,7 +110,7 @@ https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 
 DESC_IOS = INTRO + """ Weil die
 Kopie in deinem Account liegt, erreicht sie auch deine anderen Geräte.
-""" + PAIRS + WARNS + """
+""" + PAIRS + RULES_AND_SYNC + WARNS + """
 AUF IPHONE UND IPAD
 
 Alle Paare in einer Liste, mit Zustand und Anzahl der Termine. Zum Abgleichen
@@ -111,14 +126,7 @@ IN DER MENÜLEISTE
 
 Ein Symbol zeigt, wie es steht. Ein Klick darauf, und du kannst abgleichen,
 pausieren oder deine freien Zeiten kopieren.
-""" + PAIRS + """
-REGELN TRAGEN DEINE ZEIT EIN
-
-Jeder zweite Freitag frei, ein Fokusblock, die Mittagspause: Eine Regel trägt
-den Termin an ihren Tagen ein, so weit im Voraus, wie du willst. Wochen mit
-Feiertag oder schon belegte Zeiten kann sie auslassen. Du siehst die nächsten
-acht Wochen und kannst einzelne Tage überspringen.
-
+""" + PAIRS + """""" + RULES_AND_SYNC + """
 ES MERKT, WENN SICH DEIN KALENDER ÄNDERT
 
 Schalte Echtzeit ein, und die Kopie folgt einer Änderung kurz darauf; alle fünf
@@ -131,10 +139,13 @@ AUSSERDEM: DEINE ASKWHEN.ME-SEITE IST KOSTENLOS
 Eine AskWhen.me-Anfrageseite ist jetzt in Calendar Mirror enthalten, ohne Abo
 und ohne Testphase, die abläuft. Dein eigener Name auf askwhen.me und deine
 eigene Domain sind Upgrades und kosten weniger als bisher. AskWhen.me bleibt
-aus, und die App stellt keinerlei Netzwerkanfrage, bis du es einschaltest.
+aus, und nichts wird dorthin gesendet, bis du es einschaltest.
 """
 
-NEW_MAC = """Regeln tragen deine Zeit in den Kalender ein.
+NEW = """Regeln tragen deine Zeit in den Kalender ein, und eine Einrichtung gilt für
+alle deine Geräte.
+
+REGELN
 
 Eine Regel trägt an den Tagen, die du wählst, einen Termin ein, so weit im
 Voraus, wie du willst. Fang mit einer Vorlage unter + an: ein freier Tag jede
@@ -150,20 +161,25 @@ ganztägige Markierung. Oder beginne mit einer leeren Regel.
   – mit einer Taste zum Überspringen.
 • Löschst du einen Termin, den eine Regel eingetragen hat, bleibt er gelöscht.
 
-Neue Regeln sind zunächst ausgeschaltet. Regeln entstehen und laufen auf dem
-Mac.
-""" + NEW_FREE_PAGE
+Neue Regeln sind zunächst ausgeschaltet.
 
-NEW_IOS = """Bereit für Regeln auf dem Mac.
+EINMAL EINRICHTEN, ÜBERALL HABEN
 
-Calendar Mirror kann auf dem Mac jetzt Termine nach Regeln eintragen: jeder
-zweite Freitag frei, ein Fokusblock, die Mittagspause. Hält eine Regel ihre
-Termine aus deinen Kopien oder aus AskWhen.me heraus, lassen iPhone und iPad sie
-jetzt ebenfalls weg.
+Paare, Regeln und die Einstellungen deiner Anfrageseite kommen jetzt über deine
+eigene iCloud auf iPhone, iPad und Mac. Was du auf einem Gerät einrichtest,
+haben auch die anderen.
+
+• Es schreibt immer nur ein Gerät in deine Kalender, damit nichts doppelt
+  kopiert wird. Ein Mac hat Vorrang; ist er zwei Stunden weg, übernimmt das
+  nächste Gerät.
+• Schon auf mehreren Geräten eingerichtet? Die Einrichtungen werden
+  zusammengeführt, und aus zwei gleichen Paaren wird eines.
+• Ein Gerät kann auch für sich bleiben: Schalte das Teilen in seinen
+  iCloud-Einstellungen aus.
 """ + NEW_FREE_PAGE
 
 _common = dict(name=NAME, subtitle=SUBTITLE, promotional_text=PROMO, keywords=KEYWORDS)
 FIELDS = {
-    "ios": dict(_common, description=DESC_IOS, whats_new=NEW_IOS),
-    "mac": dict(_common, description=DESC_MAC, whats_new=NEW_MAC),
+    "ios": dict(_common, description=DESC_IOS, whats_new=NEW),
+    "mac": dict(_common, description=DESC_MAC, whats_new=NEW),
 }

@@ -14,6 +14,14 @@ CHOOSE WHICH EVENTS
 
 A pair can skip meetings you declined or have not answered, events the organizer canceled, all-day events and anything marked free, anything shorter or longer than you like, titles containing words you choose, and anything outside a window of the day on the weekdays you pick. Or tag one event at a time: #nomirror, #private, #public in its notes.
 
+RULES PUT YOUR TIME ON THE CALENDAR
+
+Every other Friday off, a focus block, a lunch hold: a rule places the event on its days, as far ahead as you say. It can leave out weeks with a holiday, or times already taken. See the next eight weeks, and skip any date. Its events can stay out of your mirrors and off AskWhen.me.
+
+ONE SETUP, ALL YOUR DEVICES
+
+Mirrors and rules follow you to iPhone, iPad and Mac through your own iCloud. One device writes at a time, so nothing is copied twice. You can turn it off.
+
 IT TELLS YOU WHEN SOMETHING BREAKS
 
 A healthy pair is silent. If one stops syncing, an all-day warning appears in the destination calendar itself, and clears the moment the pair recovers.
@@ -28,23 +36,22 @@ SEND TIMES
 
 ASKWHEN.ME — A SEPARATE PRODUCT YOU CAN TURN ON
 
-Off by default; until you turn it on, the app makes no network request of any kind. It has its own server: a page at askwhen.me/yourpage where people can ask you for a time.
+Off by default, and nothing is sent to it until you turn it on. It has its own server: a page at askwhen.me/yourpage where people can ask you for a time.
 
-A request page, not a booking page. Your device works out which times to offer and sends only those — never your calendar, your events, your address, or your name beyond the label you choose. Someone picks a time and says who they are; the request comes to your device, and nothing lands in your calendar until you accept.
+A request page, not a booking page. Your device works out which times to offer and sends only those, never your calendar, your events or your address. Someone picks a time and says who they are; the request comes to your device, and nothing lands in your calendar until you accept.
 
-Send times can carry a personal link: it opens your page once, for a week, with no email confirmation, and your device accepts a time that is still clear.
+Send times can carry a personal link: good once, for a week, and your device accepts a time that is still clear.
 
 One page is free with Calendar Mirror; your own name on askwhen.me, or your own domain, are upgrades. Payment is Apple's. The privacy page says what the server holds, and for how long.
 
 WHAT IT DOES NOT DO
 
-• No scheduling links unless you turn on AskWhen.me, a separate product.
-• No unified calendar view — it makes copies; your calendar app shows them.
+• No calendar view of its own: your calendar app shows the copies.
 • Attendees are never copied: Apple's calendar framework cannot set guests.
 • It cannot sync a calendar your device cannot already see.
 
 PRIVACY
 
-No account. No analytics, no tracking, no telemetry, no ads. No server, and no network request, until you turn on AskWhen.me — and its server never sees your calendar either. Once a copy lands in iCloud, Google or Exchange, that provider stores it under their policies.
+No account. No analytics, no tracking, no telemetry, no ads. Your setup syncs in your own iCloud, never to us. No server of ours until you turn on AskWhen.me — and that one never sees your calendar either. Once a copy lands in iCloud, Google or Exchange, that provider stores it under their policies.
 
 Open source under the MIT licence. One purchase covers iPhone, iPad and Mac. Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/

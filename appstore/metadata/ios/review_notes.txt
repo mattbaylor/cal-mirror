@@ -2,17 +2,19 @@ Calendar Mirror is two things, and the notes are in that order.
 
 1. THE APP (no account, no sign-in). It copies one calendar into another on
 the device with EventKit. Grant Calendar access when asked, tap + to add a
-pair, pick a source and a destination, and sync. Nothing here uses the
-network. "Send times" gives the next three free times as a line of text,
-worked out on the device; also a Shortcuts action and a Siri phrase.
-NEW IN 2.1, Mac only: rules. + › New Rule › Focus Block, pick a calendar, turn
-on Enabled; events appear in it. Notifications are optional.
+pair, pick a source and a destination, and sync. The setup syncs
+between the user's own devices in their iCloud (key-value storage); none of it
+reaches us. "Send times" gives the next three free times as a line of text;
+also a Shortcuts action and a Siri phrase.
+NEW IN 2.2: rules. + › New Rule › Focus Block, pick a calendar, turn on
+Enabled; events appear in it. With two devices, one writes at a time; the
+iCloud settings say which. Notifications are optional.
 
 2. ASKWHEN.ME (off by default). A request page at askwhen.me/<page> where
 other people can ask the owner for a time. It is a separate product turned
-on from inside the app; until the owner turns it on, the app makes no
-network request of any kind — the first request of the app's life is
-StoreKit loading the prices, on the screen that shows them. One page is free
+on from inside the app; until then the app contacts no
+server of ours; first comes StoreKit, for the prices, on the screen that shows
+them. One page is free
 with the app (verified from Apple's AppTransaction); the two upgrades are
 auto-renewable subscriptions.
 
@@ -30,9 +32,8 @@ WHERE THE IN-APP PURCHASES ARE. On one screen, reached from a fresh install:
        — "Subscribe" under it
      "Restore Purchases" is at the bottom of the same screen.
   6. Under Custom Subdomain, a name field and "Check it" ask our server
-     whether that name is free. Optional, and it reserves nothing: the
-     reservation is taken on "Subscribe", and if the name has gone by then
-     nothing is bought.
+     whether that name is free. Optional; the name is reserved on
+     "Subscribe", and if it has gone by then nothing is bought.
 Once a page exists, both higher tiers are also offered as upgrades on that
 page's screen, under "Your own name on AskWhen.me" and "A domain you own".
 On the Mac the row is last in the window's sidebar; the steps inside are the

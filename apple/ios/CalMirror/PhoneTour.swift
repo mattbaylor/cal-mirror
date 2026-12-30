@@ -34,7 +34,7 @@ enum PhoneTour {
                         .environmentObject(RequestNotificationDelegate()))
                     try? await Task.sleep(for: .seconds(1.5))
                     let format = UIGraphicsImageRendererFormat()
-                    format.scale = 2
+                    format.scale = 3
                     let picture = UIGraphicsImageRenderer(bounds: window.bounds, format: format).pngData { _ in
                         window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
                     }

@@ -15,7 +15,7 @@ metadata/{ios,mac}/whats_new.txt             ≤ 4000
 metadata/{ios,mac}/keywords.txt              ≤ 100
 metadata/{ios,mac}/marketing_url.txt         the website
 metadata/{ios,mac}/privacy_policy_url.txt    the privacy page on it
-metadata/{ios,mac}/de/                       the German listing, from 2.1
+metadata/{ios,mac}/de/                       the German listing, from 2.2
 ```
 
 The text comes from `tools/genmeta.py`, and the German text from

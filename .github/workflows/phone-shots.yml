@@ -55,7 +55,7 @@ jobs:
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID"
           apple/tools/shoot-phone.sh "$UDID" "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/CalMirror.app" "$RUNNER_TEMP/shots"
-      # Half size, for reading in a review and not for the store.
+      # Reduced, for reading in a review. The store frame's own is full size.
       - name: Keep them in the branch
         if: inputs.keep
         run: |
@@ -65,9 +65,10 @@ jobs:
           if git log -20 --format=%B FETCH_HEAD | grep -q "run $GITHUB_RUN_ID"; then echo "another try was first"; exit 0; fi
           mkdir -p apple/design/shots
           for f in "$RUNNER_TEMP"/shots/*.png; do sips -Z 1300 "$f" --out "apple/design/shots/$(basename "$f")" >/dev/null; done
+          cp "$RUNNER_TEMP/shots/phone-rule-light.png" appstore/sources/ios-rule-light.png
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add apple/design/shots
+          git add apple/design/shots appstore/sources/ios-rule-light.png
           git commit -m "The iPhone's rule and iCloud screens as they are in this build" -m "run $GITHUB_RUN_ID"
           git pull --rebase origin "$GITHUB_REF_NAME"
           git push origin "HEAD:$GITHUB_REF_NAME"

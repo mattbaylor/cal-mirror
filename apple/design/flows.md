@@ -135,7 +135,7 @@ One grouped `Form`, `640×480` minimum, no toolbar, no sidebar:
 minimum, with **Done** in the cancellation slot. The steps push within the
 sheet.
 
-### Rules (2.1)
+### Rules (2.2)
 
 The window is now titled **Calendar Mirror** and the menu item is **Manage…**,
 since it holds more than mirrors.

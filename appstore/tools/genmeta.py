@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Emit App Store Connect metadata for Calendar Mirror 2.1, and enforce the
+"""Emit App Store Connect metadata for Calendar Mirror 2.2, and enforce the
 field limits so nothing is silently truncated at paste time.
 
 Hard accuracy rules baked in here:
@@ -14,14 +14,15 @@ Hard accuracy rules baked in here:
     booking page; people ask, the owner accepts or declines; AskWhen.me is
     styled so, and is a separate product turned on from the app, never a
     feature of it.
-  * Nothing here may claim the app makes no network requests, because with
-    AskWhen.me on it does. What is true and stays true: the app makes none
-    until the owner turns AskWhen.me on.
+  * Nothing here may claim the app makes no network requests, not even with
+    "until you turn on AskWhen.me": from 2.2 the setup travels in the owner's
+    iCloud. What is true: nothing is sent to us, or to AskWhen.me, until the
+    owner turns AskWhen.me on.
   * The store listing is named "Calendar Mirror". Apple indexes name +
     subtitle + keywords as one pool, so the keyword field repeats none of
     those words.
-  * Scheduled rules are made and run on the Mac only until 2.2. The iOS listing
-    may say it leaves out what a rule hides; it may not offer rules.
+  * What syncs is the setup, not events, and only between the owner's devices
+    on one Apple Account. One device writes at a time.
   * The German listing lives beside the English one in metadata/<platform>/de,
     from genmeta_de.py, under the same limits and checks. It says that the app
     itself is in English.
@@ -61,6 +62,21 @@ PROMO = ("Copy one calendar into another, one direction only. Skip the noise. Se
 KEYWORDS = ("copy,availability,icloud,caldav,ical,exchange,privacy,work,"
             "shared,feed,declined,scheduling,request")
 
+# On both platforms from 2.2.
+RULES_AND_SYNC = """
+RULES PUT YOUR TIME ON THE CALENDAR
+
+Every other Friday off, a focus block, a lunch hold: a rule places the event on
+its days, as far ahead as you say. It can leave out weeks with a holiday, or
+times already taken. See the next eight weeks, and skip any date. Its events can
+stay out of your mirrors and off AskWhen.me.
+
+ONE SETUP, ALL YOUR DEVICES
+
+Mirrors and rules follow you to iPhone, iPad and Mac through your own iCloud.
+One device writes at a time, so nothing is copied twice. You can turn it off.
+"""
+
 COMMON_TAIL = """
 SEND TIMES
 
@@ -71,18 +87,16 @@ Slack. Also a Shortcuts action and a Siri phrase.
 
 ASKWHEN.ME — A SEPARATE PRODUCT YOU CAN TURN ON
 
-Off by default; until you turn it on, the app makes no network request of any
-kind. It has its own server: a page at askwhen.me/yourpage where people can ask
-you for a time.
+Off by default, and nothing is sent to it until you turn it on. It has its own
+server: a page at askwhen.me/yourpage where people can ask you for a time.
 
 A request page, not a booking page. Your device works out which times to offer
-and sends only those — never your calendar, your events, your address, or your
-name beyond the label you choose. Someone picks a time and says who they are;
+and sends only those, never your calendar, your events or your address. Someone picks a time and says who they are;
 the request comes to your device, and nothing lands in your calendar until you
 accept.
 
-Send times can carry a personal link: it opens your page once, for a week, with
-no email confirmation, and your device accepts a time that is still clear.
+Send times can carry a personal link: good once, for a week, and your device
+accepts a time that is still clear.
 
 One page is free with Calendar Mirror; your own name on askwhen.me, or your
 own domain, are upgrades. Payment is Apple's. The privacy page says what the
@@ -90,16 +104,15 @@ server holds, and for how long.
 
 WHAT IT DOES NOT DO
 
-• No scheduling links unless you turn on AskWhen.me, a separate product.
-• No unified calendar view — it makes copies; your calendar app shows them.
+• No calendar view of its own: your calendar app shows the copies.
 • Attendees are never copied: Apple's calendar framework cannot set guests.
 • It cannot sync a calendar your device cannot already see.
 
 PRIVACY
 
-No account. No analytics, no tracking, no telemetry, no ads. No server, and no
-network request, until you turn on AskWhen.me — and its server never sees your
-calendar either. Once a copy lands in iCloud, Google or Exchange, that provider
+No account. No analytics, no tracking, no telemetry, no ads. Your setup syncs in
+your own iCloud, never to us. No server of ours until you turn on AskWhen.me —
+and that one never sees your calendar either. Once a copy lands in iCloud, Google or Exchange, that provider
 stores it under their policies.
 
 Open source under the MIT licence. One purchase covers iPhone, iPad and Mac.
@@ -133,7 +146,7 @@ organizer canceled, all-day events and anything marked free, anything shorter
 or longer than you like, titles containing words you choose, and anything
 outside a window of the day on the weekdays you pick. Or tag one event at a
 time: #nomirror, #private, #public in its notes.
-
+""" + RULES_AND_SYNC + """
 IT TELLS YOU WHEN SOMETHING BREAKS
 
 A healthy pair is silent. If one stops syncing, an all-day warning appears in
@@ -178,18 +191,11 @@ organizer canceled, all-day events and anything marked free, anything shorter
 or longer than you like, titles containing words you choose, and anything
 outside a window of the day on the weekdays you pick. Or tag one event at a
 time: #nomirror, #private, #public in its notes.
-
-RULES PUT YOUR TIME ON THE CALENDAR
-
-Every other Friday off, a focus block, a lunch hold: a rule places the event on
-its days, as far ahead as you say. It can leave out weeks with a holiday, or
-times already taken. See the next eight weeks, and skip any date. Its events can
-stay out of your mirrors and off AskWhen.me.
-
+""" + RULES_AND_SYNC + """
 IT NOTICES WHEN YOUR CALENDAR CHANGES
 
 Turn on realtime and the copy follows a calendar change soon after; a
-five-minute pass still runs as the backstop.
+five-minute pass backs it up.
 
 IT TELLS YOU WHEN SOMETHING BREAKS
 
@@ -198,17 +204,19 @@ the destination calendar, and clears the moment the pair recovers.
 """ + COMMON_TAIL
 
 # The free page shipped in 2.0.3, whose own notes went out as 2.0.1's list of
-# fixes: NEW_IOS and NEW_MAC still pointed at it. So 2.1 says it.
+# fixes: NEW_IOS and NEW_MAC still pointed at it. So 2.2 says it (2.1 never went to the store).
 NEW_FREE_PAGE = """
 ALSO: YOUR ASKWHEN.ME PAGE IS FREE
 
 One AskWhen.me request page now comes with Calendar Mirror, with no
 subscription and no trial to run out. Your own name on askwhen.me, or your own
-domain, are upgrades that cost less than before. AskWhen.me stays off, and the
-app makes no network request of any kind, until you turn it on.
+domain, are upgrades that cost less than before. AskWhen.me stays off, and
+nothing is sent to it, until you turn it on.
 """
 
-NEW_MAC = """Rules put your time on the calendar.
+NEW = """Rules put your time on the calendar, and one setup reaches all your devices.
+
+RULES
 
 A rule places an event on the days you choose, as far ahead as you say. Start
 from a preset under the + button: a day off every week, every other Friday off,
@@ -221,14 +229,18 @@ a focus block, a lunch hold, an all-day marker. Or start blank.
   skip it.
 • Delete an event a rule placed, and it stays deleted.
 
-New rules start turned off. Rules are made and run on the Mac.
-""" + NEW_FREE_PAGE
+New rules start turned off.
 
-NEW_IOS = """Ready for rules on the Mac.
+ONE SETUP, ALL YOUR DEVICES
 
-Calendar Mirror on the Mac can now place events by rule: a day off every other
-Friday, a focus block, a lunch hold. When a rule hides its events from your
-mirrors or from AskWhen.me, your iPhone and iPad now leave them out too.
+Mirrors, rules and your request page settings now travel between your iPhone,
+iPad and Mac in your own iCloud. Set something up on one, and the others have it.
+
+• One device writes to your calendars at a time, so nothing is copied twice. A
+  Mac goes first; if it is away for two hours, the next device takes over.
+• Already set up on more than one device? The setups are merged, and two mirrors
+  of the same pair become one.
+• A device can also stay on its own: turn sharing off in its iCloud settings.
 """ + NEW_FREE_PAGE
 
 # Notes for App Review. One text for both platforms; the reviewer reads it
@@ -237,17 +249,19 @@ REVIEW_NOTES = """Calendar Mirror is two things, and the notes are in that order
 
 1. THE APP (no account, no sign-in). It copies one calendar into another on
 the device with EventKit. Grant Calendar access when asked, tap + to add a
-pair, pick a source and a destination, and sync. Nothing here uses the
-network. "Send times" gives the next three free times as a line of text,
-worked out on the device; also a Shortcuts action and a Siri phrase.
-NEW IN 2.1, Mac only: rules. + › New Rule › Focus Block, pick a calendar, turn
-on Enabled; events appear in it. Notifications are optional.
+pair, pick a source and a destination, and sync. The setup syncs
+between the user's own devices in their iCloud (key-value storage); none of it
+reaches us. "Send times" gives the next three free times as a line of text;
+also a Shortcuts action and a Siri phrase.
+NEW IN 2.2: rules. + › New Rule › Focus Block, pick a calendar, turn on
+Enabled; events appear in it. With two devices, one writes at a time; the
+iCloud settings say which. Notifications are optional.
 
 2. ASKWHEN.ME (off by default). A request page at askwhen.me/<page> where
 other people can ask the owner for a time. It is a separate product turned
-on from inside the app; until the owner turns it on, the app makes no
-network request of any kind — the first request of the app's life is
-StoreKit loading the prices, on the screen that shows them. One page is free
+on from inside the app; until then the app contacts no
+server of ours; first comes StoreKit, for the prices, on the screen that shows
+them. One page is free
 with the app (verified from Apple's AppTransaction); the two upgrades are
 auto-renewable subscriptions.
 
@@ -265,9 +279,8 @@ WHERE THE IN-APP PURCHASES ARE. On one screen, reached from a fresh install:
        — "Subscribe" under it
      "Restore Purchases" is at the bottom of the same screen.
   6. Under Custom Subdomain, a name field and "Check it" ask our server
-     whether that name is free. Optional, and it reserves nothing: the
-     reservation is taken on "Subscribe", and if the name has gone by then
-     nothing is bought.
+     whether that name is free. Optional; the name is reserved on
+     "Subscribe", and if it has gone by then nothing is bought.
 Once a page exists, both higher tiers are also offered as upgrades on that
 page's screen, under "Your own name on AskWhen.me" and "A domain you own".
 On the Mac the row is last in the window's sidebar; the steps inside are the
@@ -327,9 +340,9 @@ def unwrap(t):
 
 FIELDS = {
     "ios": dict(name=NAME, subtitle=SUBTITLE, promotional_text=PROMO, keywords=KEYWORDS,
-                description=unwrap(DESC_IOS), whats_new=unwrap(NEW_IOS)),
+                description=unwrap(DESC_IOS), whats_new=unwrap(NEW)),
     "mac": dict(name=NAME, subtitle=SUBTITLE, promotional_text=PROMO, keywords=KEYWORDS,
-                description=unwrap(DESC_MAC), whats_new=unwrap(NEW_MAC)),
+                description=unwrap(DESC_MAC), whats_new=unwrap(NEW)),
 }
 
 FIELDS_DE = {
@@ -391,12 +404,10 @@ def emit(plat, fields, banned, sub=""):
         if low.count("booking") > 1 or low.count("buchung") > 1 or "book a time" in low or "booking link" in low:
             bad = True
             print("  !! %s/%s says booking — it is a request page (glossary.md)" % (where, name))
-        # The 1.x claim, unqualified. "No network request ... until you turn
-        # on AskWhen.me" is the true form and the only one allowed.
-        if ("requests of its own" in low or ("no network request" in low and "until" not in low)
-                or ("netzwerkanfrage" in low and "bis du" not in low)):
+        # The claim every version before 2.2 could make.
+        if "requests of its own" in low or "no network request" in low or "netzwerkanfrage" in low:
             bad = True
-            print("  !! %s/%s claims no network requests without the AskWhen.me qualifier" % (where, name))
+            print("  !! %s/%s claims no network requests; from 2.2 the setup syncs in iCloud" % (where, name))
         open(os.path.join(d, name + ".txt"), "w").write(val)
         print("%-6s %-18s %5d / %-4d %s" % (where, name, n, lim, flag))
     return bad

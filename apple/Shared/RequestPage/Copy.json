@@ -17,8 +17,8 @@
   "dormantRow": {
     "title": "Request page",
     "off": "Off",
-    "blurb": "Let people ask you for a time. Nothing leaves this Mac until you turn it on.",
-    "blurbPhone": "Let people ask you for a time. Nothing leaves this iPhone until you turn it on.",
+    "blurb": "Let people ask you for a time. This Mac sends nothing to AskWhen.me until you turn it on.",
+    "blurbPhone": "Let people ask you for a time. This iPhone sends nothing to AskWhen.me until you turn it on.",
     "inKeychain": "askwhen.me/%@ is yours — its key is in your iCloud Keychain. Reconnect this device and the page keeps that address.",
     "carryOn": "Reconnect"
   },
@@ -42,7 +42,7 @@
         "line": "Every request comes to this device, and you answer it here."
       }
     ],
-    "footnote": "Setup is free and stays on this device. A page on AskWhen.me is free too, because you have Calendar Mirror.",
+    "footnote": "Setup is free and stays on your own devices. A page on AskWhen.me is free too, because you have Calendar Mirror.",
     "primary": "Continue",
     "secondary": "Not now"
   },

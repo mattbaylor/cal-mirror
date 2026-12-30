@@ -60,6 +60,7 @@ Then, for each data type Apple lists, **Not collected** except these three:
 | Usage Data, Diagnostics, Crash Data | No analytics, no telemetry, no crash reporter. |
 | Device ID | None sent. The service sees a hash of a transaction id, not a device. |
 | Other Diagnostic / Performance Data | None. |
+| The setup, from 2.2 (calendar and account names, mirrors, rules, request page settings, device names) | Kept in the owner's own iCloud key-value storage, which we cannot read. Apple counts as collected what the developer or its partners can access. |
 
 **Tracking: No.** Nothing is linked with third-party data and nothing is
 shared with a data broker. (The marketing site's analytics, if any, are not

@@ -1,0 +1,346 @@
+diff --git a/site/askwhen.html b/site/askwhen.html
+index b1614e9..b140f9b 100644
+--- a/site/askwhen.html
++++ b/site/askwhen.html
+@@ -85,7 +85,7 @@
+     AskWhen.me holds a few times a day, and a question.</p>
+   <p>Your device publishes a few times it is willing to be asked about, and nothing else. When
+     someone picks one, the request comes back to your device, which checks your calendar again
+-    before anything is written. Until you turn it on, Calendar Mirror makes no network request at
++    before anything is written. Until you turn it on, nothing is sent to it at
+     all.</p>
+   </section>
+ 
+diff --git a/site/blog/when-are-you-free.html b/site/blog/when-are-you-free.html
+index 8a29efe..bffc3c9 100644
+--- a/site/blog/when-are-you-free.html
++++ b/site/blog/when-are-you-free.html
+@@ -81,7 +81,7 @@
+     <b>Pricing, plainly.</b> Calendar Mirror is $2.99 once, for iPhone, iPad and Mac. AskWhen.me is
+     a separate product you turn on from inside it, and one page is free with the app; your own
+     name or domain is a yearly subscription across all your devices. Until you turn it on,
+-    Calendar Mirror makes no network request at all.
++    nothing is sent to it at all.
+   </div>
+ 
+   <h2>What this doesn&rsquo;t fix</h2>
+diff --git a/site/changelog.html b/site/changelog.html
+index bc0a56c..1dd3120 100644
+--- a/site/changelog.html
++++ b/site/changelog.html
+@@ -24,6 +24,39 @@
+   <h1>Release notes</h1>
+   <p class="sub">What changed in each release, including the fixes.</p>
+ 
++  <div class="rel">
++    <div class="relhead"><h2>2.2</h2><span class="tag">In review</span><span class="date">submitted DATE</span></div>
++
++    <h3>New</h3>
++    <ul>
++      <li><b>Rules.</b> A rule places an event on the days you choose, as far ahead as
++        you say: a day off every week, every other Friday off, a focus block, a lunch hold. Each
++        starts from a preset, turned off, with the next eight weeks in front of you so you can skip
++        a date before anything is placed.</li>
++      <li><b>It knows when not to.</b> A rule can leave out dates near a holiday and times already
++        taken. Delete an event it placed and it stays deleted. If a calendar it checks for
++        holidays goes missing, it places nothing new until that calendar is back.</li>
++      <li><b>You choose who sees it.</b> A rule&rsquo;s events can stay out of your mirrors, off
++        <a href="askwhen.html">AskWhen.me</a>, or both.</li>
++      <li><b>A word in advance.</b> If you like, a notification a few days before an event is
++        placed, with a button to skip that one.</li>
++      <li><b>One setup, all your devices.</b> Mirrors, rules and your request page settings travel
++        between your iPhone, iPad and Mac in your own iCloud. Events don&rsquo;t, and
++        <a href="privacy.html">none of it reaches us</a>. Setups you already made on two devices are
++        merged, and two mirrors of the same pair become one.</li>
++      <li><b>One device writes.</b> The others leave your calendars alone, so nothing is copied
++        twice. A Mac goes first; if it is away for two hours, the next device takes over. You can
++        choose which one, or keep a device out of it, in its iCloud settings.</li>
++    </ul>
++
++    <h3>Changed</h3>
++    <ul>
++      <li>What decides which events a pair copies is now called <b>filters</b>, since rules are now
++        something else. On the Mac, the window is titled Calendar Mirror, and the menu item that opens it
++        is <b>Manage&hellip;</b></li>
++    </ul>
++  </div>
++
+   <div class="rel">
+     <div class="relhead"><h2>2.0.3</h2><span class="tag">In review</span><span class="date">submitted 27 December 2026</span></div>
+ 
+diff --git a/site/de/askwhen.html b/site/de/askwhen.html
+index 5c527cd..0b57300 100644
+--- a/site/de/askwhen.html
++++ b/site/de/askwhen.html
+@@ -86,8 +86,8 @@
+     zusagen zu können. AskWhen.me hält ein paar Zeiten am Tag &mdash; und eine Frage.</p>
+   <p>Dein Gerät veröffentlicht ein paar Zeiten, zu denen es gefragt werden möchte, und sonst nichts.
+     Wählt jemand eine aus, kommt die Anfrage zurück auf dein Gerät, das deinen Kalender erneut
+-    prüft, bevor etwas geschrieben wird. Solange du es nicht einschaltest, stellt Calendar Mirror
+-    überhaupt keine Netzwerkanfrage.</p>
++    prüft, bevor etwas geschrieben wird. Solange du es nicht einschaltest, wird
++    überhaupt nichts dorthin gesendet.</p>
+   </section>
+ 
+   <section>
+diff --git a/site/de/blog/when-are-you-free.html b/site/de/blog/when-are-you-free.html
+index 4162217..e909c5a 100644
+--- a/site/de/blog/when-are-you-free.html
++++ b/site/de/blog/when-are-you-free.html
+@@ -82,8 +82,8 @@
+     <b>Die Preise, klar gesagt.</b> Calendar Mirror kostet 2,99 &euro; einmalig, für iPhone, iPad
+     und Mac. AskWhen.me ist ein eigenes Produkt, das du darin einschaltest, und eine Seite ist mit
+     der App kostenlos; ein eigener Name oder eine eigene Domain ist ein Jahresabo für alle Geräte
+-    (den Preis für deine Region zeigt der App&nbsp;Store). Solange du es nicht einschaltest, stellt
+-    Calendar Mirror überhaupt keine Netzwerkanfrage.
++    (den Preis für deine Region zeigt der App&nbsp;Store). Solange du es nicht einschaltest, wird
++    überhaupt nichts dorthin gesendet.
+   </div>
+ 
+   <h2>Was das nicht löst</h2>
+diff --git a/site/de/changelog.html b/site/de/changelog.html
+index 5ce5dcf..c4d0534 100644
+--- a/site/de/changelog.html
++++ b/site/de/changelog.html
+@@ -25,6 +25,42 @@
+   <h1>Versionshinweise</h1>
+   <p class="sub">Was sich in jeder Version geändert hat, samt der Fehlerbehebungen.</p>
+ 
++  <div class="rel">
++    <div class="relhead"><h2>2.2</h2><span class="tag">In Prüfung</span><span class="date">eingereicht am DATUM</span></div>
++
++    <h3>Neu</h3>
++    <ul>
++      <li><b>Regeln.</b> Eine Regel trägt an den Tagen, die du wählst, einen Termin
++        ein, so weit im Voraus, wie du willst: ein freier Tag jede Woche, jeder zweite Freitag
++        frei, ein Fokusblock, die Mittagspause. Jede beginnt mit einer Vorlage und ist zunächst
++        ausgeschaltet; du siehst die nächsten acht Wochen vor dir und kannst ein Datum
++        überspringen, bevor etwas eingetragen wird.</li>
++      <li><b>Sie weiß, wann nicht.</b> Eine Regel kann Tage rund um einen Feiertag auslassen und
++        Zeiten, die schon belegt sind. Löschst du einen Termin, den sie eingetragen hat, bleibt er
++        gelöscht. Fehlt ein Kalender, in dem sie nach Feiertagen sucht, trägt sie nichts Neues ein,
++        bis er wieder da ist.</li>
++      <li><b>Du bestimmst, wer es sieht.</b> Die Termine einer Regel können aus deinen Spiegeln
++        herausbleiben, aus <a href="askwhen.html">AskWhen.me</a> oder aus beidem.</li>
++      <li><b>Ein Wort im Voraus.</b> Wenn du willst, kommt ein paar Tage vor dem Eintrag eine
++        Benachrichtigung, mit einer Taste, um diesen einen zu überspringen.</li>
++      <li><b>Einmal einrichten, überall haben.</b> Paare, Regeln und die Einstellungen deiner
++        Anfrageseite kommen über deine eigene iCloud auf iPhone, iPad und Mac. Termine nicht, und
++        <a href="privacy.html">nichts davon erreicht uns</a>. Was du schon auf zwei Geräten
++        eingerichtet hast, wird zusammengeführt, und aus zwei gleichen Paaren wird eines.</li>
++      <li><b>Ein Gerät schreibt.</b> Die anderen lassen deine Kalender in Ruhe, damit nichts doppelt
++        kopiert wird. Ein Mac hat Vorrang; ist er zwei Stunden weg, übernimmt das nächste Gerät.
++        Welches schreibt, kannst du in den iCloud-Einstellungen selbst wählen, oder ein Gerät ganz
++        heraushalten.</li>
++    </ul>
++
++    <h3>Geändert</h3>
++    <ul>
++      <li>Was bestimmt, welche Termine ein Paar kopiert, heißt in der App jetzt <b>filters</b>
++        (Filter), denn Regeln sind nun etwas anderes. Das Fenster auf dem Mac heißt Calendar
++        Mirror, und der Menüpunkt, der es öffnet, <b>Manage&hellip;</b></li>
++    </ul>
++  </div>
++
+   <div class="rel">
+     <div class="relhead"><h2>2.0.3</h2><span class="tag">In Prüfung</span><span class="date">eingereicht am 27. Dezember 2026</span></div>
+ 
+diff --git a/site/de/index.html b/site/de/index.html
+index 516ed68..ff6fa73 100644
+--- a/site/de/index.html
++++ b/site/de/index.html
+@@ -4,7 +4,7 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>Calendar Mirror &mdash; ein Kalender, den du sehen, aber nicht teilen kannst</title>
+-<meta name="description" content="Calendar Mirror hält eine Kopie eines Kalenders in einem anderen — auf iPhone, iPad und Mac. Eine Richtung. Beide Kalender liegen schon auf deinem Gerät, nichts verlässt es. 2,99 € einmalig, oder kostenlos aus dem Quellcode.">
++<meta name="description" content="Calendar Mirror hält eine Kopie eines Kalenders in einem anderen — auf iPhone, iPad und Mac. Eine Richtung. Beide Kalender liegen schon auf deinem Gerät, nichts wird an uns gesendet. 2,99 € einmalig, oder kostenlos aus dem Quellcode.">
+ <link rel="preload" href="../fonts/Figtree.woff2" as="font" type="font/woff2" crossorigin>
+ <link rel="stylesheet" href="../site.css?v=20260918a">
+ <link rel="stylesheet" href="../home.css?v=20260922a">
+@@ -14,7 +14,7 @@
+ <link rel="alternate" hreflang="de" href="https://calendarmirror.com/de/">
+ <link rel="alternate" hreflang="x-default" href="https://calendarmirror.com/">
+ <meta property="og:title" content="Calendar Mirror">
+-<meta property="og:description" content="Eine Kopie des Kalenders, den du sehen, aber nicht teilen kannst. Eine Richtung, nichts verlässt dein Gerät. iPhone, iPad und Mac.">
++<meta property="og:description" content="Eine Kopie des Kalenders, den du sehen, aber nicht teilen kannst. Eine Richtung, nichts wird an uns gesendet. iPhone, iPad und Mac.">
+ <meta property="og:image" content="https://calendarmirror.com/icon.png">
+ <meta property="og:locale" content="de_DE">
+ <meta property="og:type" content="website">
+@@ -29,7 +29,7 @@
+   <header class="hero wide">
+     <h1>Ein Kalender, den du sehen, aber nicht teilen&nbsp;kannst. <span class="fixed">Behoben.</span></h1>
+     <p class="lede">Calendar Mirror legt eine Kopie davon in einen Kalender, der dir gehört, und
+-      hält sie aktuell. Eine Richtung. Nichts verlässt dein Gerät.</p>
++      hält sie aktuell. Eine Richtung. Nichts wird an uns gesendet.</p>
+     <div class="cta centered">
+       <a class="button" href="https://apps.apple.com/de/app/cal-mirror/id6787358036">Im App Store laden</a>
+       <p class="small">2,99 € einmalig, für iPhone, iPad und Mac.</p>
+diff --git a/site/de/privacy.html b/site/de/privacy.html
+index 7cdf1eb..d50e556 100644
+--- a/site/de/privacy.html
++++ b/site/de/privacy.html
+@@ -7,7 +7,7 @@
+ <script src="../platform.js?v=20260922a"></script>
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>Calendar Mirror &mdash; Datenschutz</title>
+-<meta name="description" content="Deine Kalenderdaten gehören dir. Calendar Mirror erfasst nichts und stellt keine Netzwerkanfrage, bis du AskWhen.me einschaltest — ein eigenes Produkt, dessen Server deinen Kalender nie sieht. Hier steht genau, was er stattdessen hält, und wie lange.">
++<meta name="description" content="Deine Kalenderdaten gehören dir. Calendar Mirror erfasst nichts, und nichts wird an uns gesendet, bis du AskWhen.me einschaltest — ein eigenes Produkt, dessen Server deinen Kalender nie sieht. Hier steht genau, was er stattdessen hält, und wie lange.">
+ <link rel="icon" href="../icon.png">
+ <link rel="canonical" href="https://calendarmirror.com/de/privacy.html">
+ <link rel="alternate" hreflang="en" href="https://calendarmirror.com/privacy.html">
+@@ -22,14 +22,15 @@
+ <cm-nav lang="de" current="privacy" ></cm-nav>
+ <div class="wrap">
+   <h1>Datenschutz</h1>
+-  <p class="sub">Zuletzt aktualisiert: September 2026, für Calendar Mirror 2.0</p>
++  <p class="sub">Zuletzt aktualisiert: DATUM, für Calendar Mirror 2.2</p>
+ 
+   <p class="prevails">Diese Übersetzung soll das Lesen erleichtern. Rechtlich maßgeblich ist die
+     <a href="privacy.html">englische Fassung</a>.</p>
+ 
+   <p class="lead"><strong>Dein Kalender gehört dir &mdash; nicht uns und keinem Server.</strong>
+-    Calendar Mirror hat keinen Account und stellt, solange du AskWhen.me nicht einschaltest,
+-    überhaupt keine Netzwerkanfrage. Es sendet deinen Kalender nirgendwohin. AskWhen.me ist ein
++    Calendar Mirror hat keinen Account und sendet uns, solange du AskWhen.me nicht einschaltest,
++    überhaupt nichts. Deine Einrichtung gleichen deine Geräte über deine eigene iCloud ab, wo wir
++    sie nicht sehen können. AskWhen.me ist ein
+     eigenes Produkt, das du in der App einschalten kannst; es nutzt einen Server &mdash; gebaut so,
+     dass auch er deinen Kalender nicht sehen kann. Diese Seite sagt genau, was er stattdessen hält,
+     und wie lange.</p>
+@@ -37,14 +38,23 @@
+   <h2>Was die App tut</h2>
+   <p>Du sagst Calendar Mirror, welchen Kalender es kopieren soll und wohin. Es liest Termine aus der
+      Quelle und schreibt Kopien in das Ziel &mdash; über Apples Kalender-Framework auf deinem Gerät.
+-     Das ist die ganze Aufgabe. Die Liste der Paare, die du einrichtest, liegt ausschließlich auf
+-     deinem Gerät.</p>
++     Das ist die ganze Aufgabe.</p>
+   <p><strong>Send times</strong> &mdash; die Zeile mit deinen nächsten freien Zeiten zum Einfügen in
+      eine Nachricht &mdash; wird auf deinem Gerät aus den Kalendern berechnet, die du gewählt hast,
+      und nichts davon verlässt das Gerät. Hast du eine AskWhen.me-Seite, wird hinter den Zeiten ein
+      Link darauf ergänzt; das ist der einzige Teil, der einen Server berührt, und nur, weil du die
+      Seite eingeschaltet hast.</p>
+ 
++  <h2>Deine Einrichtung, in deiner eigenen iCloud</h2>
++  <p>Ab Version 2.2 erscheint, was du auf einem Gerät einrichtest, auch auf deinen anderen: deine
++     Paare, deine Regeln und die Tage, an denen sie etwas eingetragen haben, die Einstellungen deiner
++     Anfrageseite, die Namen der Kalender und Accounts, die dabei vorkommen, und die Namen deiner
++     Geräte. Das liegt in dem iCloud-Speicher, den Apple dieser App unter <em>deinem</em> Apple
++     Account gibt. Wir haben keinen Zugriff darauf; Apple speichert es nach Apples eigenen
++     Bedingungen. Deine Termine gehören nicht dazu.</p>
++  <p>Soll ein Gerät draußen bleiben, schalte in der App auf diesem Gerät in den
++     iCloud-Einstellungen das Teilen aus. Seine Einrichtung bleibt dann nur dort.</p>
++
+   <h2>Keine Erfassung, kein Tracking</h2>
+   <p>Keine Analyse. Keine Werbe- oder Tracking-SDKs. Keine Verhaltensdaten. Keine Absturz- oder
+      Nutzungstelemetrie an uns. Calendar Mirror liefert nichts davon mit und wird es nie tun &mdash;
+@@ -73,10 +83,9 @@
+   <p class="lead"><strong>Solange du AskWhen.me nicht einschaltest, gilt nichts aus diesem
+      Abschnitt für dich.</strong> AskWhen.me ist ein eigenes Produkt mit eigenem Server; Calendar
+      Mirror ist die App, aus der du es einschaltest. Es ist standardmäßig aus. Bis du dich dafür
+-     entscheidest, verhält sich Calendar Mirror 2.0 genau wie jede Version davor: kein Account, kein
+-     Server, keinerlei Netzwerkanfrage &mdash; keine Versionsprüfung, keine Preisabfrage. Den ersten
+-     Kontakt nimmt die App auf, wenn du fragst, was AskWhen.me kostet, und dieser Kontakt geht an
+-     Apple. Alles Folgende beschreibt ausschließlich AskWhen.me, und nur nach deiner Zustimmung.</p>
++     entscheidest, hat Calendar Mirror keinen Account und keinen Server und nimmt außer mit deiner
++     eigenen iCloud mit niemandem Kontakt auf &mdash; keine Versionsprüfung, keine Preisabfrage.
++     Fragst du, was AskWhen.me kostet, fragt die App bei Apple nach. Alles Folgende beschreibt ausschließlich AskWhen.me, und nur nach deiner Zustimmung.</p>
+   <p>AskWhen.me gibt dir eine Seite unter <code>askwhen.me/deineseite</code>, auf der dich jemand
+      nach einer Zeit fragen kann. Diese Seite braucht einen Server, und dieser Abschnitt ist alles,
+      was dieser Server mit Daten tut. Der Entwurf heißt <em>totes Postfach</em>: Dein Gerät ermittelt,
+diff --git a/site/index.html b/site/index.html
+index f7b51cd..3bf706c 100644
+--- a/site/index.html
++++ b/site/index.html
+@@ -4,7 +4,7 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>Calendar Mirror — a copy of a calendar you can see but can't share</title>
+-<meta name="description" content="Calendar Mirror keeps a one-way copy of one calendar inside another, on iPhone, iPad and Mac. Both calendars are already on your device; nothing leaves it. $2.99 once, or free from source.">
++<meta name="description" content="Calendar Mirror keeps a one-way copy of one calendar inside another, on iPhone, iPad and Mac. Both calendars are already on your device; nothing is sent to us. $2.99 once, or free from source.">
+ <link rel="preload" href="fonts/Figtree.woff2" as="font" type="font/woff2" crossorigin>
+ <link rel="stylesheet" href="site.css?v=20260918a">
+ <link rel="stylesheet" href="home.css?v=20260922a">
+@@ -14,7 +14,7 @@
+ <link rel="alternate" hreflang="de" href="https://calendarmirror.com/de/">
+ <link rel="alternate" hreflang="x-default" href="https://calendarmirror.com/">
+ <meta property="og:title" content="Calendar Mirror">
+-<meta property="og:description" content="A copy of a calendar you can see but can't share. One direction, nothing leaves your device. iPhone, iPad and Mac.">
++<meta property="og:description" content="A copy of a calendar you can see but can't share. One direction, nothing is sent to us. iPhone, iPad and Mac.">
+ <meta property="og:image" content="https://calendarmirror.com/icon.png">
+ <meta property="og:type" content="website">
+ <script defer data-domain="calendarmirror.com" src="https://stats.rehosted.us/js/script.js"></script>
+@@ -28,7 +28,7 @@
+   <header class="hero wide">
+     <h1>A calendar you can see but can&rsquo;t&nbsp;share. <span class="fixed">Fixed.</span></h1>
+     <p class="lede">Calendar Mirror keeps a copy of it in a calendar you own, and keeps the
+-      copy current. One direction. Nothing leaves your device.</p>
++      copy current. One direction. Nothing is sent to us.</p>
+     <div class="cta centered">
+       <a class="button" href="https://apps.apple.com/us/app/cal-mirror/id6787358036">Get it on the App Store</a>
+       <p class="small">$2.99 once, for iPhone, iPad and Mac.</p>
+diff --git a/site/privacy.html b/site/privacy.html
+index 594fc85..cf67239 100644
+--- a/site/privacy.html
++++ b/site/privacy.html
+@@ -7,7 +7,7 @@
+ <script src="platform.js?v=20260922a"></script>
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>Calendar Mirror — Privacy</title>
+-<meta name="description" content="Your calendar data is yours. Calendar Mirror collects nothing and makes no network request until you turn on AskWhen.me — a separate product whose server never sees your calendar. Here is exactly what it holds, and for how long.">
++<meta name="description" content="Your calendar data is yours. Calendar Mirror collects nothing, and nothing is sent to us until you turn on AskWhen.me — a separate product whose server never sees your calendar. Here is exactly what it holds, and for how long.">
+ <link rel="icon" href="icon.png">
+ <link rel="canonical" href="https://calendarmirror.com/privacy.html">
+ <link rel="alternate" hreflang="en" href="https://calendarmirror.com/privacy.html">
+@@ -21,11 +21,12 @@
+ <cm-nav current="privacy"></cm-nav>
+ <div class="wrap">
+   <h1>Privacy</h1>
+-  <p class="sub">Last updated: September 2026, for Calendar Mirror 2.0</p>
++  <p class="sub">Last updated: DATE, for Calendar Mirror 2.2</p>
+ 
+   <p class="lead"><strong>Your calendar belongs to you — not to us, and not to a
+     server.</strong> Calendar Mirror has no account and, until you turn on AskWhen.me,
+-    makes no network request of any kind. It never sends your calendar anywhere.
++    sends us nothing at all. Your setup syncs between your own devices in your own iCloud,
++    where we can&rsquo;t see it.
+     AskWhen.me is a separate product you can turn on from inside the app; it does use a
+     server — one built so it cannot see your calendar either. This page says exactly what
+     that server holds instead, and for how long.</p>
+@@ -33,14 +34,22 @@
+   <h2>What the app does</h2>
+   <p>You tell Calendar Mirror which calendar to copy and where to copy it. It reads
+      events from the source and writes copies into the destination, using Apple's
+-     Calendar framework on your device. That's the whole job. The list of pairs you
+-     set up is stored only on your device.</p>
++     Calendar framework on your device. That's the whole job.</p>
+   <p><strong>Send times</strong> — the app's line of your next free times, for pasting
+      into a message — is worked out on your device from the calendars you chose, and
+      nothing about it leaves the device. If you have an AskWhen.me page, a link to it
+      is added after the times; that is the only part that touches a server, and only
+      because you turned the page on.</p>
+ 
++  <h2>Your setup, in your own iCloud</h2>
++  <p>From version 2.2, what you set up on one device appears on your others: your mirrors, your
++     rules and the dates they placed, your request page settings, the names of the calendars and
++     accounts these use, and the names of your devices. It is kept in the iCloud storage Apple
++     gives this app under <em>your</em> Apple Account. We have no access to it; Apple stores it
++     under Apple&rsquo;s own terms. Your events are not part of it.</p>
++  <p>To keep a device out of it, turn off sharing in the app&rsquo;s iCloud settings on that
++     device. Its setup then stays on it alone.</p>
++
+   <h2>No collection, no tracking</h2>
+   <p>No analytics. No advertising or tracking SDKs. No behavioral data. No crash or
+      usage telemetry sent to us. Calendar Mirror ships with none of that and never will —
+@@ -70,9 +79,8 @@
+   <p class="lead"><strong>Until you turn AskWhen.me on, nothing in this section applies
+      to you.</strong> AskWhen.me is its own product, with its own server; Calendar Mirror
+      is the app you turn it on from. It is off by default. Until you choose it, Calendar
+-     Mirror 2.0 behaves exactly as every version before it: no account, no server, no
+-     network request of any kind — not a version check, not a price. The first time the
+-     app contacts anyone is when you ask what AskWhen.me costs, and that contact is with
++     Mirror has no account and no server, and beyond your own iCloud it contacts nobody —
++     not for a version check, not for a price. When you ask what AskWhen.me costs, it asks
+      Apple. Everything below describes AskWhen.me only, and only after you opt in.</p>
+   <p>AskWhen.me gives you a page at <code>askwhen.me/yourpage</code> where someone can
+      ask you for a time. That page needs a server, and this section is the whole of

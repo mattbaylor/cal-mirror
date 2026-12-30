@@ -9,6 +9,9 @@ proposal, not a description of what runs.
 | **2.1** | Scheduled rules, in the Mac app only | Rules on one device need no runner. Serves the 4×10 case first and checks the Exchange risk early. |
 | **2.2** | iCloud sync of the whole configuration, one runner, rules on iPhone | The riskiest change (migrating every config). It gets its own release, shaped by real use of 2.1. |
 
+2.1 was built and put on TestFlight, but never went to the store: on 30 December
+2026 Matt chose to go straight to 2.2.
+
 ---
 
 ## Why, in one example
@@ -339,8 +342,9 @@ event's marker already stops a second write.
 `com.apple.developer.ubiquity-kvstore-identifier` on both apps needs iCloud
 (key-value storage) switched on for the App ID, two new App Store profiles, and
 the `APPLE_IOS_PROFILE` and `APPLE_MAC_PROFILE` secrets replaced with them.
-Switching it on invalidates the current profiles, so not while a 2.0.x or 2.1
-build may still have to be made.
+Switching it on invalidates the current profiles, so not while a 2.0.x build may
+still have to be made. The entitlement is in the Release build, so a release from
+a branch that has it fails until the new profiles are in place.
 
 ---
 
