@@ -30,11 +30,13 @@ struct MenuContent: View {
         Divider()
         if model.config.mirrors.isEmpty { Text("No mirrors yet").font(.caption) }
         ForEach(model.config.mirrors) { m in
-            Button("\(symbol(model.iconFor(m.id)))  \(m.name)\(count(m))") { openManage() }
+            let away = m.enabled ? model.elsewhere(mirror: m.id) : nil
+            Button("\(away == nil ? symbol(model.iconFor(m.id)) : "•")  \(m.name)\(away.map { "  ·  on \($0.name)" } ?? count(m))") { openManage() }
         }
         if !model.config.rules.isEmpty { Divider() }
         ForEach(model.config.rules) { r in
-            Button("\(symbol(model.ruleIcon(r)))  \(r.name)\(next(r))") { openManage() }
+            let away = r.enabled ? model.elsewhere(rule: r.id) : nil
+            Button("\(away == nil ? symbol(model.ruleIcon(r)) : "•")  \(r.name)\(away.map { "  ·  on \($0.name)" } ?? next(r))") { openManage() }
         }
         Divider()
         // The daily-use one: the next three free times onto the clipboard,
@@ -104,6 +106,7 @@ struct ManageView: View {
     @ObservedObject var model: Store
     @State private var selection: String?
     @State private var showingSetup = false
+    @Environment(\.openSettings) private var openSettings
     @FocusState private var focusedName: String?
 
     var body: some View {
@@ -154,7 +157,7 @@ struct ManageView: View {
             .navigationSplitViewColumnWidth(min: 240, ideal: 280, max: 360)
         } detail: {
             if let idx = selectedIndex {
-                MacMirrorDetail(model: model, m: $model.config.mirrors[idx],
+                MacMirrorDetail(model: model, m: model.binding(model.config.mirrors[idx]),
                                 focusedName: $focusedName, onRemove: removeSelected)
                     .id(model.config.mirrors[idx].id)
             } else if let rule = selectedRule {
@@ -221,6 +224,10 @@ struct ManageView: View {
                     Button("Done") { showingSetup = false }
                 } }
         }
+        .alert(SyncNews.title, isPresented: Binding(get: { model.syncNews != nil }, set: { if !$0 { model.dismissNews() } })) {
+            Button("OK") {}
+            Button("iCloud Settings") { openSettings() }
+        } message: { Text(model.newsText) }
         // Drop back to a menu-bar-only app when the window closes.
         .onDisappear { NSApp.setActivationPolicy(.accessory) }
     }
@@ -277,12 +284,12 @@ struct MacSidebarRow: View {
                 Text(mirror.name.isEmpty ? "Untitled" : mirror.name).lineLimit(1)
                 Text(mirror.source.title.isEmpty ? "— no source —" : mirror.source.title)
                     .font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                if let delta = MirrorSummary.delta(mirror) {
+                if let delta = model.isMissing(mirror) ? "Not on \(Cloud.here)" : MirrorSummary.delta(mirror) {
                     Text(delta).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 }
             }
             Spacer()
-            if let s = model.statuses[mirror.id], s.error == nil {
+            if let s = model.statuses[mirror.id], s.error == nil, !s.isElsewhere {
                 Text("\(s.total)").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
             }
         }
@@ -324,9 +331,10 @@ struct MacMirrorDetail: View {
 
     var body: some View {
         Form {
-            Section("Pair") {
+            Section {
                 PairFields(mirror: $m, calendars: model.calendars,
                            reverseConflict: { s, d in model.reverseConflict(source: s, dest: d, excluding: m.id) },
+                           isMissing: { model.isMissing($0) },
                            onChange: { model.save() })
                 Toggle("Enabled", isOn: $m.enabled).onChange(of: m.enabled) { _, _ in model.save() }
                 // A failing mirror says so where it is edited, not only in
@@ -336,6 +344,12 @@ struct MacMirrorDetail: View {
                         .font(.callout).foregroundStyle(.red)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+            } header: { Text("Pair") } footer: {
+                if model.isMissing(m) { Text(model.missingNote("mirror", runBy: model.duties?.mirrors[m.id])) }
+            }
+
+            if let missing = [m.source, m.dest].first(where: { model.isMissing($0) }) {
+                LinkCalendarSection(model: model, ref: missing)
             }
 
             group($showProjection, title: "What crosses over", trailing: nil,
@@ -438,6 +452,19 @@ struct SettingsView: View {
                      ? (model.observing ? "Watching for changes, with a 5-minute check underneath."
                                         : "Not watching right now — using the 5-minute schedule.")
                      : "The schedule still runs while the app is in the menu bar.")
+            }
+            if model.canShareSetup {
+                Section {
+                    Toggle("Share with my devices through iCloud", isOn: Binding(
+                        get: { model.sharesSetup }, set: { model.setSharing($0) }))
+                    if model.sharesSetup {
+                        DeviceRows(model: model)
+                        if model.devices.count > 1 || model.preferredWriter != nil { WriterPicker(model: model) }
+                    }
+                } footer: {
+                    Text(!model.sharesSetup ? CloudCopy.alone
+                         : model.devices.count > 1 ? CloudCopy.oneWrites : CloudCopy.kept)
+                }
             }
             Section {
                 Toggle("Skip duplicates in shared destinations", isOn: Binding(

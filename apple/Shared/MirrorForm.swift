@@ -31,19 +31,29 @@ struct PairFields: View {
     let calendars: [CalendarInfo]
     /// Returns the mirror that a (source → dest) choice would reverse, if any.
     let reverseConflict: (CalRef, CalRef) -> Mirror?
+    /// See `Store.isMissing`.
+    var isMissing: (CalRef) -> Bool = { _ in false }
     let onChange: () -> Void
 
     @State private var conflict: String?
 
     var body: some View {
         TextField("Name", text: $mirror.name).onSubmit(onChange)
-        Picker("Source", selection: pick(isSource: true)) {
-            Text("— choose —").tag("")
-            ForEach(calendars) { c in Text(c.label).tag(c.identifier) }
+        if isMissing(mirror.source) {
+            MissingCalendarRow(label: "Source", ref: mirror.source)
+        } else {
+            Picker("Source", selection: pick(isSource: true)) {
+                Text("— choose —").tag("")
+                ForEach(calendars) { c in Text(c.label).tag(c.identifier) }
+            }
         }
-        Picker("Destination", selection: pick(isSource: false)) {
-            Text("— choose —").tag("")
-            ForEach(calendars.filter { $0.writable }) { c in Text(c.label).tag(c.identifier) }
+        if isMissing(mirror.dest) {
+            MissingCalendarRow(label: "Destination", ref: mirror.dest)
+        } else {
+            Picker("Destination", selection: pick(isSource: false)) {
+                Text("— choose —").tag("")
+                ForEach(calendars.filter { $0.writable }) { c in Text(c.label).tag(c.identifier) }
+            }
         }
         if let conflict {
             Label(conflict, systemImage: "exclamationmark.triangle.fill")

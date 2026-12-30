@@ -19,6 +19,10 @@ public struct MirrorResult: Identifiable, Sendable {
     public var created = 0, updated = 0, unchanged = 0, deleted = 0
     public var total: Int { created + updated + unchanged }
 
+    /// The note on a mirror that another device runs.
+    public static let elsewhere = "another device"
+    public var isElsewhere: Bool { note == Self.elsewhere }
+
     public init(id: String, name: String, ok: Bool, error: String? = nil, note: String? = nil,
                 created: Int = 0, updated: Int = 0, unchanged: Int = 0, deleted: Int = 0) {
         self.id = id; self.name = name; self.ok = ok; self.error = error; self.note = note
@@ -133,7 +137,7 @@ public final class MirrorEngine: CalendarAccess, @unchecked Sendable {
         var claims = DestinationClaims()
         return config.mirrors.map { m in
             if !m.enabled { return MirrorResult(id: m.id, name: m.name, ok: true, note: "disabled") }
-            if let only, !only.contains(m.id) { return MirrorResult(id: m.id, name: m.name, ok: true, note: "another device") }
+            if let only, !only.contains(m.id) { return MirrorResult(id: m.id, name: m.name, ok: true, note: MirrorResult.elsewhere) }
             if reversed.contains(m.id) {
                 log?("[\(m.id)] REFUSED: reverse of another mirror — would create a copy loop")
                 return MirrorResult(id: m.id, name: m.name, ok: false,
@@ -862,7 +866,7 @@ public final class MirrorEngine: CalendarAccess, @unchecked Sendable {
         var states = states
         let results = config.rules.map { rule -> RuleResult in
             guard rule.enabled else { return RuleResult(id: rule.id, name: rule.name, note: "disabled") }
-            if let only, !only.contains(rule.id) { return RuleResult(id: rule.id, name: rule.name, note: "another device") }
+            if let only, !only.contains(rule.id) { return RuleResult(id: rule.id, name: rule.name, note: MirrorResult.elsewhere) }
             var state = states[rule.id] ?? RuleState()
             let result = syncRule(rule, state: &state, now: now, log: log)
             states[rule.id] = state

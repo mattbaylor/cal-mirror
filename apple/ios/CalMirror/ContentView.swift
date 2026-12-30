@@ -9,6 +9,9 @@ struct ContentView: View {
     /// sheet and pushes the setup at its first real step.
     @State private var showingExplainer = false
     @State private var pushingSetup = false
+    /// A rule just added, and the iCloud screen from the first-launch card.
+    @State private var pushedRule: String?
+    @State private var pushingCloud = false
     /// One round trip while Reconnect asks whether its page still exists;
     /// the row is disabled for it so a second tap does not ask twice.
     @State private var reconnecting = false
@@ -22,7 +25,7 @@ struct ContentView: View {
     @State private var selection: Pane?
 
     /// What the detail column shows.
-    enum Pane: Hashable { case mirror(String), requestPage }
+    enum Pane: Hashable { case mirror(String), rule(String), cloud, requestPage }
 
     var body: some View {
         #if DEBUG
@@ -51,6 +54,14 @@ struct ContentView: View {
                                      onLater: { model.conflict = nil })
             }
             .task { if DebugSeed.wantsConflict { model.conflict = DebugSeed.sampleConflict(model.zone) } }
+        } else if model.fixture, let screen = MacFixture.screen, screen != "welcome" {
+            NavigationStack {
+                switch screen {
+                case "cloud": CloudView(model: model)
+                case "mirror": MirrorEditView(mirror: model.binding(model.config.mirrors[0]))
+                default: ruleEditor(model.config.rules[0].id)
+                }
+            }
         } else {
             // The seed without a screen: the app's own root, with the synthetic
             // owner's calendar and — with -AskWhenRequest — a request waiting
@@ -83,11 +94,15 @@ struct ContentView: View {
         .onChange(of: phase) { _, newPhase in
             if newPhase == .background {
                 BackgroundSync.schedule(after: TimeInterval(model.config.intervalSeconds))
+                Task { await model.shareNow() }
             }
             // On open, alongside the sync — the reliable path on iOS, since
             // background refresh is opportunistic and promising better would
             // be promising something the platform will not keep.
-            if newPhase == .active { Task { await model.collectRequests() } }
+            if newPhase == .active {
+                model.cloud.pull()
+                Task { await model.collectRequests() }
+            }
         }
     }
 
@@ -127,11 +142,15 @@ struct ContentView: View {
     @ViewBuilder private var detail: some View {
         switch selection {
         case .mirror(let id):
-            if let i = model.config.mirrors.firstIndex(where: { $0.id == id }) {
-                MirrorEditView(mirror: $model.config.mirrors[i])
+            if let m = model.config.mirrors.first(where: { $0.id == id }) {
+                MirrorEditView(mirror: model.binding(m))
             } else {
                 noSelection
             }
+        case .rule(let id):
+            if model.rule(id) != nil { ruleEditor(id) } else { noSelection }
+        case .cloud:
+            CloudView(model: model)
         case .requestPage:
             RequestPageSetupView(page: model.config.requestPage)
         case nil:
@@ -140,8 +159,15 @@ struct ContentView: View {
     }
 
     private var noSelection: some View {
-        ContentUnavailableView("No Mirror Selected", systemImage: "arrow.left.arrow.right",
-                               description: Text("Pick a mirror in the list, or add one."))
+        ContentUnavailableView("Nothing Selected", systemImage: "arrow.left.arrow.right",
+                               description: Text("Pick a mirror or a rule in the list, or add one."))
+    }
+
+    @ViewBuilder private func ruleEditor(_ id: String) -> some View {
+        if let rule = model.rule(id) {
+            RuleEditView(model: model, rule: Binding(
+                get: { model.rule(id) ?? rule }, set: { model.updateRule($0) }))
+        }
     }
 
     /// A row that pushes its screen on the stack, or selects it for the
@@ -169,19 +195,39 @@ struct ContentView: View {
     private func listBody(sidebar: Binding<Pane?>?) -> some View {
         let split = sidebar != nil
         return list(sidebar: sidebar) {
+                if model.syncNews != nil {
+                    Section {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(SyncNews.title).fontWeight(.semibold)
+                            Text(model.newsText).font(.subheadline).foregroundStyle(.secondary)
+                        }
+                        Button("iCloud Settings") {
+                            model.dismissNews()
+                            if split { selection = .cloud } else { pushingCloud = true }
+                        }
+                        Button("OK") { model.dismissNews() }
+                    }
+                }
                 Section {
                     if !model.access {
                         Label("Grant Calendar access to enable syncing", systemImage: "exclamationmark.triangle.fill")
                             .foregroundStyle(.orange)
                     }
-                    HStack {
-                        Text(lastSyncText).font(.subheadline).foregroundStyle(.secondary)
-                        Spacer()
-                        if model.syncing { ProgressView() }
+                    if model.canShareSetup {
+                        link(.cloud, split: split) { CloudView(model: model) } label: { WriterRow(model: model) }
+                    } else {
+                        WriterRow(model: model)
+                    }
+                    if model.config.paused {
+                        HStack {
+                            Label(model.duties == nil ? "Paused" : "Paused on all your devices", systemImage: "pause.circle")
+                            Spacer()
+                            Button("Resume") { model.togglePause(); Task { await model.syncNow() } }.buttonStyle(.borderless)
+                        }
                     }
                 }
                 if model.config.mirrors.isEmpty {
-                    Text("No mirrors yet. Tap + to add one.").foregroundStyle(.secondary)
+                    Text(model.config.rules.isEmpty ? "No mirrors yet. Tap + to add one." : "No mirrors yet.").foregroundStyle(.secondary)
                 }
                 // Grouped by DESTINATION, because that's the structure a real
                 // config has: several sources feeding one shared calendar. It
@@ -189,20 +235,27 @@ struct ContentView: View {
                 // header, each row need only name its source, which is what
                 // fits on a phone.
                 ForEach(destinationGroups, id: \.name) { group in
-                    Section("\(group.name) · \(group.indices.count)") {
-                        ForEach(group.indices, id: \.self) { i in
-                            link(.mirror(model.config.mirrors[i].id), split: split) {
-                                MirrorEditView(mirror: $model.config.mirrors[i])
+                    Section("\(group.name) · \(group.mirrors.count)") {
+                        ForEach(group.mirrors) { m in
+                            link(.mirror(m.id), split: split) {
+                                MirrorEditView(mirror: model.binding(m))
                             } label: {
-                                MirrorRow(mirror: model.config.mirrors[i],
-                                          status: model.statuses[model.config.mirrors[i].id],
-                                          paused: model.config.paused)
+                                MirrorRow(model: model, mirror: m)
                             }
                         }
                         .onDelete { offsets in
-                            offsets.map { group.indices[$0] }
-                                .map { model.config.mirrors[$0].id }
-                                .forEach(model.delete(id:))
+                            offsets.map { group.mirrors[$0].id }.forEach(model.delete(id:))
+                        }
+                    }
+                }
+                if !model.config.rules.isEmpty {
+                    // No swipe to delete: removing a rule takes events with it,
+                    // and its screen says how many.
+                    Section("Rules · \(model.config.rules.count)") {
+                        ForEach(model.config.rules) { rule in
+                            link(.rule(rule.id), split: split) { ruleEditor(rule.id) } label: {
+                                RuleRow(model: model, rule: rule)
+                            }
                         }
                     }
                 }
@@ -216,6 +269,7 @@ struct ContentView: View {
                     Section("Waiting for you") {
                         ForEach(model.pendingRequests) { request in
                             RequestRow(request: request, zone: model.zone,
+                                       note: model.canAccept ? nil : model.cannotAccept,
                                        accept: { Task { await model.accept(request) } },
                                        decline: { Task { await model.decline(request) } })
                         }
@@ -238,10 +292,10 @@ struct ContentView: View {
                                 .foregroundStyle(.secondary)
                         }
                     } footer: {
-                        Text(sendTimes == nil
+                        Text(model.missingBlocking.first.map { model.cannotTellTimes($0) } ?? (sendTimes == nil
                              ? String(format: RequestCopy.SendTimes.empty, model.requestPage.policy.horizonDays)
                              : model.requestPage.isReady ? RequestCopy.SendTimes.footerPage
-                                                         : RequestCopy.SendTimes.footer)
+                                                         : RequestCopy.SendTimes.footer))
                     }
                 }
                 Section {
@@ -318,11 +372,21 @@ struct ContentView: View {
                         Label("Sync now", systemImage: "arrow.clockwise")
                     }
                     .disabled(model.syncing)
-                    Button {
-                        model.addMirror()
-                        // Beside the list, the new mirror opens for editing.
-                        if split { selection = model.config.mirrors.last.map { .mirror($0.id) } }
-                    } label: { Label("Add mirror", systemImage: "plus") }
+                    Menu {
+                        Button("New Mirror") {
+                            model.addMirror()
+                            // Beside the list, the new mirror opens for editing.
+                            if split { selection = model.config.mirrors.last.map { .mirror($0.id) } }
+                        }
+                        Section("New Rule") {
+                            ForEach(RulePreset.allCases) { preset in
+                                Button(preset.title) {
+                                    let id = model.addRule(preset)
+                                    if split { selection = .rule(id) } else { pushedRule = id }
+                                }
+                            }
+                        }
+                    } label: { Label("Add", systemImage: "plus") }
                 }
             }
             .refreshable { await model.syncNow(); await model.collectRequests() }
@@ -337,32 +401,34 @@ struct ContentView: View {
             .navigationDestination(isPresented: $pushingSetup) {
                 RequestPageSetupView(start: .preview, page: model.config.requestPage)
             }
+            .navigationDestination(isPresented: $pushingCloud) { CloudView(model: model) }
+            .navigationDestination(isPresented: Binding(
+                get: { pushedRule != nil }, set: { if !$0 { pushedRule = nil } })) {
+                if let id = pushedRule { ruleEditor(id) }
+            }
     }
 
     /// Mirrors bucketed by destination, in first-appearance order so the list
-    /// doesn't reshuffle as mirrors are edited. Values are indices into
-    /// `model.config.mirrors` so each row can still bind to the real element.
-    private var destinationGroups: [(name: String, indices: [Int])] {
+    /// doesn't reshuffle as mirrors are edited.
+    private var destinationGroups: [(name: String, mirrors: [Mirror])] {
         var order: [String] = []
-        var buckets: [String: [Int]] = [:]
-        for (i, m) in model.config.mirrors.enumerated() {
+        var buckets: [String: [Mirror]] = [:]
+        for m in model.config.mirrors {
             let name = m.dest.title.isEmpty ? "No destination" : m.dest.title
             if buckets[name] == nil { order.append(name) }
-            buckets[name, default: []].append(i)
+            buckets[name, default: []].append(m)
         }
-        return order.map { (name: $0, indices: buckets[$0] ?? []) }
-    }
-
-    private var lastSyncText: String {
-        guard let last = model.lastRun else { return "No sync yet" }
-        return "Last sync \(last.formatted(.relative(presentation: .named)))"
+        return order.map { (name: $0, mirrors: buckets[$0] ?? []) }
     }
 }
 
 struct MirrorRow: View {
+    @ObservedObject var model: Store
     let mirror: Mirror
-    let status: MirrorResult?
-    let paused: Bool
+    private var status: MirrorResult? { model.statuses[mirror.id] }
+    private var paused: Bool { model.config.paused }
+    /// Another device should run it, and none can.
+    private var idle: Bool { status?.isElsewhere == true && model.elsewhere(mirror: mirror.id) == nil }
 
     var body: some View {
         HStack(spacing: 12) {
@@ -376,12 +442,12 @@ struct MirrorRow: View {
                 // carrying a projection or a filter stand out in a long list.
                 // Secondary, not tinted: blue text in a row reads as a link,
                 // and this is not one.
-                if let delta = MirrorSummary.delta(mirror) {
+                if let delta = model.isMissing(mirror) ? "Not on \(Cloud.here)" : MirrorSummary.delta(mirror) {
                     Text(delta).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 }
             }
             Spacer()
-            if let s = status, s.error == nil {
+            if let s = status, s.error == nil, !s.isElsewhere {
                 Text("\(s.total)").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
             }
         }
@@ -392,13 +458,13 @@ struct MirrorRow: View {
     private var icon: String {
         if paused { return "pause.circle" }
         if !mirror.enabled { return "minus.circle" }
-        guard let s = status else { return "circle.dashed" }
+        guard let s = status, !idle else { return "circle.dashed" }
         if let e = s.error, !e.isEmpty { return "xmark.octagon.fill" }
         return s.ok ? "checkmark.circle.fill" : "xmark.octagon.fill"
     }
     private var color: Color {
         if paused || !mirror.enabled { return .secondary }
-        guard let s = status else { return .secondary }
+        guard let s = status, !idle else { return .secondary }
         return (s.error == nil && s.ok) ? .green : .red
     }
 }

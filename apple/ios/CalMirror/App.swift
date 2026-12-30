@@ -27,23 +27,16 @@ enum BackgroundSync {
         TimeInterval(ConfigStore.load(from: Store.configURL).intervalSeconds)
     }
 
-    /// Set by the app so a background refresh can collect requests without
-    /// this enum needing to know what a Store is.
-    @MainActor static var collector: (() -> Void)?
-
-    @discardableResult
+    @MainActor @discardableResult
     static func run() async -> Bool {
-        let engine = MirrorEngine()
-        guard await engine.requestAccess() else { return false }
-        let cfg = ConfigStore.load(from: Store.configURL)
-        guard !cfg.paused else { return true }
-        let results = engine.syncAll(cfg)
-        UserDefaults.standard.set(Date(), forKey: "lastRun")
+        let store = Store.shared
+        guard await store.wake() else { return false }
+        await store.syncNow()
         // Collection rides the same background refresh, because decisions.md
         // settled that the pace is the sync setting the owner already chose
         // rather than a second schedule to explain.
-        await MainActor.run { collector?() }
-        return results.allSatisfy { $0.ok }
+        await store.collectRequests()
+        return store.statuses.values.allSatisfy(\.ok)
     }
 }
 
@@ -56,7 +49,7 @@ enum BackgroundSync {
 /// the response needs somewhere to go the moment it arrives.
 @MainActor
 final class AppDelegate: NSObject, UIApplicationDelegate {
-    let model = Store()
+    let model = Store.shared
     let notifications = RequestNotificationDelegate()
 
     func application(_ application: UIApplication,
@@ -66,8 +59,6 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         #endif
         notifications.store = model
         UNUserNotificationCenter.current().delegate = notifications
-        let model = model
-        BackgroundSync.collector = { Task { await model.collectRequests() } }
         return true
     }
 }

@@ -96,7 +96,7 @@ public enum Runner {
 
 extension Rule {
     /// The calendars a device needs to run this rule.
-    var calendarsNeeded: [CalRef] {
+    public var calendarsNeeded: [CalRef] {
         [target] + unless.flatMap(\.calendars) + (conflict.policy == .skip ? conflict.calendars : [])
     }
 }

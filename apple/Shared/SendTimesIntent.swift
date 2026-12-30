@@ -7,8 +7,7 @@ import Foundation
 /// shortcut can hand it straight to Messages or Mail; the dialog is the
 /// same line, so Siri reads it back.
 ///
-/// Engine-only, like `SyncNowIntent`: there is no live view model when this
-/// runs from a shortcut, and there need not be.
+/// Through the store, like `SyncNowIntent`.
 struct SendTimesIntent: AppIntent {
     static var title: LocalizedStringResource = "Send Times"
     static var description = IntentDescription(
@@ -16,27 +15,15 @@ struct SendTimesIntent: AppIntent {
     static var openAppWhenRun: Bool = false
 
     func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
-        let engine = MirrorEngine()
-        guard await engine.requestAccess() else {
+        let store = await Store.shared
+        guard await store.wake() else {
             return .result(value: "", dialog: "Calendar Mirror doesn't have calendar access yet. Open the app once to allow it.")
         }
-        let cfg = ConfigStore.load(from: Store.configURL)
-        let calendars = engine.calendars()
-        // A personal link for this send when there is a live page; the
-        // public address if the service cannot be reached.
-        var link = SendTimesSource.publicLink(cfg)
-        var page = cfg.requestPage ?? RequestPageConfig()
-        if page.isReady {
-            let coordinator = RequestPageCoordinator(engine: engine, tokens: KeychainTokenStore())
-            if let minted = try? await coordinator.mintLink(page: &page) {
-                var saved = cfg
-                saved.requestPage = page
-                try? ConfigStore.save(saved, to: Store.configURL)
-                link = minted.display
-            }
+        if let missing = await store.missingBlocking.first {
+            return .result(value: "", dialog: IntentDialog(stringLiteral: await store.cannotTellTimes(missing)))
         }
-        guard let line = SendTimesSource.text(config: cfg, engine: engine, calendars: calendars, link: link) else {
-            let days = (cfg.requestPage ?? RequestPageConfig()).policy.horizonDays
+        guard let line = await store.sendTimesLine() else {
+            let days = await store.requestPage.policy.horizonDays
             return .result(value: "", dialog: IntentDialog(stringLiteral: String(format: RequestCopy.SendTimes.empty, days)))
         }
         return .result(value: line, dialog: IntentDialog(stringLiteral: line))

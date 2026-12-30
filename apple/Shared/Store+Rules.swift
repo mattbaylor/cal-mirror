@@ -17,15 +17,22 @@ actor RuleDesk {
 
     /// `mayNotify` is false while notifications are not allowed; nothing is
     /// then marked as said.
-    func run(_ config: Config, mayNotify: Bool, now: Date = Date()) throws -> Pass {
+    /// `only` names the rules this device writes; nil is all of them. The
+    /// others get a preview, so their dates show here too.
+    func run(_ config: Config, only: Set<String>?, mayNotify: Bool, now: Date = Date()) throws -> Pass {
         // Unreadable is not empty: without the record, every event the owner
         // has deleted would be put back. So this throws and nothing runs.
         let before = try RuleStateStore.load(from: url)
-        let pass = engine.syncRules(config, states: before, now: now)
+        let pass = engine.syncRules(config, states: before, now: now, only: only)
         var states = pass.states
         var out = Pass(results: pass.results)
+        if let only {
+            for (i, rule) in config.rules.enumerated() where rule.enabled && !only.contains(rule.id) {
+                out.results[i].occurrences = engine.previewRule(rule, state: before[rule.id] ?? RuleState(), now: now).occurrences
+            }
+        }
         if mayNotify {
-            for (rule, result) in zip(config.rules, pass.results) where result.ok {
+            for (rule, result) in zip(config.rules, pass.results) where result.ok && only?.contains(rule.id) != false {
                 let state = states[rule.id] ?? RuleState()
                 for o in RulePlanner.notices(rule, result.occurrences, state: state, now: now) {
                     out.notices.append((rule, o))
@@ -36,6 +43,9 @@ actor RuleDesk {
         if states != before { try RuleStateStore.save(states, to: url) }
         return out
     }
+
+    func states() throws -> [String: RuleState] { try RuleStateStore.load(from: url) }
+    func replace(_ states: [String: RuleState]) throws { try RuleStateStore.save(states, to: url) }
 
     func preview(_ rule: Rule) -> RuleResult {
         do { return engine.previewRule(rule, state: try state(of: rule.id)) }
@@ -78,9 +88,16 @@ extension Store {
     /// Called by `syncNow`, before the mirrors.
     func runRules(_ cfg: Config) async {
         guard !cfg.rules.isEmpty else { ruleResults = [:]; return }
+        let only = myRules
+        #if os(macOS)
+        // Turned on from the phone, a rule has never asked here.
+        if cfg.rules.contains(where: { $0.enabled && $0.noticeDays > 0 && only?.contains($0.id) != false }) {
+            Task { await RuleNotifications.askOnce() }
+        }
+        #endif
         let mayNotify = await RequestNotifications.authorization() == .authorized
         do {
-            let pass = try await ruleDesk.run(cfg, mayNotify: mayNotify)
+            let pass = try await ruleDesk.run(cfg, only: only, mayNotify: mayNotify)
             ruleResults = Dictionary(pass.results.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
             for n in pass.notices { RuleNotifications.post(n.rule, n.occurrence) }
         } catch {
@@ -92,9 +109,22 @@ extension Store {
         for id in rulePreviews.keys { await refreshPreview(id) }
     }
 
+    /// Take out what rules deleted on another device have left behind, where
+    /// that device did not have the calendar.
+    func sweepRules() async {
+        guard !sweeps.isEmpty, duties != nil else { return }
+        let mine = Runner.duties(Config(rules: sweeps), names: cloud.state.names, devices: devices,
+                                 writer: cloud.state.writer, now: Date()).rules(of: myID)
+        for rule in sweeps where mine.contains(rule.id) {
+            guard (try? await ruleDesk.remove(rule)) != nil else { continue }
+            cloud.state.swept(rule.id)
+        }
+        sweeps = []
+    }
+
     /// Something the owner pressed. It waits for a running sync to finish, and
     /// keeps one from starting, because both write through the same store.
-    private func whileIdle(_ work: () async throws -> Void) async rethrows {
+    func whileIdle(_ work: () async throws -> Void) async rethrows {
         while syncing { try? await Task.sleep(for: .milliseconds(200)) }
         syncing = true
         defer { syncing = false }
@@ -104,7 +134,11 @@ extension Store {
     /// Act on a change to a rule now. The mirrors follow at their next sync.
     private func runRulesNow() async {
         guard access, !fixture, !config.paused else { return }
-        await whileIdle { await runRules(config) }
+        await whileIdle {
+            await share()
+            await runRules(config)
+            await share()
+        }
     }
 
     // MARK: What the window does
@@ -176,7 +210,7 @@ extension Store {
     /// The owner deleted this one and wants it after all.
     func putBack(_ id: String, _ day: CalendarDay) async {
         guard !fixture else { return }
-        do { try await ruleDesk.putBack(day, rule: id) }
+        do { try await whileIdle { try await ruleDesk.putBack(day, rule: id) } }
         catch { ruleProblem = error.localizedDescription; return }
         await runRulesNow()
         await refreshPreview(id)
@@ -187,14 +221,15 @@ extension Store {
         #if DEBUG
         if fixture { rulePreviews[id] = MacFixture.preview(rule); return }
         #endif
-        guard access else { return }
+        // Not here: the screen says who runs it.
+        guard access, !isMissing(rule) else { rulePreviews[id] = nil; return }
         let result = await ruleDesk.preview(rule)
         // Edited meanwhile: another refresh is on its way.
         if self.rule(id) == rule { rulePreviews[id] = result }
     }
 
     func upcomingEvents(_ rule: Rule) async -> Int {
-        if fixture { return placedCount(rule.id) }
+        if fixture || isMissing(rule) { return placedCount(rule.id) }
         return (try? await ruleDesk.upcoming(rule)) ?? placedCount(rule.id)
     }
 
@@ -203,8 +238,14 @@ extension Store {
     func removeRule(_ id: String) async -> Bool {
         guard let rule = rule(id) else { return true }
         if !fixture {
-            do { try await whileIdle { try await ruleDesk.remove(rule) } }
-            catch { ruleProblem = error.localizedDescription; return false }
+            if isMissing(rule) {
+                // Its events are in a calendar that only another device can reach.
+                cloud.state.deleteAndSweep(rule)
+            } else {
+                do { try await whileIdle { try await ruleDesk.remove(rule) } }
+                catch { ruleProblem = error.localizedDescription; return false }
+                if cloud.isOn { cloud.state.swept(id) }
+            }
         }
         config.rules.removeAll { $0.id == id }
         ruleResults[id] = nil; rulePreviews[id] = nil; ruleBaselines[id] = nil
@@ -223,6 +264,8 @@ extension Store {
         if config.paused { return "pause.circle" }
         if !rule.enabled { return "minus.circle" }
         if rule.problem != nil { return "xmark.octagon.fill" }
+        if let duties, duties.rules[rule.id] == nil { return "questionmark.circle" }
+        if elsewhere(rule: rule.id) != nil { return "checkmark.circle.fill" }
         guard let r = ruleResults[rule.id] else { return "questionmark.circle" }
         return r.ok ? "checkmark.circle.fill" : "xmark.octagon.fill"
     }

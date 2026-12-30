@@ -4,10 +4,8 @@ import Foundation
 
 /// "Sync Now" as a Shortcuts action, on iPhone, iPad and Mac.
 ///
-/// Deliberately engine-only rather than driving `Store`. An intent runs from the
-/// Shortcuts app, an automation, a Home Screen tile or Siri, and in none of
-/// those cases is there a live view model to talk to — this is the same path the
-/// iOS background task already takes.
+/// Through `Store.shared`, which the system's launch of the app has made: a
+/// second engine beside it would write to the same calendars at the same time.
 struct SyncNowIntent: AppIntent {
     static var title: LocalizedStringResource = "Sync Now"
     static var description = IntentDescription(
@@ -18,31 +16,32 @@ struct SyncNowIntent: AppIntent {
     static var openAppWhenRun: Bool = false
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        let engine = MirrorEngine()
+        let store = await Store.shared
 
         // Calendar access is a one-time prompt the app has to show; an intent
         // firing from an automation cannot present it, so say what to do rather
         // than failing silently.
-        guard await engine.requestAccess() else {
+        guard await store.wake() else {
             return .result(dialog: "Calendar Mirror doesn't have calendar access yet. Open the app once to allow it.")
         }
 
-        let cfg = ConfigStore.load(from: Store.configURL)
-        guard !cfg.mirrors.isEmpty else {
+        // Before the questions below: what is new may have come from another
+        // device a moment ago.
+        await store.syncNow()
+        let cfg = await store.config
+        guard !cfg.mirrors.isEmpty || !cfg.rules.isEmpty else {
             return .result(dialog: "No mirrors are set up yet.")
         }
         guard !cfg.paused else {
             return .result(dialog: "Syncing is paused.")
         }
 
-        // Off the main actor, the way Store.syncNow does it: syncAll walks every
-        // mirror's window and is far too slow to hold the caller on.
-        engine.refreshSources()
-        let eng = engine
-        let results = await Task.detached { eng.syncAll(cfg) }.value
-        UserDefaults.standard.set(Date(), forKey: "lastRun")
-
-        return .result(dialog: IntentDialog(stringLiteral: Self.summary(results)))
+        let statuses = await store.statuses
+        let results = cfg.mirrors.compactMap { statuses[$0.id] }
+        if !results.isEmpty, results.allSatisfy(\.isElsewhere), let writer = await store.writer {
+            return .result(dialog: "\(writer.name) does the writing. This device is up to date with it.")
+        }
+        return .result(dialog: IntentDialog(stringLiteral: Self.summary(results.filter { !$0.isElsewhere })))
     }
 
     /// What the shortcut says when it finishes. Reports what changed rather than

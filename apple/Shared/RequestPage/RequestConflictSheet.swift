@@ -124,6 +124,8 @@ struct RequestConflictSheet: View {
 struct RequestRow: View {
     let request: IncomingRequest
     let zone: TimeZone
+    /// Why it can't be accepted on this device.
+    var note: String? = nil
     let accept: () -> Void
     let decline: () -> Void
 
@@ -139,10 +141,12 @@ struct RequestRow: View {
             HStack {
                 Button(RequestCopy.Notification.accept, action: accept)
                     .askWhenProminent(.regular)
+                    .disabled(note != nil)
                 Button(RequestCopy.Notification.decline, role: .destructive, action: decline)
                     .buttonStyle(.bordered)
             }
             .padding(.top, 2)
+            if let note { Text(note).font(.caption).foregroundStyle(.secondary) }
         }
         .padding(.vertical, 4)
         // A request is AskWhen.me's, wherever the row is shown.

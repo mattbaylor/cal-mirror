@@ -13,7 +13,7 @@ struct RuleSidebarRow: View {
                 Text(rule.name.isEmpty ? "Untitled" : rule.name).lineLimit(1)
                 Text(rule.target.title.isEmpty ? "— no calendar —" : rule.target.title)
                     .font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                Text(RuleSummary.row(rule)).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                Text(model.isMissing(rule) ? "Not on \(Cloud.here)" : RuleSummary.row(rule)).font(.caption).foregroundStyle(.secondary).lineLimit(1)
             }
             Spacer()
             if rule.enabled, model.ruleResults[rule.id]?.ok == true {
@@ -53,8 +53,8 @@ struct RuleDetail: View {
 
     var body: some View {
         Form {
-            Section("Rule") {
-                RuleBasics(rule: $rule, calendars: model.calendars)
+            Section {
+                RuleBasics(rule: $rule, calendars: model.calendars, isMissing: { model.isMissing($0) })
                 Toggle("Enabled", isOn: $rule.enabled).disabled(!rule.enabled && rule.problem != nil)
                 if let why = rule.problem {
                     Label(why, systemImage: "info.circle").font(.callout).foregroundStyle(.secondary)
@@ -74,22 +74,17 @@ struct RuleDetail: View {
                         Text(outdated == 1 ? "Change the event already placed too?" : "Change the \(outdated) events already placed too?")
                     }
                 }
+            } header: { Text("Rule") } footer: {
+                if model.isMissing(rule) { Text(model.missingNote("rule", runBy: model.duties?.rules[rule.id])) }
             }
 
-            if rule.problem == nil, !hidesWeeks {
+            if let missing = rule.calendarsNeeded.first(where: { model.isMissing($0) }) {
+                LinkCalendarSection(model: model, ref: missing)
+            } else if rule.problem == nil, !hidesWeeks {
                 Section {
                     // Not until the calendar has been read: it says what is there.
-                    if (model.rulePreviews[rule.id] ?? model.ruleResults[rule.id]) != nil,
-                       let p = RuleSummary.preview(rule, placed: model.placedCount(rule.id)) {
-                        HStack(spacing: 10) {
-                            Image(systemName: "eye").foregroundStyle(.tint).frame(width: 15)
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text(p.title).fontWeight(.semibold)
-                                Text(p.detail).font(.caption).foregroundStyle(.secondary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                        }
-                        .listRowBackground(Color.accentColor.opacity(0.1))
+                    if (model.rulePreviews[rule.id] ?? model.ruleResults[rule.id]) != nil {
+                        RulePreviewNote(rule: rule, placed: model.placedCount(rule.id))
                     }
                     weeks
                 } header: {
@@ -122,14 +117,12 @@ struct RuleDetail: View {
             await model.refreshPreview(rule.id)
         }
         .alert("Remove “\(rule.name)”?", isPresented: $removing) {
-            Button(upcoming == 0 ? "Remove Rule" : upcoming == 1 ? "Remove Rule and Event" : "Remove Rule and Events", role: .destructive) {
+            Button(RuleRemoval.button(upcoming), role: .destructive) {
                 Task { if await model.removeRule(rule.id) { onRemoved() } }
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text(upcoming == 0 ? "It has no upcoming events. Past ones stay."
-                 : upcoming == 1 ? "Its 1 upcoming event will be deleted. Past ones stay."
-                 : "Its \(upcoming) upcoming events will be deleted. Past ones stay.")
+            Text(RuleRemoval.message(upcoming))
         }
         .alert("That did not work", isPresented: Binding(
             get: { model.ruleProblem != nil }, set: { if !$0 { model.ruleProblem = nil } })) {
@@ -201,9 +194,9 @@ struct RuleDateRow: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Image(systemName: icon).foregroundStyle(tint).frame(width: 15)
+            Image(systemName: occurrence.icon).foregroundStyle(occurrence.tint).frame(width: 15)
             Text(occurrence.day.formatted("EEEMMMd"))
-                .foregroundStyle(coming ? .primary : .secondary)
+                .foregroundStyle(occurrence.isComing ? .primary : .secondary)
                 .monospacedDigit()
                 .frame(width: 90, alignment: .leading)
             Text(RuleSummary.status(occurrence, enabled: enabled) { $0.formatted("MMMd") })
@@ -223,29 +216,5 @@ struct RuleDateRow: View {
     private func button(_ title: String, _ action: @escaping () -> Void) -> some View {
         Button(title, action: action).buttonStyle(.link)
             .accessibilityLabel("\(title), \(occurrence.day.formatted("EEEEMMMMd"))")
-    }
-
-    private var coming: Bool {
-        switch occurrence.status {
-        case .placed, .due, .pending: return true
-        default: return false
-        }
-    }
-
-    private var icon: String {
-        switch occurrence.status {
-        case .placed: return "checkmark.circle.fill"
-        case .due, .pending: return "circle.dotted"
-        case .conflict: return "exclamationmark.circle.fill"
-        default: return "minus.circle"
-        }
-    }
-
-    private var tint: Color {
-        switch occurrence.status {
-        case .placed: return .green
-        case .conflict: return .orange
-        default: return .secondary
-        }
     }
 }

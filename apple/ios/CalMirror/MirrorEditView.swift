@@ -12,14 +12,21 @@ struct MirrorEditView: View {
 
     var body: some View {
         Form {
-            Section("Pair") {
+            Section {
                 PairFields(
                     mirror: $mirror,
                     calendars: model.calendars,
                     reverseConflict: { s, d in model.wouldReverse(source: s, dest: d, excluding: mirror.id) },
+                    isMissing: { model.isMissing($0) },
                     onChange: { model.save() })
                 Toggle("Enabled", isOn: $mirror.enabled)
                     .onChange(of: mirror.enabled) { _, _ in model.save() }
+            } header: { Text("Pair") } footer: {
+                if model.isMissing(mirror) { Text(model.missingNote("mirror", runBy: model.duties?.mirrors[mirror.id])) }
+            }
+
+            if let missing = [mirror.source, mirror.dest].first(where: { model.isMissing($0) }) {
+                LinkCalendarSection(model: model, ref: missing)
             }
 
             Section {

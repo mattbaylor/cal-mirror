@@ -3,7 +3,7 @@ import UserNotifications
 
 @main
 struct CalMirrorMacApp: App {
-    @StateObject private var model = Store()
+    @StateObject private var model = Store.shared
     @StateObject private var notifications = RequestNotificationDelegate()
     @Environment(\.openWindow) private var openWindow
     @Environment(\.openSettings) private var openSettings

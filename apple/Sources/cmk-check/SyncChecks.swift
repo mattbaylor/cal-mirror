@@ -48,6 +48,37 @@ func syncChecks() {
     }
     let t0 = 1_800_000_000.0
 
+    print("What the first launch says:")
+    do {
+        var cloud: [String: Data] = [:]
+        var mac = Device("mac-1", macCals, Config(mirrors: [mirror("work", macWork, macHome), mirror("m2", macTeam, macHome)]))
+        mac.sync(&cloud, at: t0)
+        var phone = Device("ios-1", phoneCals, Config(mirrors: [mirror("p2", phoneTeam, phoneHome)]))
+        // The same account by the same name on both, so that the pair matches.
+        phone.calendars[2] = cal("Team", "me@example.com", "P-team")
+        phone.config.mirrors[0].source = CalRef(phone.calendars[2])
+        let before = phone
+        phone.sync(&cloud, at: t0 + 10)
+        let news = SyncNews(before: before.config, state: before.state, after: phone.config, state: phone.state)
+        check(news?.mirrors == 1 && news?.merged == 1 && news?.rules == 0, "one came, one was on both: \(String(describing: news))")
+        check(news?.text(others: ["Alex’s MacBook Pro"], writer: "Alex’s MacBook Pro")
+              == "1 mirror came from Alex’s MacBook Pro. 1 mirror was the same on both and is now one. Alex’s MacBook Pro does the writing.",
+              "in words: \(news?.text(others: ["Alex’s MacBook Pro"], writer: "Alex’s MacBook Pro") ?? "nil")")
+        let after = phone
+        phone.sync(&cloud, at: t0 + 20)
+        check(SyncNews(before: after.config, state: after.state, after: phone.config, state: phone.state) == nil, "and nothing the next time")
+
+        let record = phone.record(.iPhone, registered: t0, seen: t0)
+        check(Runner.coverage(record, config: phone.config, names: phone.state.names) == "Has 2 of the 3 calendars in use", "what a phone without the work account can do")
+        check(Runner.coverage(mac.record(.mac, registered: t0, seen: t0), config: mac.config, names: mac.state.names) == nil, "a device with every calendar needs no remark")
+
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("cmk-sync-state-\(UUID().uuidString).json")
+        try? phone.state.save(to: url)
+        check(SyncState.load(from: url) == phone.state, "what a device remembers survives a restart")
+        try? FileManager.default.removeItem(at: url)
+        check(SyncState.load(from: url) == nil, "and none is none")
+    }
+
     print("iCloud sync, two devices:")
     do {
         var cloud: [String: Data] = [:]

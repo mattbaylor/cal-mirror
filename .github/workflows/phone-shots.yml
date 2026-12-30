@@ -1,0 +1,62 @@
+name: phone-shots
+
+# The iPhone app's rule and iCloud screens, photographed in a simulator from an
+# invented setup. For looking at a change from somewhere without a Mac.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'apple/ios/**'
+      - 'apple/Shared/*.swift'
+      - 'apple/tools/shoot-phone.sh'
+      - '.github/workflows/phone-shots.yml'
+
+concurrency:
+  group: phone-shots-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  shots:
+    name: iPhone screenshots
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select the newest release Xcode (27.1 or later)
+        run: .github/select-xcode.sh
+      - name: Install xcodegen
+        run: command -v xcodegen || brew install xcodegen
+      # Before the boot: xcodebuild aimed at a simulator that had just booted
+      # never came back.
+      - name: Build
+        working-directory: apple/ios
+        run: |
+          xcodegen generate
+          xcodebuild -project CalMirror.xcodeproj -scheme CalMirror \
+            -configuration Debug -destination 'generic/platform=iOS Simulator' ARCHS="$(uname -m)" \
+            -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGN_IDENTITY=- -quiet build
+      - name: Photograph
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          UDID=$(python3 apple/tools/pick-sim.py "iPhone 17 Pro")
+          [ -n "$UDID" ] || { echo "no iOS simulator available on this runner"; exit 1; }
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID"
+          apple/tools/shoot-phone.sh "$UDID" "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/CalMirror.app" "$RUNNER_TEMP/shots"
+      - name: Shut the simulator down
+        if: always()
+        timeout-minutes: 2
+        continue-on-error: true
+        run: xcrun simctl shutdown all
+      - name: Upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phone-screenshots
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: error
