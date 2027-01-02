@@ -44,7 +44,7 @@ until all three are done, and stops if a build comes out signed without iCloud.
 2. **asc-apply.yml**, version `2.2`, build `21`, nothing ticked. Read the plan.
    It should create the German listing (`de-DE`), which is new.
 3. The same with `apply`. Then, with Matt's OK, with `submit`.
-4. Once submitted: `git apply notes/release-2.2-site.patch`, put the date in
+4. Once submitted: `git apply --3way notes/release-2.2-site.patch`, put the date in
    place of `DATE` and `DATUM`, and merge. Not before: a push to `main` that
    touches `site/` publishes it. The patch holds the changelog entries and the
    privacy page's section on iCloud, in both languages, and takes back "no

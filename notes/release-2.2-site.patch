@@ -1,5 +1,5 @@
 diff --git a/site/askwhen.html b/site/askwhen.html
-index b1614e9..b140f9b 100644
+index 17ff231..db3cd29 100644
 --- a/site/askwhen.html
 +++ b/site/askwhen.html
 @@ -85,7 +85,7 @@
@@ -12,7 +12,7 @@ index b1614e9..b140f9b 100644
    </section>
  
 diff --git a/site/blog/when-are-you-free.html b/site/blog/when-are-you-free.html
-index 8a29efe..bffc3c9 100644
+index e23b4db..c651369 100644
 --- a/site/blog/when-are-you-free.html
 +++ b/site/blog/when-are-you-free.html
 @@ -81,7 +81,7 @@
@@ -25,7 +25,7 @@ index 8a29efe..bffc3c9 100644
  
    <h2>What this doesn&rsquo;t fix</h2>
 diff --git a/site/changelog.html b/site/changelog.html
-index bc0a56c..bc9b7d2 100644
+index 52aafef..f4225c0 100644
 --- a/site/changelog.html
 +++ b/site/changelog.html
 @@ -24,6 +24,44 @@
@@ -74,7 +74,7 @@ index bc0a56c..bc9b7d2 100644
      <div class="relhead"><h2>2.0.3</h2><span class="tag">In review</span><span class="date">submitted 27 December 2026</span></div>
  
 diff --git a/site/de/askwhen.html b/site/de/askwhen.html
-index 5c527cd..0b57300 100644
+index 2c70709..fc12632 100644
 --- a/site/de/askwhen.html
 +++ b/site/de/askwhen.html
 @@ -86,8 +86,8 @@
@@ -89,7 +89,7 @@ index 5c527cd..0b57300 100644
  
    <section>
 diff --git a/site/de/blog/when-are-you-free.html b/site/de/blog/when-are-you-free.html
-index 4162217..e909c5a 100644
+index c5b2e3c..95187b0 100644
 --- a/site/de/blog/when-are-you-free.html
 +++ b/site/de/blog/when-are-you-free.html
 @@ -82,8 +82,8 @@
@@ -104,7 +104,7 @@ index 4162217..e909c5a 100644
  
    <h2>Was das nicht löst</h2>
 diff --git a/site/de/changelog.html b/site/de/changelog.html
-index 5ce5dcf..717ccf6 100644
+index 7c53e3f..91417a4 100644
 --- a/site/de/changelog.html
 +++ b/site/de/changelog.html
 @@ -25,6 +25,48 @@
@@ -157,7 +157,7 @@ index 5ce5dcf..717ccf6 100644
      <div class="relhead"><h2>2.0.3</h2><span class="tag">In Prüfung</span><span class="date">eingereicht am 27. Dezember 2026</span></div>
  
 diff --git a/site/de/index.html b/site/de/index.html
-index 516ed68..ff6fa73 100644
+index b178f09..f752ae9 100644
 --- a/site/de/index.html
 +++ b/site/de/index.html
 @@ -4,7 +4,7 @@
@@ -167,7 +167,7 @@ index 516ed68..ff6fa73 100644
 -<meta name="description" content="Calendar Mirror hält eine Kopie eines Kalenders in einem anderen — auf iPhone, iPad und Mac. Eine Richtung. Beide Kalender liegen schon auf deinem Gerät, nichts verlässt es. 2,99 € einmalig, oder kostenlos aus dem Quellcode.">
 +<meta name="description" content="Calendar Mirror hält eine Kopie eines Kalenders in einem anderen — auf iPhone, iPad und Mac. Eine Richtung. Beide Kalender liegen schon auf deinem Gerät, nichts wird an uns gesendet. 2,99 € einmalig, oder kostenlos aus dem Quellcode.">
  <link rel="preload" href="../fonts/Figtree.woff2" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="../site.css?v=20260918a">
+ <link rel="stylesheet" href="../site.css?v=20270101a">
  <link rel="stylesheet" href="../home.css?v=20260922a">
 @@ -14,7 +14,7 @@
  <link rel="alternate" hreflang="de" href="https://calendarmirror.com/de/">
@@ -188,7 +188,7 @@ index 516ed68..ff6fa73 100644
        <a class="button" href="https://apps.apple.com/de/app/cal-mirror/id6787358036">Im App Store laden</a>
        <p class="small">2,99 € einmalig, für iPhone, iPad und Mac.</p>
 diff --git a/site/de/privacy.html b/site/de/privacy.html
-index 7cdf1eb..5a62f09 100644
+index 2cb1449..828a256 100644
 --- a/site/de/privacy.html
 +++ b/site/de/privacy.html
 @@ -7,7 +7,7 @@
@@ -260,7 +260,7 @@ index 7cdf1eb..5a62f09 100644
       nach einer Zeit fragen kann. Diese Seite braucht einen Server, und dieser Abschnitt ist alles,
       was dieser Server mit Daten tut. Der Entwurf heißt <em>totes Postfach</em>: Dein Gerät ermittelt,
 diff --git a/site/index.html b/site/index.html
-index f7b51cd..3bf706c 100644
+index 6a387a9..dcbb7d5 100644
 --- a/site/index.html
 +++ b/site/index.html
 @@ -4,7 +4,7 @@
@@ -270,7 +270,7 @@ index f7b51cd..3bf706c 100644
 -<meta name="description" content="Calendar Mirror keeps a one-way copy of one calendar inside another, on iPhone, iPad and Mac. Both calendars are already on your device; nothing leaves it. $2.99 once, or free from source.">
 +<meta name="description" content="Calendar Mirror keeps a one-way copy of one calendar inside another, on iPhone, iPad and Mac. Both calendars are already on your device; nothing is sent to us. $2.99 once, or free from source.">
  <link rel="preload" href="fonts/Figtree.woff2" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="site.css?v=20260918a">
+ <link rel="stylesheet" href="site.css?v=20270101a">
  <link rel="stylesheet" href="home.css?v=20260922a">
 @@ -14,7 +14,7 @@
  <link rel="alternate" hreflang="de" href="https://calendarmirror.com/de/">
@@ -291,7 +291,7 @@ index f7b51cd..3bf706c 100644
        <a class="button" href="https://apps.apple.com/us/app/cal-mirror/id6787358036">Get it on the App Store</a>
        <p class="small">$2.99 once, for iPhone, iPad and Mac.</p>
 diff --git a/site/privacy.html b/site/privacy.html
-index 594fc85..cf67239 100644
+index 5dc14e5..b830fd3 100644
 --- a/site/privacy.html
 +++ b/site/privacy.html
 @@ -7,7 +7,7 @@
