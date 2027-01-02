@@ -164,6 +164,24 @@ html[data-platform="ios"] .mac-only, html[data-platform="mac"] .ios-only{display
 .frame.phone .notch{position:absolute;z-index:2;top:10px;left:50%;transform:translateX(-50%);width:34%;height:22px;border-radius:12px;background:#0F1A2B}
 @media (prefers-color-scheme: dark){ .frame.phone{background:#2A3547} .frame.phone .notch{background:#2A3547} }
 
+/* The Ko-fi link: a quiet pill in the site's blue, so it never competes with
+   the App Store button. A plain link rather than Ko-fi's widget, which loads a
+   script, an image and a Google font from other hosts on every visit; the CSP
+   refuses those, and so does the promise above. */
+.kofi{
+  display:inline-flex;align-items:center;gap:.5em;padding:.4em .95em;border-radius:999px;
+  background:var(--soft);border:1px solid var(--rule);color:var(--link);
+  font-size:15px;font-weight:600;line-height:1.4;text-decoration:none;white-space:nowrap;
+  transition:border-color .15s ease;
+}
+.kofi::before{
+  content:"";width:1.25em;height:1.25em;flex:none;background:currentColor;
+  --cup:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M2 5h15.5a4.5 4.5 0 0 1 0 9H17a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5zm15 2.2v4.6h.5a2.3 2.3 0 0 0 0-4.6zM9.5 15.2l3.4-3.4a2.1 2.1 0 0 0-3-3l-.4.4-.4-.4a2.1 2.1 0 0 0-3 3z'/%3E%3C/svg%3E");
+  -webkit-mask:var(--cup) center/contain no-repeat;mask:var(--cup) center/contain no-repeat;
+}
+.kofi:hover{text-decoration:none;border-color:currentColor}
+p > .kofi{margin-top:.7em}
+
 footer.site{
   border-top:1px solid var(--rule);margin-top:6rem;padding-top:1.6rem;
   display:flex;justify-content:space-between;flex-wrap:wrap;gap:.6rem 2rem;
@@ -172,6 +190,8 @@ footer.site{
 footer.site nav{display:flex;flex-wrap:wrap;gap:.2rem 1.4rem}
 footer.site a{color:var(--muted);text-decoration:none}
 footer.site a:hover{color:var(--ink);text-decoration:underline}
+footer.site .colophon{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem 1.2rem}
+footer.site a.kofi,footer.site a.kofi:hover{color:var(--link);text-decoration:none}
 
 @media (prefers-reduced-motion: reduce){
   *{transition:none !important;animation:none !important}
