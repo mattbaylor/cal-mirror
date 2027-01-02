@@ -1,7 +1,25 @@
-Bereit für Regeln auf dem Mac.
+Regeln tragen deine Zeit in den Kalender ein, und eine Konfiguration gilt für alle deine Geräte.
 
-Calendar Mirror kann auf dem Mac jetzt Termine nach Regeln eintragen: jeder zweite Freitag frei, ein Fokusblock, die Mittagspause. Hält eine Regel ihre Termine aus deinen Kopien oder aus AskWhen.me heraus, lassen iPhone und iPad sie jetzt ebenfalls weg.
+REGELN
+
+Eine Regel trägt an den Tagen, die du wählst, einen Termin ein, so weit im Voraus, wie du willst. Fang mit einer Vorlage unter + an: ein freier Tag jede Woche, jeder zweite Freitag frei, ein Fokusblock, die Mittagspause, eine ganztägige Markierung. Oder beginne mit einer leeren Regel.
+
+• Sieh dir die nächsten acht Wochen an, bevor du eine Regel einschaltest, und überspring einzelne Tage.
+• Lass Tage rund um einen Feiertag aus oder Zeiten, die schon belegt sind.
+• Halte die Termine einer Regel aus deinen Kopien heraus, aus AskWhen.me oder aus beidem.
+• Lass dich ein paar Tage, bevor ein Termin eingetragen wird, benachrichtigen – mit einer Taste zum Überspringen.
+• Löschst du einen Termin, den eine Regel eingetragen hat, bleibt er gelöscht.
+
+Neue Regeln sind zunächst ausgeschaltet.
+
+EINMAL EINRICHTEN, ÜBERALL HABEN
+
+Paare, Regeln und die Einstellungen deiner Anfrageseite kommen jetzt über deine eigene iCloud auf iPhone, iPad und Mac. Was du auf einem Gerät einrichtest, haben auch die anderen.
+
+• Es schreibt immer nur ein Gerät in deine Kalender, damit nichts doppelt kopiert wird. Ein Mac hat Vorrang; ist er zwei Stunden weg, übernimmt das nächste Gerät.
+• Schon auf mehreren Geräten eingerichtet? Die Konfigurationen werden zusammengeführt, und aus zwei gleichen Paaren wird eines.
+• Ein Gerät kann auch für sich bleiben: Schalte das Teilen in seinen iCloud-Einstellungen aus.
 
 AUSSERDEM: DEINE ASKWHEN.ME-SEITE IST KOSTENLOS
 
-Eine AskWhen.me-Anfrageseite ist jetzt in Calendar Mirror enthalten, ohne Abo und ohne Testphase, die abläuft. Dein eigener Name auf askwhen.me und deine eigene Domain sind Upgrades und kosten weniger als bisher. AskWhen.me bleibt aus, und die App stellt keinerlei Netzwerkanfrage, bis du es einschaltest.
+Eine AskWhen.me-Anfrageseite ist jetzt in Calendar Mirror enthalten, ohne Abo und ohne Testphase, die abläuft. Dein eigener Name auf askwhen.me und deine eigene Domain sind Upgrades und kosten weniger als bisher. AskWhen.me bleibt aus, und nichts wird dorthin gesendet, bis du es einschaltest.

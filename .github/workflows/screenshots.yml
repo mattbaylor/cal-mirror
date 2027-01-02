@@ -22,10 +22,23 @@ on:
         description: Simulator to use
         default: iPhone 17 Pro
         type: string
+      setup:
+        description: Instead, the rule and iCloud screens, kept in apple/design/shots on this branch
+        type: boolean
+        default: false
 
 jobs:
+  setup:
+    if: inputs.setup
+    permissions:
+      contents: write
+    uses: ./.github/workflows/phone-shots.yml
+    with:
+      keep: true
+
   shots:
     name: request-page screenshots
+    if: ${{ !inputs.setup }}
     # Not MAC_RUNNER: that Mac has 8 GB, and this job is the one that swamps a
     # small machine. Its own variable, and only when started by hand, so trying it
     # there is a separate decision (notes/local-runner.md).

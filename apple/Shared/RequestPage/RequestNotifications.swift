@@ -35,11 +35,7 @@ enum RequestNotifications {
             intentIdentifiers: [],
             options: [])
         // This replaces the whole set, so every kind the app has goes in.
-        #if os(macOS)
         UNUserNotificationCenter.current().setNotificationCategories([category, RuleNotifications.category])
-        #else
-        UNUserNotificationCenter.current().setNotificationCategories([category])
-        #endif
     }
 
     /// Asked for at the end of setup, with the consequence stated — the
@@ -139,13 +135,11 @@ final class RequestNotificationDelegate: NSObject, ObservableObject, UNUserNotif
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter,
                                             didReceive response: UNNotificationResponse) async {
         let info = response.notification.request.content.userInfo
-        #if os(macOS)
         if let rule = info["ruleID"] as? String, let day = (info["ruleDay"] as? String).flatMap({ CalendarDay($0) }) {
             // “Keep”, or a tap, changes nothing: the event is coming anyway.
             if response.actionIdentifier == RuleNotifications.skipId { await skip(rule, day) }
             return
         }
-        #endif
         guard let id = info["requestID"] as? String ?? info["conflictRequestID"] as? String else { return }
         await handle(action: response.actionIdentifier, requestID: id)
     }
@@ -161,9 +155,7 @@ final class RequestNotificationDelegate: NSObject, ObservableObject, UNUserNotif
                                             willPresent notification: UNNotification) async
         -> UNNotificationPresentationOptions { [.banner, .list, .sound] }
 
-    #if os(macOS)
     private func skip(_ rule: String, _ day: CalendarDay) async { await store?.skipRuleDay(rule, day) }
-    #endif
 
     private func handle(action: String, requestID: String) async {
         guard let store else { return }

@@ -10,12 +10,12 @@ enum RequestCopy {
     enum DormantRow {
         static let title = "Request page"
         static let off = "Off"
-        static let blurb = "Let people ask you for a time. Nothing leaves this Mac until you turn it on."
-        static let blurbPhone = "Let people ask you for a time. Nothing leaves this iPhone until you turn it on."
+        static let blurb = "Let people ask you for a time. This Mac sends nothing to AskWhen.me until you turn it on."
+        static let blurbPhone = "Let people ask you for a time. This iPhone sends nothing to AskWhen.me until you turn it on."
         static let inKeychain = "askwhen.me/%@ is yours — its key is in your iCloud Keychain. Reconnect this device and the page keeps that address."
         static let carryOn = "Reconnect"
         /// The one-liner names the device it is running on, because
-        /// "nothing leaves this device" is the promise and it reads as
+        /// "sends nothing until you turn it on" is the promise and it reads as
         /// boilerplate when the device is abstract.
         static var blurbForPlatform: String {
             #if os(macOS)
@@ -38,7 +38,7 @@ enum RequestCopy {
             Feature(symbol: "lock.shield", headline: "The server never sees your calendar", line: "It holds the times you offer and the requests that come in. Nothing else."),
             Feature(symbol: "checkmark.circle", headline: "Nothing lands until you accept", line: "Every request comes to this device, and you answer it here."),
         ]
-        static let footnote = "Setup is free and stays on this device. A page on AskWhen.me is free too, because you have Calendar Mirror."
+        static let footnote = "Setup is free and stays on your own devices. A page on AskWhen.me is free too, because you have Calendar Mirror."
         static let primary = "Continue"
         static let secondary = "Not now"
     }

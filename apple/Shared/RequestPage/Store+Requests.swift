@@ -16,8 +16,7 @@ extension Store {
         var page = requestPage
         do {
             guard let collected = try await requestCoordinator().collect(page: &page) else { return }
-            requestPage = page
-            save()
+            remember(page)
 
             // Only what is new. A 304 is handled above, but a queue that
             // changed for another reason — one request answered, three still
@@ -30,12 +29,13 @@ extension Store {
                 // say so. A conflict stays in the queue and gets the sheet,
                 // as a public request would — the consent was to a clear
                 // time, not to a double booking.
-                if request.personal, let outcome = await acceptIfClear(request) {
+                if request.personal, answersPersonalLinks, let outcome = await acceptIfClear(request) {
                     RequestNotifications.postOutcome(outcome, for: request, zone: zone)
                     if case .accepted = outcome { remaining.removeAll { $0.id == request.id }; continue }
                     if case .conflict = outcome { continue }   // the sheet is up; no second notification
                 }
-                RequestNotifications.post(request, zone: zone)
+                // The device that can answer it says so.
+                if canAccept || duties?.requestPage == nil { RequestNotifications.post(request, zone: zone) }
             }
             // Anything that left the queue was answered elsewhere; its
             // notification is now a button that would do nothing.
@@ -57,11 +57,11 @@ extension Store {
     /// tells nobody — it becomes the sheet.
     @discardableResult
     func accept(_ request: IncomingRequest) async -> AcceptOutcome? {
+        guard canAccept else { return nil }
         var page = requestPage
         do {
             let outcome = try await requestCoordinator().accept(request, page: &page)
-            requestPage = page
-            save()
+            remember(page)
             switch outcome {
             case .accepted:
                 finish(request)
@@ -90,8 +90,7 @@ extension Store {
         var page = requestPage
         do {
             let outcome = try await requestCoordinator().acceptIfClear(request, page: &page)
-            requestPage = page
-            save()
+            remember(page)
             if case .conflict(let alternatives) = outcome {
                 conflict = RequestConflict(request: request, alternatives: alternatives,
                                            landed: landed(on: request.slot), zone: zone)
@@ -112,13 +111,11 @@ extension Store {
         do {
             try await requestCoordinator().decline(request, page: &page)
         } catch {
-            requestPage = page
-            save()
+            remember(page)
             if conflict?.id == request.id { conflict = nil }
             return
         }
-        requestPage = page
-        save()
+        remember(page)
         finish(request)
         RequestNotifications.postDeclined(request)
     }
@@ -127,10 +124,10 @@ extension Store {
     /// purpose — the owner has just been shown the clash and said to do it
     /// anyway, and asking again would be asking the same question twice.
     func acceptAnyway(_ request: IncomingRequest) async {
+        guard canAccept else { return }
         var page = requestPage
         _ = try? await requestCoordinator().accept(request, page: &page, overridingConflict: true)
-        requestPage = page
-        save()
+        remember(page)
         finish(request)
     }
 

@@ -2,16 +2,22 @@ import SwiftUI
 import CalMirrorKit
 
 // The rule editor's groups, as bare form rows like the mirror's in
-// `MirrorForm`, so the caller owns the containers. Only the Mac app shows them
-// in 2.1; the iPhone gets the same ones with 2.2.
+// `MirrorForm`, so the caller owns the containers.
 
 /// Name, calendar and title: what every rule needs.
 struct RuleBasics: View {
     @Binding var rule: Rule
     let calendars: [CalendarInfo]
+    /// See `Store.isMissing`.
+    var isMissing: (CalRef) -> Bool = { _ in false }
 
     var body: some View {
-        TextField("Name", text: $rule.name)
+        LabeledField("Name", text: $rule.name)
+        if isMissing(rule.target) { MissingCalendarRow(label: "Calendar", ref: rule.target) } else { picker }
+        LabeledField("Event title", text: $rule.title, prompt: rule.name)
+    }
+
+    private var picker: some View {
         Picker("Calendar", selection: Binding(
             get: { rule.target.resolve(in: calendars)?.identifier ?? "" },
             set: { id in
@@ -26,7 +32,93 @@ struct RuleBasics: View {
             Text("— choose —").tag("")
             ForEach(calendars.filter(\.writable)) { Text($0.label).tag($0.identifier) }
         }
-        TextField("Event title", text: $rule.title, prompt: Text(rule.name))
+    }
+}
+
+/// A text field that keeps its label once it is filled in. The Mac's grouped
+/// form does that by itself; the iPhone's shows only the text.
+struct LabeledField: View {
+    let label: String
+    @Binding var text: String
+    let prompt: String
+    init(_ label: String, text: Binding<String>, prompt: String = "") {
+        self.label = label; self._text = text; self.prompt = prompt
+    }
+
+    var body: some View {
+        #if os(macOS)
+        TextField(label, text: $text, prompt: prompt.isEmpty ? nil : Text(prompt))
+        #else
+        LabeledContent(label) {
+            TextField(label, text: $text, prompt: Text(prompt)).multilineTextAlignment(.trailing)
+        }
+        #endif
+    }
+}
+
+/// The first row above the dates of a rule that is off: what they are not.
+struct RulePreviewNote: View {
+    let rule: Rule
+    let placed: Int
+
+    var body: some View {
+        if let p = RuleSummary.preview(rule, placed: placed) {
+            HStack(spacing: 12) {
+                Image(systemName: "eye").foregroundStyle(.tint)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(p.title).fontWeight(.semibold)
+                    Text(p.detail).font(.caption).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .accessibilityElement(children: .combine)
+            #if os(macOS)
+            .listRowBackground(Color.accentColor.opacity(0.1))
+            #else
+            .listRowBackground(ZStack {
+                Color(uiColor: .secondarySystemGroupedBackground)
+                Color.accentColor.opacity(0.1)
+            })
+            #endif
+        }
+    }
+}
+
+extension RuleOccurrence {
+    var isComing: Bool {
+        switch status {
+        case .placed, .due, .pending: return true
+        default: return false
+        }
+    }
+
+    var icon: String {
+        switch status {
+        case .placed: return "checkmark.circle.fill"
+        case .due, .pending: return "circle.dotted"
+        case .conflict: return "exclamationmark.circle.fill"
+        default: return "minus.circle"
+        }
+    }
+
+    var tint: Color {
+        switch status {
+        case .placed: return .green
+        case .conflict: return .orange
+        default: return .secondary
+        }
+    }
+}
+
+/// What removing a rule takes with it.
+enum RuleRemoval {
+    static func button(_ upcoming: Int) -> String {
+        upcoming == 0 ? "Remove Rule" : upcoming == 1 ? "Remove Rule and Event" : "Remove Rule and Events"
+    }
+    static func message(_ upcoming: Int) -> String {
+        upcoming == 0 ? "It has no upcoming events. Past ones stay."
+            : upcoming == 1 ? "Its 1 upcoming event will be deleted. Past ones stay."
+            : "Its \(upcoming) upcoming events will be deleted. Past ones stay."
     }
 }
 

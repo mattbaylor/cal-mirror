@@ -176,6 +176,18 @@ build_target() {
     exit 1
   fi
 
+  # A build signed without these still runs: it just shows nothing about iCloud,
+  # or can't reach AskWhen.me from the Mac's sandbox. So it is checked here.
+  local need ents
+  ents="$(codesign -d --entitlements - --xml "$app" 2>/dev/null)"
+  for need in com.apple.developer.ubiquity-kvstore-identifier \
+      $([ "$platform" = mac ] && echo com.apple.security.network.client); do
+    case "$ents" in
+      *"$need"*) ;;
+      *) echo "ERROR: $(basename "$app") is signed without $need." >&2; exit 1 ;;
+    esac
+  done
+
   echo "==> Exporting $scheme with the Apple Distribution certificate"
   write_export_options "$opts" "$profile" "$platform"
   "$XCB" -exportArchive -archivePath "$archive" -exportOptionsPlist "$opts" \

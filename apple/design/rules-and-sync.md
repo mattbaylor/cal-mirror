@@ -9,6 +9,9 @@ proposal, not a description of what runs.
 | **2.1** | Scheduled rules, in the Mac app only | Rules on one device need no runner. Serves the 4×10 case first and checks the Exchange risk early. |
 | **2.2** | iCloud sync of the whole configuration, one runner, rules on iPhone | The riskiest change (migrating every config). It gets its own release, shaped by real use of 2.1. |
 
+2.1 was built and put on TestFlight, but never went to the store: on 30 December
+2026 Matt chose to go straight to 2.2.
+
 ---
 
 ## Why, in one example
@@ -265,8 +268,8 @@ collects requests. Every device can edit.
   retired id. The normal sweep wouldn't, since it only touches its own
   mirror's copies.
 - 2.1 rules and rule state on the Mac upload as they are.
-- AskWhen.me: the publish key moves to iCloud Keychain
-  (`kSecAttrSynchronizable`) in `KeychainTokenStore`. StoreKit entitlements are
+- AskWhen.me: the publish key is in iCloud Keychain already, since 2.0
+  (`KeychainTokenStore`). StoreKit entitlements are
   already tied to the Apple ID.
 
 ### Rules on iPhone
@@ -274,17 +277,74 @@ collects requests. Every device can edit.
 The 2.1 rule editor, preview and presets, in `Shared/` so both apps use the same
 forms. The iPhone runs rules only when it is the runner.
 
+### Changed while building, 30 December 2026
+
+The core is in `apple/Sources/CalMirrorKit/Sync/`. Where it differs from the
+text above, this is what it does, and why:
+
+- **Calendars match by title and account, strictly** (`CalendarNames`). The
+  existing `resolve` falls back to the title alone. Across devices that is
+  dangerous: "Calendar" is on every phone, and a phone standing in for the Mac
+  with the wrong one would copy private events into a shared calendar. A
+  calendar with no match says "Not on this iPhone", and the owner can say which
+  one it is. That link stays on the device and is not an edit.
+- **A device never writes its own name for a calendar back.** One Google account
+  can be `me@example.com` on the Mac and "Gmail" on the iPhone. With plain
+  pinning the two would overwrite each other forever. A calendar keeps the name
+  it was first shared under. A new *title* still travels.
+- **A deletion has to be stated** (`SyncState.delete`). A config that could not
+  be read decodes as empty, and inferring deletions from that would clear every
+  device. An item that is only missing is put back.
+- **What a device had before it joined counts as older than any edit.** The two
+  items there is only one of have rules of their own: a paused phone does not
+  pause a running Mac, and a Request Page still being set up does not replace a
+  live one.
+- **Merged duplicates hand their copies over.** Instead of a list of retired ids
+  and a cleanup pass, the deleted mirror's record names the one kept, and
+  `syncAll` treats the old copies as that mirror's own. The normal reconcile
+  restamps them and removes twins. Two mirrors of one pair are merged only
+  within a day of joining; later, a second one is deliberate.
+- **A rule deleted on a device without its calendar** leaves its upcoming events
+  to the device that runs it (`deleteAndSweep`).
+- **Only a device with every blocking calendar publishes the Request Page.** One
+  that lacked the work calendar would offer times that are taken.
+- **`lastSeen` is written every 15 minutes at most.** iCloud limits how often an
+  app may write.
+- **Publishing is not the writing device's job alone.** The app publishes when a
+  personal link is made, on whichever device makes it. Any device with every
+  blocking calendar may, and one without them neither publishes nor offers
+  times.
+- **A device waits a minute before taking over.** One that was closed for a day
+  opens on what iCloud held a day ago, by which the Mac looks long gone.
+- **Without the entitlement the app works alone**, and shows nothing about
+  iCloud. So the code can be merged before the signing is in place.
+- **A device can opt out** in its settings, and then works alone as before.
+
+One case is left as it is: A to B on the Mac and B to A on the iPhone, each set
+up alone, become a reverse pair after the merge, and the engine refuses both
+with the message it already has.
+
 ### Tests (`cmk-check`)
 
 Merge and tombstones, choosing the runner (including handover and stale
 devices), collapsing duplicate mirrors, matching calendars by title and account.
 
-### Open in 2.2
+### Request collection while the Mac sleeps
 
-- **Request collection while the Mac sleeps.** Today the iPhone collects
-  AskWhen.me requests in background refresh. With a runner, requests wait until
-  the Mac wakes or the 2-hour takeover. The alternative is letting any device
-  collect, with the accepted event's marker preventing a double write.
+Every device keeps collecting requests, as in 2.0. A device can accept one only
+if it has every calendar the page uses, since accepting checks them all, and
+only the writing device answers personal links by itself. Waiting up to two hours for a
+takeover would be a step back from what the iPhone does today, and the accepted
+event's marker already stops a second write.
+
+### Before 2.2 can be signed
+
+`com.apple.developer.ubiquity-kvstore-identifier` on both apps needs iCloud
+(key-value storage) switched on for the App ID, two new App Store profiles, and
+the `APPLE_IOS_PROFILE` and `APPLE_MAC_PROFILE` secrets replaced with them.
+Switching it on invalidates the current profiles, so not while a 2.0.x build may
+still have to be made. The entitlement is in the Release build, so a release from
+a branch that has it fails until the new profiles are in place.
 
 ---
 

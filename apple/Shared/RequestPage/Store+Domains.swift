@@ -162,12 +162,12 @@ extension Store {
 
     @discardableResult
     func publishIfNeeded() async throws -> PublishOutcome {
+        guard missingBlocking.isEmpty else { return .notReady }
         var page = requestPage
         let outcome: PublishOutcome
         do { outcome = try await requestCoordinator().publishIfNeeded(page: &page) }
         catch RequestPageError.pageGone { forgetGonePage(); throw RequestPageError.pageGone }
-        requestPage = page
-        save()
+        remember(page)
         return outcome
     }
 }

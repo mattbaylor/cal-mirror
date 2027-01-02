@@ -204,7 +204,7 @@ FRAMES = [
          shot=dict(iphone="ios-detail-light.png", ipad="ipad-detail.png"),
          crop=dict(iphone=(0, 0, 1206, 1240), ipad=(0, 0, 2064, 1235)),
          # The Mac's list and a pair's settings are one window, shown in frame 2,
-         # so this slot is the Mac's own: rules, from 2.1.
+         # so this slot is the Mac's own: rules.
          mac_swap=dict(kind="shot", grad=G_TEAL,
                        head="Your day off, on the calendar weeks ahead.",
                        sub="A rule places it, and leaves out the weeks you say. See each date first.",
@@ -222,8 +222,14 @@ FRAMES = [
          shot=dict(iphone="ios-detail-light.png", ipad="ipad-detail.png", mac="mac-selection-light.png"),
          crop=dict(iphone=(0, 1395, 1206, 1905), ipad=(0, 560, 2064, 1235)),
          mac_crop=(0, 0, 940, 880)),
-    # 6 — tags: the last of the mirror features, so the copy story finishes before 2.0 starts
-    dict(mac_swap=dict(kind="icons", grad=G_DEEP,
+    # 6 — tags: the last of the mirror features, so the copy story finishes before 2.0 starts.
+    # The iPhone shows a rule here (the Mac does in 3); the iPad has no capture of one.
+    dict(iphone_swap=dict(kind="shot", grad=G_DEEP,
+                          head="Your day off, on the calendar weeks ahead.",
+                          sub="A rule places it, and leaves out the weeks you say. See each date first.",
+                          shot=dict(iphone="ios-rule-light.png"),
+                          crop=dict(iphone=(0, 200, 1206, 2640))),
+         mac_swap=dict(kind="icons", grad=G_DEEP,
                        head="Five faces, one glance.",
                        sub="The menu-bar icon wears the expression that matches what is happening.",
                        icons=[("ok", "All good"), ("degraded", "Behind"), ("failing", "Broken"),
@@ -273,7 +279,7 @@ FRAMES = [
                         items=["Your device works out which times to offer and sends only those",
                                "Someone picks one; the request comes to your device",
                                "Nothing lands in your calendar until you accept",
-                               "Off by default — no network request until you turn it on",
+                               "Off by default — nothing is sent to it until you turn it on",
                                "One page is free with Calendar Mirror"]),
          mac_swap=dict(kind="list", grad=G_WARM, fg="ink", brand=True,
                        head="A request page whose server never sees your calendar.",
@@ -281,12 +287,12 @@ FRAMES = [
                        items=["Your Mac works out which times to offer and sends only those",
                               "Someone picks one; the request comes to your Mac",
                               "Nothing lands in your calendar until you accept",
-                              "Off by default — no network request until you turn it on",
+                              "Off by default — nothing is sent to it until you turn it on",
                               "One page is free with Calendar Mirror"])),
     # 10
     dict(kind="list", grad=G_DARK,
          head="No account. No server — until you turn one on.",
-         sub="It works through the calendars already set up on your device, and makes no network request until you turn on AskWhen.me.",
+         sub="It works through the calendars already set up on your device. Your setup syncs in your own iCloud, never to us.",
          items=["Nothing to sign up for, no password to hand over",
                 "No analytics, no tracking, no telemetry",
                 "Open source, MIT licensed",

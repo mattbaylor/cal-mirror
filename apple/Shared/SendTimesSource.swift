@@ -53,12 +53,13 @@ extension Store {
     /// no page. This is the one place "Send times" touches the network, and
     /// only when the owner opted in — a page that is not on mints nothing.
     func sendTimesLine() async -> String? {
-        guard access, !fixture else { return nil }
+        // Without a calendar that is on another device only, some of these
+        // times would be taken.
+        guard access, !fixture, missingBlocking.isEmpty else { return nil }
         var link = SendTimesSource.publicLink(config)
         var page = requestPage
         if page.isReady, let minted = try? await requestCoordinator().mintLink(page: &page) {
-            requestPage = page
-            save()
+            remember(page)
             link = minted.display
         }
         return SendTimesSource.text(config: config, engine: engine, calendars: calendars, link: link)

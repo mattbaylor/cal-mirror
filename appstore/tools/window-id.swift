@@ -12,4 +12,6 @@ for w in list {
           let id = w[kCGWindowNumber as String] as? Int else { continue }
     print(id); exit(0)
 }
+fputs(list.filter { ($0[kCGWindowOwnerName as String] as? String) == args[1] }
+    .compactMap { $0[kCGWindowName as String] as? String }.joined(separator: " | "), stderr)
 exit(1)

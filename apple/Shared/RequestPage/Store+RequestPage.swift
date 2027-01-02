@@ -30,6 +30,20 @@ extension Store {
                 set: { self.requestPage = $0; self.save() })
     }
 
+    /// Keep what a call to the service noted on the page. Only that: the call
+    /// took a while, and the page may have been edited since, here or on
+    /// another device.
+    func remember(_ page: RequestPageConfig) {
+        guard var now = config.requestPage, now.slug == page.slug else { return }
+        now.lastPublishedFingerprint = page.lastPublishedFingerprint
+        now.lastPublishedAt = page.lastPublishedAt
+        now.queueETag = page.queueETag
+        guard now != config.requestPage else { return }
+        config.requestPage = now
+        // On this device only; there is nothing to share.
+        persist()
+    }
+
     /// Whether the owner has ever engaged with this. Distinct from `enabled`:
     /// a page can be fully configured and still off, which is exactly the
     /// state someone who backs out of setup is left in.

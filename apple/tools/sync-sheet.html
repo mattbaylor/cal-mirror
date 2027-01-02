@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>iPhone rules and iCloud sync</title>
+<meta name="claude:search" content="Contact sheet of proposed iPhone and Mac screens for Calendar Mirror 2.2: calendar rules on the iPhone, and settings shared through iCloud with one device doing the writing. Drawn at true size, light and dark side by side, with a two-times blow-up.">
+<style>
+:root{color-scheme:light dark;--pg:light-dark(#dfe3ea,#07090d);--pi:light-dark(#10151f,#e8edf4);--pn:light-dark(#4b5767,#98a5b6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--pg);color:var(--pi);font:16px/1.5 -apple-system,BlinkMacSystemFont,Inter,'Segoe UI',Roboto,sans-serif;padding:36px clamp(16px,3vw,40px) 80px}
+h1{font-size:32px;line-height:1.1;margin:0 0 10px}h2{font-size:21px;margin:52px 0 4px}
+.n{color:var(--pn);max-width:70ch;margin:0 0 16px}.n b{color:var(--pi)}
+.two{display:flex;gap:28px;overflow-x:auto;padding:4px 4px 30px;align-items:flex-start}.two>*{flex:none}
+ol{max-width:72ch;padding-left:22px}li{margin:0 0 10px}
+.L{color-scheme:light;--g:#f2f2f7;--c:#fff;--s:#e2e2e6;--i:#000;--k:#6c6c72;--t:#007aff;--ok:#34c759;--warn:#ff9500;--bad:#ff3b30;--off:#e4e4e6;--ch:#c4c4c7;--bz:#1b1b1d;--menu:#fafafc}
+.D{color-scheme:dark;--g:#000;--c:#1c1c1e;--s:#333336;--i:#fff;--k:#98989f;--t:#0a84ff;--ok:#30d158;--warn:#ff9f0a;--bad:#ff453a;--off:#39393d;--ch:#5a5a5e;--bz:#3a3a3d;--menu:#2a2a2d}
+.ui{color:var(--i);font:17px/22px -apple-system,BlinkMacSystemFont,Inter,'Segoe UI',Roboto,sans-serif;letter-spacing:-.4px}
+.row{display:flex;gap:24px;align-items:flex-start}
+/* a 393-point iPhone */
+.ph{width:393px;background:var(--g);border-radius:48px;overflow:hidden;box-shadow:0 0 0 8px var(--bz),0 14px 36px #0005;padding-bottom:34px;margin:8px;position:relative}
+.sb{height:54px;display:flex;justify-content:space-between;align-items:center;padding:8px 32px 0;font-size:16px;font-weight:600}
+.nv{height:48px;display:flex;align-items:center;padding:0 16px;color:var(--t);position:relative}.nv b{position:absolute;inset:0;display:grid;place-items:center;color:var(--i);font-weight:600;pointer-events:none}.nv span:last-child{margin-left:auto;display:flex;gap:22px;font-size:21px}
+.big{font-size:34px;line-height:41px;font-weight:700;padding:2px 16px 10px}
+.h{font-size:13px;line-height:18px;color:var(--k);padding:18px 32px 6px;letter-spacing:-.1px}.f{font-size:13px;line-height:18px;color:var(--k);padding:7px 32px 0;letter-spacing:-.1px}
+.cd{background:var(--c);border-radius:12px;margin:0 16px;padding-left:16px}.h:empty{padding:9px}
+.r{min-height:44px;display:flex;align-items:center;gap:12px;padding:10px 16px 10px 0;border-bottom:.5px solid var(--s)}.r:last-child{border:0}
+.r>div{flex:1;min-width:0}.r small{display:block;font-size:13px;line-height:17px;color:var(--k);letter-spacing:-.1px}.r em{font-style:normal;color:var(--k);text-align:right}.r.go::after{content:"›";color:var(--ch);font-size:23px;line-height:18px;margin:-3px 0 0 -3px}
+.r svg{flex:none}.lk{color:var(--t)}.red{color:var(--bad)}.dim{color:var(--k)}
+.pv{background:color-mix(in srgb,var(--t) 10%,var(--c));margin-left:-16px;padding-left:16px;border-radius:12px 12px 0 0}
+.tg{width:51px;height:31px;border-radius:16px;background:var(--off);position:relative;flex:none;margin:-4px 0}.tg::after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 5px #0003}.tg.on{background:var(--ok)}.tg.on::after{left:22px}
+.pm{position:absolute;right:16px;top:98px;width:250px;background:var(--menu);border-radius:14px;box-shadow:0 12px 44px #0006;overflow:hidden}.pm p{margin:0;padding:11px 16px;border-bottom:.5px solid var(--s)}.pm p.hd{font-size:13px;color:var(--k);padding:8px 16px 6px}.pm p.brk{border-bottom:7px solid var(--s)}.pm p:last-child{border:0}
+.zoom{zoom:2;width:393px;background:var(--g);padding:14px 0;border-radius:10px}
+/* the Mac settings window and menu */
+.mac{font-size:13px;line-height:16px;letter-spacing:-.05px;--c:light-dark(#f7f7f7,#2c2c2c);--k:light-dark(#7a7a7e,#98989d)}
+.set{width:480px;background:light-dark(#fff,#242424);border-radius:12px;box-shadow:0 12px 34px #0005,0 0 0 1px light-dark(#c4c4c8,#4b4b4e);padding:0 20px 20px}.set .bar{height:44px;display:flex;align-items:center;gap:8px;font-weight:600}.set .bar i{width:12px;height:12px;border-radius:50%}.set .bar span{flex:1;text-align:center;margin-right:52px}
+.mac .cd{margin:0 0 6px;border-radius:9px;padding-left:10px}.mac .r{min-height:36px;padding:7px 10px 7px 0;gap:9px}.mac .r small,.mac .f{font-size:11px;line-height:14px}.mac .f{padding:0 10px 14px}
+.mac .tg{width:36px;height:18px}.mac .tg::after{width:21px;height:14px;border-radius:8px}.mac .tg.on{background:var(--t)}.mac .tg.on::after{left:13px}
+.pop::after{content:" ⌄";color:var(--k)}.menu{width:300px;background:light-dark(#f4f4f5,#2b2b2d);border-radius:11px;padding:5px;box-shadow:0 8px 26px #0005,0 0 0 1px light-dark(#c4c4c8,#4b4b4e)}.menu p{margin:0;padding:4px 10px}.menu hr{border:0;border-top:1px solid var(--s);margin:5px 10px}
+</style></head><body>
+<h1>iPhone rules and iCloud sync, before any app code</h1>
+<p class="n">True size: the iPhone is 393 points wide. Light and dark sit side by side, so scroll sideways. All names, calendars and events are invented, and the pretend date is Wednesday, Dec 30.</p>
+
+<h2>1. The main screen, and one rule</h2>
+<p class="n">Mirrors and rules made on the Mac are here too. The top row says which device is writing, because on an iPhone that is usually the Mac. A rule has the same parts in the same order as on the Mac, with each group on its own screen. “Background sync” stays at the bottom as it is, and is left out here.</p>
+<div class="two" data-f="main"></div>
+
+<h2>2. A rule that is off</h2>
+<p class="n">Every preset starts like this. The list is headed “Preview”, says first that nothing is on your calendar, and every date says “would”. Nothing has a green check. On the right is a rule that ran and was then turned off, so one event really is there. The Mac window gets the same words and the same line at the top.</p>
+<div class="two" data-f="off"></div>
+
+<h2>3. Adding, and a calendar this iPhone does not have</h2>
+<p class="n">The + button offers the Mac's presets. The mirror on the right needs a work calendar that is only on the Mac, so the Mac keeps running it. If the calendar is here under another name, you say which one it is.</p>
+<div class="two" data-f="add"></div>
+
+<h2>4. The iCloud screen, and the first launch after updating</h2>
+<p class="n">The app picks the writing device, and you can choose another. The first launch says what came together, once.</p>
+<div class="two" data-f="cloud"></div>
+
+<h2>5. On the Mac</h2>
+<p class="n">A new section in Settings. The menu names the other device beside anything that device runs.</p>
+<div class="two" data-f="mac"></div>
+
+<h2>6. Blow-up of the rows that are new, at twice the size</h2>
+<div class="two" data-f="zoom"></div>
+
+<h2>What to look at</h2>
+<ol>
+<li><b>Sync is on by default after the update.</b> The first launch says so and links to the switch. The alternative is asking first, which most people would have to read twice.</li>
+<li><b>Pulling to refresh on the iPhone does not write while the Mac is around.</b> It fetches what is new from iCloud. Two devices writing at the same moment make double events.</li>
+<li><b>“Writing” is the word for the job.</b> “Syncing” would mean two things on these screens.</li>
+<li><b>The Mac counts as gone after two hours.</b> Then the iPhone takes over the mirrors and rules it has the calendars for.</li>
+</ol>
+<script>{
+const ic=(f,p)=>`<svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="${f?10:9}" ${f?`fill="var(--${f})"`:'fill="none" stroke="var(--k)" stroke-width="1.5"'}/>${p}</svg>`,
+ok=ic('ok','<path d="M5.7 10.3l3 3L14.5 7" stroke="var(--c)" stroke-width="2" fill="none" stroke-linecap="round"/>'),
+dash=ic('','<path d="M6 10h8" stroke="var(--k)" stroke-width="1.7"/>'),
+ring=ic('','').replace('<circle','<circle stroke-dasharray="3 2.4"'),
+bang=ic('warn','<path d="M10 5v6M10 14v.6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>'),
+eye='<svg width="24" height="20" viewBox="0 0 24 20" fill="none" stroke="var(--t)" stroke-width="1.7"><path d="M1.5 10S5.5 3.5 12 3.5 22.5 10 22.5 10 18.5 16.5 12 16.5 1.5 10 1.5 10z"/><circle cx="12" cy="10" r="3"/></svg>',
+laptop='<svg width="26" height="20" viewBox="0 0 26 20" fill="none" stroke="var(--k)" stroke-width="1.6"><rect x="5" y="3" width="16" height="11" rx="1.6"/><path d="M2 17h22" stroke-linecap="round"/></svg>',
+phone='<svg width="26" height="20" viewBox="0 0 26 20" fill="none" stroke="var(--k)" stroke-width="1.6"><rect x="8" y="1" width="10" height="18" rx="2.4"/></svg>',
+tick='<span class="lk" style="font-weight:600">✓</span>';
+const r=(a,b='',c='')=>`<div class="r ${c}">${a}${b}</div>`,t=(a,s='')=>`<div>${a}${s?`<small>${s}</small>`:''}</div>`,e=x=>`<em>${x}</em>`,tg=on=>`<span class="tg ${on?'on':''}"></span>`,
+cd=(...x)=>`<div class="cd">${x.join('')}</div>`,h=(x='')=>`<div class="h">${x}</div>`,f=x=>`<div class="f">${x}</div>`,
+ph=(title,body,back='',extra='')=>`<div class="ph"><div class="sb"><span>9:41</span><span>5G ▮</span></div><div class="nv">${back?`<span>‹ ${back}</span><b>${title}</b>`:'<span></span><span><i style="font-style:normal">↻</i><i style="font-style:normal">＋</i></span>'}</div>${back?'':`<div class="big">${title}</div>`}${body}${extra}</div>`;
+const writer=r(laptop+t('Alex’s MacBook Pro is writing','4 minutes ago'),'','go');
+const mainBody=cd(writer)
++h('Work (Copy) · 2')+cd(r(ok+t('Work → Personal','Work<br>Not on this iPhone'),'','go'),r(ok+t('On-Call → Personal','Team On-Call<br>“[On-Call]” prefix, redacted'),'','go'))
++h('Rules · 2')+cd(r(ok+t('Mondays off','Personal<br>Mondays · 3 weeks ahead'),e('Jan 4'),'go'),r(ok+t('Lunch','Personal<br>Weekdays · 2 weeks ahead'),e('Dec 31'),'go'))
++h()+cd(r('<div class="lk">Send times</div>'))+h()+cd(r(t('Request page','Let people ask you for a time.'),e('Off'),'go'));
+const wk=[[ok,'Mon, Jan 4','On your calendar','Skip'],[dash,'Mon, Jan 11','You deleted it','Put Back',1],[dash,'Mon, Jan 18','Skipped: Founders’ Day on US Holidays','',1],[ring,'Mon, Jan 25','Will be placed Jan 4','Skip'],[dash,'Mon, Feb 1','Skipped by you','Undo',1],[ring,'Mon, Feb 8','Will be placed Jan 18','Skip']];
+const wk0=[[ring,'Mon, Jan 4','Would be placed right away','Skip'],[ring,'Mon, Jan 11','Would be placed right away','Skip'],[dash,'Mon, Jan 18','Would be left out: Founders’ Day on US Holidays','',1],[ring,'Mon, Jan 25','Would be placed Jan 4','Skip'],[dash,'Mon, Feb 1','Skipped by you','Undo',1],[ring,'Mon, Feb 8','Would be placed Jan 18','Skip']];
+const wr=([g,d,s,a,x])=>r(g+`<div class="${x?'dim':''}">${d}<small>${s}</small></div>`,a?`<span class="lk">${a}</span>`:'');
+const list=(on,kept)=>h((on?'What this rule will do':'Preview')+' · next 8 weeks')
++cd(on?'':r(eye+t('<b style="font-weight:600">'+(kept?'This rule is off':'Nothing is on your calendar yet')+'</b>',kept?'1 event it placed earlier is still there. The other dates show what it would do.':'What the rule would do if you turned it on.'),'','pv'),...(on?wk:kept?[[ok,'Mon, Jan 4','On your calendar','Skip'],...wk0.slice(1)]:wk0).map(wr),r('<div class="lk">Show All 8</div>'))
++(on?f('Only the dates with a green check are on your calendar now.'):'');
+const top_=on=>cd(r(t('Name'),e('Mondays off')),r(t('Calendar'),e('Personal <span class="lk">⌃</span>')),r(t('Event title'),e('Out (4×10)')),r(t('Enabled'),tg(on)));
+const more=(on,kept)=>top_(on)+list(on,kept)+h()+cd(r(t('When','Every Monday, 8 AM – 6 PM · 3 weeks ahead'),'','go'),r(t('Unless','Any all-day event on US Holidays, that week'),e('1'),'go'),r(t('Who sees it','Hidden from mirrors and AskWhen.me'),'','go'),r(t('Advanced','Placed even if busy · stays once placed · tells you 3 days before'),'','go'))+h()+cd(r('<div class="red">Remove Rule…</div>'));
+const rule=on=>ph('Mondays off',more(on),'Back');
+const F={
+main:()=>`<div class="row">${ph('Calendar Mirror',mainBody)}${rule(true)}</div>`,
+off:()=>`<div class="row">${rule(false)}${ph('Mondays off',more(false,1),'Back')}</div>`,
+add:()=>`<div class="row">${ph('Calendar Mirror',mainBody,'','<div class="pm"><p class="brk">New Mirror</p><p class="hd">New Rule</p><p>Day Off Every Week</p><p>Every Other Friday Off</p><p>Focus Block</p><p>Lunch Hold</p><p class="brk">All-Day Marker</p><p>Blank Rule</p></div>')}
+${ph('Work → Personal',h('Pair')+cd(r(t('Name'),e('Work → Personal')),r(bang+t('From: Work','Exchange · Not on this iPhone')),r(t('To'),e('Work (Copy) <span class="lk">⌃</span>')),r(t('Enabled'),tg(1)))
++f('Alex’s MacBook Pro has this calendar and runs this mirror. This iPhone can’t stand in for it.')
++h()+cd(r('<div class="lk">It’s Here Under Another Name…</div>'))
++f('Your other devices keep their own name for it.')
++h()+cd(r(t('What crosses over','Title, “[Work]” prefix, location, source link'),'','go'),r(t('Which events','No declined, canceled, all-day or free events'),e('7 filters'),'go'),r(t('Advanced','30 days back, 1 year ahead'),'','go')),'Back')}</div>`,
+cloud:()=>`<div class="row">${ph('iCloud',h()+cd(r(t('Share with my devices'),tg(1)))+f('Mirrors, rules and your request page settings are kept in your own iCloud. Events are not.')
++h('Your devices')+cd(r(laptop+t('Alex’s MacBook Pro','Writing · 4 minutes ago'),tick),r(phone+t('This iPhone','Has 4 of the 5 calendars in use')),r(phone+t('iPad','Last seen yesterday')))
++f('One device writes to your calendars at a time, so nothing is copied twice. If it is away for two hours, the next one takes over.')
++h()+cd(r(t('Prefer'),e('Automatic <span class="lk">⌃</span>')))+f('Automatic picks a Mac when there is one.'),'Back')}
+${ph('Calendar Mirror',cd(r('<div><b style="font-weight:600">Your devices now share one setup</b><small style="font-size:15px;line-height:20px;margin-top:4px">3 mirrors and 2 rules came from Alex’s MacBook Pro. 1 mirror was the same on both and is now one. Alex’s MacBook Pro does the writing.</small></div>'),r('<div class="lk">iCloud Settings</div>'),r('<div class="lk">OK</div>'))+h()+mainBody)}</div>`,
+mac:()=>`<div class="row mac"><div class="set"><div class="bar"><i style="background:#ec6a5e"></i><i style="background:#f4bf4f"></i><i style="background:#61c554"></i><span>Calendar Mirror Settings</span></div>
+${cd(r(t('Sync when a calendar changes'),tg(1)),r(t('Otherwise, sync every'),e('<span class="pop">15 minutes</span>')))}${f('Watching for changes, with a 5-minute check underneath.')}
+${cd(r(t('Share with my devices through iCloud'),tg(1)),r(laptop+t('This Mac','Writing'),tick),r(phone+t('iPhone','Last seen 20 minutes ago · has 4 of the 5 calendars in use')),r(t('Prefer'),e('<span class="pop">Automatic</span>')))}${f('One device writes to your calendars at a time. If it is away for two hours, the next one takes over.')}
+${cd(r(t('Skip duplicates in shared destinations'),tg(0)),r(t('Launch at login'),tg(1)))}</div>
+<div class="menu"><p class="dim">Calendar Mirror: last sync 2 min. ago</p><hr><p>✓ Work → Personal · 439</p><p>• On-Call → Personal · on iPhone</p><hr><p>✓ Mondays off · next Mon, Jan 4</p><hr><p>Copy My Next Free Times</p><hr><p>Sync Now</p><p>Pause Syncing</p><hr><p>Manage…</p><p>Settings…</p></div></div>`,
+zoom:()=>`<div class="zoom">${cd(writer)}${h('Work (Copy)')}${cd(r(ok+t('Work → Personal','Work<br>Not on this iPhone'),'','go'))}${list(false)}</div>`};
+for(const el of document.querySelectorAll('[data-f]'))el.innerHTML=['L','D'].map(k=>`<div class="ui ${k}">${F[el.dataset.f]()}</div>`).join('');
+}</script></body></html>

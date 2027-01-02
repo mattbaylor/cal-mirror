@@ -35,7 +35,15 @@ final class Store: ObservableObject {
     @Published var subscriptionState: SubscriptionState = .none
     #if os(macOS)
     @Published var launchAtLogin = false
-    /// The last pass of each rule. Rules run on the Mac only (2.1).
+    /// Whether the change observer is actually up, so the UI can tell a working
+    /// realtime setup from one that merely has the switch on.
+    @Published var observing = false
+    private var loop: Task<Void, Never>?
+    private var sleeper: Task<Void, Never>?
+    private var scheduler = SyncScheduler()
+    private var observerToken: NSObjectProtocol?
+    #endif
+    /// The last pass of each rule.
     @Published var ruleResults: [String: RuleResult] = [:]
     /// The dates ahead of each rule opened in the window. `Store+Rules`.
     @Published var rulePreviews: [String: RuleResult] = [:]
@@ -45,14 +53,27 @@ final class Store: ObservableObject {
     /// Something the owner asked of a rule that the calendar refused.
     @Published var ruleProblem: String?
     private(set) lazy var ruleDesk = RuleDesk(engine: engine, url: Store.ruleStateURL)
-    /// Whether the change observer is actually up, so the UI can tell a working
-    /// realtime setup from one that merely has the switch on.
-    @Published var observing = false
-    private var loop: Task<Void, Never>?
-    private var sleeper: Task<Void, Never>?
-    private var scheduler = SyncScheduler()
-    private var observerToken: NSObjectProtocol?
-    #endif
+
+    // iCloud. `Store+Cloud`.
+    private(set) lazy var cloud = Cloud(url: Store.configURL.deletingLastPathComponent().appendingPathComponent("sync-state.json"))
+    /// Which device does what. Nil while this one works alone.
+    @Published var duties: Runner.Duties?
+    /// The owner's devices, the one that writes first.
+    @Published var devices: [DeviceRecord] = []
+    @Published var writer: DeviceRecord?
+    /// What came together, until the owner has read it.
+    @Published var syncNews: SyncNews?
+    /// Rules deleted on another device, whose events are still to come out.
+    var sweeps: [Rule] = []
+    var sharing: Task<Void, Never>?
+    /// About to take over from another device (`assign`).
+    var holdsBack = false
+    private var running: Task<Void, Never>?
+
+    /// The one view model. The windows, the background refresh and the
+    /// Shortcuts actions all go through it, so that no two of them write to the
+    /// calendars or the config at once.
+    static let shared = Store()
 
     // Not private: the request page's preview derives slots against these same
     // calendars, and it must ask the one engine rather than stand up a second
@@ -88,9 +109,8 @@ final class Store: ObservableObject {
             config = MacFixture.config
             calendars = MacFixture.calendars
             statuses = MacFixture.statuses
-            #if os(macOS)
             for rule in config.rules { ruleResults[rule.id] = MacFixture.preview(rule) }
-            #endif
+            MacFixture.share(self)
             access = true
             lastRun = Date().addingTimeInterval(-140)
             return
@@ -107,12 +127,8 @@ final class Store: ObservableObject {
 
     func bootstrap() async {
         guard !fixture else { return }
-        access = await engine.requestAccess()
-        if access {
-            calendars = engine.calendars()
-            pinCalendars()
-            await syncNow()
-        }
+        cloud.observe { [weak self] in self?.cloudChanged() }
+        if await wake() { await syncNow() } else { await share() }
         // Only once a page exists. StoreKit's update stream is local, but
         // starting it for an owner who never opted in would still be this app
         // reaching for something it has no business touching — and the slug is
@@ -124,43 +140,79 @@ final class Store: ObservableObject {
         findRecoverableRequestPage()
     }
 
+    /// Access and the list of calendars, for whoever gets here first: the app
+    /// opening, a background refresh or a shortcut.
+    func wake() async -> Bool {
+        if !access, !fixture {
+            access = await engine.requestAccess()
+            if access { calendars = engine.calendars(); pinCalendars() }
+        }
+        return access
+    }
+
     /// Fill in calendar identifiers a config saved before they were stored,
     /// and catch up titles after a rename (`Config.pinningCalendars`). Saves
     /// only when something changed.
+    ///
+    /// Alone only. Shared, `SyncMerge` does it, and more strictly.
     func pinCalendars() {
+        guard !cloud.isOn else { return }
         let pinned = config.pinningCalendars(calendars)
         guard pinned != config else { return }
         config = pinned
         save()
     }
 
+    /// An edit made here.
     func save() {
+        persist()
+        #if os(macOS)
+        if !fixture { scheduleTimer() }
+        #endif
+        shareSoon()
+    }
+
+    func persist() {
         // The synthetic Mac must never write over the real container's config.
         guard !fixture else { return }
         try? ConfigStore.save(config, to: Store.configURL)
-        #if os(macOS)
-        scheduleTimer()
-        #endif
     }
 
+    /// Bring everything this device writes up to date. Asked again while it is
+    /// at it, it is the same sync.
     func syncNow() async {
-        guard access, !syncing, !fixture else { return }
+        if let running { return await running.value }
+        guard access, !fixture else { return }
+        let task = Task { await pass() }
+        running = task
+        await task.value
+        running = nil
+    }
+
+    private func pass() async {
+        while syncing { try? await Task.sleep(for: .milliseconds(200)) }
         syncing = true
-        let cfg = config
+        defer { syncing = false }
         // Reuse the ONE long-lived engine/store (not a fresh one per sync): a
         // persistent EKEventStore stays warm, and the engine's per-mirror
         // stability guard needs its baseline count to persist across syncs.
         let eng = engine
         eng.refreshSources()
-        #if os(macOS)
+        let here = eng.calendars()
+        if here != calendars { calendars = here }
+        await share()
+        // Paused is paused on every device, whoever pressed it.
+        guard !config.paused else { return }
+        let cfg = config, only = myMirrors, retired = cloud.isOn ? cloud.state.retired : [:]
         // Before the mirrors, so they copy this cycle's events in this cycle.
+        await sweepRules()
         await runRules(cfg)
-        #endif
-        let results = await Task.detached { eng.syncAll(cfg) }.value
-        statuses = Dictionary(uniqueKeysWithValues: results.map { ($0.id, $0) })
+        let results = await Task.detached { eng.syncAll(cfg, only: only, retired: retired) }.value
+        statuses = Dictionary(results.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         lastRun = Date()
         UserDefaults.standard.set(lastRun, forKey: "lastRun")
-        syncing = false
+        // What the rules have placed, for the others.
+        await share()
     }
 
     // MARK: Config edits
@@ -178,7 +230,20 @@ final class Store: ObservableObject {
         while config.mirrors.contains(where: { $0.id == id }) { id = gen() }
         return id
     }
-    func delete(id: String) { config.mirrors.removeAll { $0.id == id }; save() }
+    func delete(id: String) {
+        config.mirrors.removeAll { $0.id == id }
+        if cloud.isOn, !fixture { cloud.state.delete(.mirror(id)) }
+        save()
+    }
+    /// By id: the list can change under an open editor when another device
+    /// adds or deletes one.
+    func binding(_ mirror: Mirror) -> Binding<Mirror> {
+        Binding(get: { self.config.mirrors.first { $0.id == mirror.id } ?? mirror },
+                set: { m in
+                    guard let i = self.config.mirrors.firstIndex(where: { $0.id == mirror.id }) else { return }
+                    self.config.mirrors[i] = m
+                })
+    }
     func delete(_ id: String) { delete(id: id) }
     func togglePause() { config.paused.toggle(); save() }
     func toggleDedupe() { config.dedupeDestinations.toggle(); save() }
@@ -229,6 +294,7 @@ final class Store: ObservableObject {
         guard let s = statuses[id] else { return "questionmark.circle" }
         if let e = s.error, !e.isEmpty { return "xmark.octagon.fill" }
         if s.note == "disabled" { return "minus.circle" }
+        if s.isElsewhere { return elsewhere(mirror: id) == nil ? "questionmark.circle" : "checkmark.circle.fill" }
         if !s.ok { return "xmark.octagon.fill" }
         if let last = lastRun, Date().timeIntervalSince(last) > Double(config.intervalSeconds) * 2 + 120 {
             return "exclamationmark.triangle.fill"

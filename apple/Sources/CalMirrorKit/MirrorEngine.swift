@@ -19,6 +19,10 @@ public struct MirrorResult: Identifiable, Sendable {
     public var created = 0, updated = 0, unchanged = 0, deleted = 0
     public var total: Int { created + updated + unchanged }
 
+    /// The note on a mirror that another device runs.
+    public static let elsewhere = "another device"
+    public var isElsewhere: Bool { note == Self.elsewhere }
+
     public init(id: String, name: String, ok: Bool, error: String? = nil, note: String? = nil,
                 created: Int = 0, updated: Int = 0, unchanged: Int = 0, deleted: Int = 0) {
         self.id = id; self.name = name; self.ok = ok; self.error = error; self.note = note
@@ -116,9 +120,15 @@ public final class MirrorEngine: CalendarAccess, @unchecked Sendable {
     /// mirrors whose source hasn't moved; `.floor` and `.first` always do the
     /// full reconcile, which is what keeps the destination self-healing — see
     /// `syncMirror`.
+    ///
+    /// `only` names the mirrors this device writes, when several share the
+    /// config (`Runner`); nil is all of them. `retired` maps mirrors that were
+    /// merged into another to that one, which takes over their copies
+    /// (`SyncState.retired`).
     @discardableResult
     public func syncAll(_ config: Config, now: Date = Date(),
                         trigger: SyncScheduler.Reason = .floor,
+                        only: Set<String>? = nil, retired: [String: String] = [:],
                         log: ((String) -> Void)? = nil) -> [MirrorResult] {
         let reversed = reversedMirrorIds(in: config)
         // Shared across the cycle so a later mirror can see that an earlier one
@@ -127,13 +137,14 @@ public final class MirrorEngine: CalendarAccess, @unchecked Sendable {
         var claims = DestinationClaims()
         return config.mirrors.map { m in
             if !m.enabled { return MirrorResult(id: m.id, name: m.name, ok: true, note: "disabled") }
+            if let only, !only.contains(m.id) { return MirrorResult(id: m.id, name: m.name, ok: true, note: MirrorResult.elsewhere) }
             if reversed.contains(m.id) {
                 log?("[\(m.id)] REFUSED: reverse of another mirror — would create a copy loop")
                 return MirrorResult(id: m.id, name: m.name, ok: false,
                                     error: "Reverse of another mirror — refused to avoid a loop")
             }
             return syncMirror(m, allMirrors: config.mirrors, now: now, trigger: trigger,
-                              dedupe: config.dedupeDestinations, claims: &claims, log: log)
+                              dedupe: config.dedupeDestinations, retired: retired, claims: &claims, log: log)
         }
     }
 
@@ -518,7 +529,7 @@ public final class MirrorEngine: CalendarAccess, @unchecked Sendable {
 
     private func syncMirror(_ m: Mirror, allMirrors: [Mirror], now: Date,
                             trigger: SyncScheduler.Reason = .floor,
-                            dedupe: Bool = false,
+                            dedupe: Bool = false, retired: [String: String] = [:],
                             claims: inout DestinationClaims,
                             log: ((String) -> Void)?) -> MirrorResult {
         var r = MirrorResult(id: m.id, name: m.name, ok: true)
@@ -618,6 +629,13 @@ public final class MirrorEngine: CalendarAccess, @unchecked Sendable {
             return r
         }
 
+        // The mirror a copy belongs to, seeing through one that was merged.
+        func copyOwner(of url: URL?) -> (id: String, key: String, isRetired: Bool)? {
+            guard let o = Markers.owner(of: url, mirrors: allMirrors) else { return nil }
+            guard let kept = retired[o.id] else { return (o.id, o.key, false) }
+            return (kept, o.key, true)
+        }
+
         // --- Stale-snapshot protection ---------------------------------------
         // A fresh EKEventStore serves a partial CalDAV snapshot until it settles.
         // Refresh, then wait until the destination's owned-copy count is stable
@@ -628,7 +646,7 @@ public final class MirrorEngine: CalendarAccess, @unchecked Sendable {
             store.events(matching: store.predicateForEvents(
                 withStart: winStart.addingTimeInterval(-86400),
                 end: winEnd.addingTimeInterval(86400), calendars: [dest]))
-                .reduce(0) { Markers.owner(of: $1.url, mirrors: allMirrors)?.id == m.id ? $0 + 1 : $0 }
+                .reduce(0) { copyOwner(of: $1.url)?.id == m.id ? $0 + 1 : $0 }
         }
         let view = settle(ownedCount)
         if case let .skip(why) = SnapshotGuard.decide(
@@ -657,7 +675,7 @@ public final class MirrorEngine: CalendarAccess, @unchecked Sendable {
                 if sc == legacyHB || opaque == m.id { heartbeat = ev }
                 continue
             }
-            if let owner = Markers.owner(of: ev.url, mirrors: allMirrors), owner.id == m.id {
+            if let owner = copyOwner(of: ev.url), owner.id == m.id {
                 ownedEvents.append(ev)
                 ownedRaw.append((owner.key, fingerprint(ev, now: now), ev.calendarItemIdentifier))
             }
@@ -705,6 +723,8 @@ public final class MirrorEngine: CalendarAccess, @unchecked Sendable {
             if copy.url != Markers.copyURL(mirrorId: m.id, key: key) { out.append("marker") }
             // Apart from "marker", because a marker-only difference is left alone.
             if Markers.hiddenFromAskWhen(copy.url) != key.hasSuffix(Markers.hiddenFromAskWhenSuffix) { out.append("flags") }
+            // Restamped, or the copy would answer to the merged mirror for good.
+            if copyOwner(of: copy.url)?.isRetired == true { out.append("owner") }
             return out
         }
         func apply(_ copy: EKEvent, _ src: EKEvent, _ s: Snap, key: String) {
@@ -838,12 +858,15 @@ public final class MirrorEngine: CalendarAccess, @unchecked Sendable {
 
     /// Run every enabled rule in `config`: place what is due, take back what a
     /// live rule or the owner no longer wants. Call it before `syncAll`, so the
-    /// mirrors see this cycle's events. Returns the states to save.
+    /// mirrors see this cycle's events. `only` is as in `syncAll`. Returns the
+    /// states to save.
     public func syncRules(_ config: Config, states: [String: RuleState], now: Date = Date(),
+                          only: Set<String>? = nil,
                           log: ((String) -> Void)? = nil) -> (results: [RuleResult], states: [String: RuleState]) {
         var states = states
         let results = config.rules.map { rule -> RuleResult in
             guard rule.enabled else { return RuleResult(id: rule.id, name: rule.name, note: "disabled") }
+            if let only, !only.contains(rule.id) { return RuleResult(id: rule.id, name: rule.name, note: MirrorResult.elsewhere) }
             var state = states[rule.id] ?? RuleState()
             let result = syncRule(rule, state: &state, now: now, log: log)
             states[rule.id] = state

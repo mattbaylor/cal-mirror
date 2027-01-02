@@ -24,6 +24,7 @@ echo "==> Building"
 
 # The look is an argument to the app, so the Mac this runs on keeps its own.
 LOOK=()
+TITLE="Calendar Mirror"
 
 shot() {                    # shot <name> <args...>
   local name="$1"; shift
@@ -32,10 +33,10 @@ shot() {                    # shot <name> <args...>
   local id=""
   for _ in $(seq 1 40); do
     sleep 0.5
-    id=$(swift "$DIR/appstore/tools/window-id.swift" "Calendar Mirror" "Calendar Mirror" 2>/dev/null || true)
+    id=$(swift "$DIR/appstore/tools/window-id.swift" "Calendar Mirror" "$TITLE" 2>/tmp/window-titles || true)
     [ -n "$id" ] && break
   done
-  [ -n "$id" ] || { echo "no window for $name"; kill $pid; return 1; }
+  [ -n "$id" ] || { echo "no window for $name; there are: $(cat /tmp/window-titles)"; kill $pid; return 1; }
   sleep 3                   # let the window open, become key, and take its size
   screencapture -o -x -l "$id" "$OUT/$name.png"
   kill $pid 2>/dev/null || true; wait $pid 2>/dev/null || true
@@ -57,6 +58,8 @@ for m in light dark; do
   shot "mac-selection-$m"  -CalMirrorFixtureSize 940x880 -CalMirrorFixtureExpand selection
   shot "mac-advanced-$m"   -CalMirrorFixtureSize 940x700 -CalMirrorFixtureExpand advanced
   shot "mac-rule-$m"       -CalMirrorFixtureSize 940x920 -CalMirrorFixtureRule
+  shot "mac-rule-off-$m"   -CalMirrorFixtureSize 940x920 -CalMirrorFixtureRule -CalMirrorFixtureScreen rule-off
+  TITLE="Calendar Mirror Settings" shot "mac-settings-$m" -CalMirrorFixtureSettings
   for g in when unless visibility advanced; do
     shot "mac-rule-$g-$m"  -CalMirrorFixtureSize 940x920 -CalMirrorFixtureRule -CalMirrorFixtureExpand $g
   done

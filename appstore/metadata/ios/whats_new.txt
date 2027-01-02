@@ -1,7 +1,25 @@
-Ready for rules on the Mac.
+Rules put your time on the calendar, and one setup reaches all your devices.
 
-Calendar Mirror on the Mac can now place events by rule: a day off every other Friday, a focus block, a lunch hold. When a rule hides its events from your mirrors or from AskWhen.me, your iPhone and iPad now leave them out too.
+RULES
+
+A rule places an event on the days you choose, as far ahead as you say. Start from a preset under the + button: a day off every week, every other Friday off, a focus block, a lunch hold, an all-day marker. Or start blank.
+
+• See the next eight weeks before you turn a rule on, and skip any date.
+• Leave out dates near a holiday, or times that are already taken.
+• Hide a rule's events from your mirrors, from AskWhen.me, or both.
+• Get a notification a few days before an event is placed, with a button to skip it.
+• Delete an event a rule placed, and it stays deleted.
+
+New rules start turned off.
+
+ONE SETUP, ALL YOUR DEVICES
+
+Mirrors, rules and your request page settings now travel between your iPhone, iPad and Mac in your own iCloud. Set something up on one, and the others have it.
+
+• One device writes to your calendars at a time, so nothing is copied twice. A Mac goes first; if it is away for two hours, the next device takes over.
+• Already set up on more than one device? The setups are merged, and two mirrors of the same pair become one.
+• A device can also stay on its own: turn sharing off in its iCloud settings.
 
 ALSO: YOUR ASKWHEN.ME PAGE IS FREE
 
-One AskWhen.me request page now comes with Calendar Mirror, with no subscription and no trial to run out. Your own name on askwhen.me, or your own domain, are upgrades that cost less than before. AskWhen.me stays off, and the app makes no network request of any kind, until you turn it on.
+One AskWhen.me request page now comes with Calendar Mirror, with no subscription and no trial to run out. Your own name on askwhen.me, or your own domain, are upgrades that cost less than before. AskWhen.me stays off, and nothing is sent to it, until you turn it on.

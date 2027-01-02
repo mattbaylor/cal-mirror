@@ -11,6 +11,10 @@ on:
         description: Also redraw the store frames and commit both to this branch
         type: boolean
         default: false
+      keep:
+        description: Also keep the rule and settings windows in apple/design/shots on this branch
+        type: boolean
+        default: false
   pull_request:
     paths:
       - 'apple/mac/**'
@@ -39,7 +43,8 @@ jobs:
           DD: ${{ runner.temp }}/dd
         run: mkdir -p "$RUNNER_TEMP/shots" && appstore/tools/shoot-mac.sh "$RUNNER_TEMP/shots"
       # The composites use macOS's own SF font, so they are drawn here too.
-      # Only the frames that depend on Mac captures, plus the two AskWhen.me ones.
+      # Only the frames that depend on Mac captures, plus the iPhone's rule (from
+      # screenshots.yml's `setup`) and the ones in words about AskWhen.me.
       - name: Redraw the store frames
         if: inputs.store
         run: |
@@ -49,11 +54,24 @@ jobs:
             cp "$RUNNER_TEMP/shots/mac-$n-"{light,dark}.png appstore/sources/
           done
           cp "$RUNNER_TEMP/shots/mac-rule-"{light,dark}.png appstore/sources/
-          python3 appstore/tools/genstore.py mac ipad/09 iphone/09
+          python3 appstore/tools/genstore.py mac ipad/09 ipad/10 iphone/06 iphone/09 iphone/10
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add appstore/sources appstore/screenshots
           git commit -m "Store screenshots: the Mac window as it is in this build"
+          git push origin "HEAD:$GITHUB_REF_NAME"
+      - name: Keep the rule and settings windows in the branch
+        if: inputs.keep
+        run: |
+          set -euo pipefail
+          [ "$GITHUB_REF_NAME" != main ] || { echo "run this on a branch"; exit 1; }
+          mkdir -p apple/design/shots
+          cp "$RUNNER_TEMP"/shots/mac-{rule,rule-off,settings}-{light,dark}.png apple/design/shots/
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apple/design/shots
+          git commit -m "The Mac's rule and settings windows as they are in this build"
+          git pull --rebase origin "$GITHUB_REF_NAME"
           git push origin "HEAD:$GITHUB_REF_NAME"
       - name: Upload
         if: always()
